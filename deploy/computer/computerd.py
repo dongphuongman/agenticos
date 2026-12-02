@@ -4,7 +4,7 @@
 #     "pyobjc-framework-Quartz>=10; sys_platform == 'darwin'",
 # ]
 # ///
-"""computerd - one desktop, served to AgenticOS's `computer_use` capability.
+"""computerd - one desktop, served to Nexa's `computer_use` capability.
 
 Three endpoints behind a bearer token:
 

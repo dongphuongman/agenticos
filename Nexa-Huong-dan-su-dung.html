@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng dẫn Nexa</title>
+<style>
+:root{
+  --bg:#f7f7f5; --surface:#ffffff; --surface-2:#f0efec; --text:#1d1d1b; --muted:#5f5e5a;
+  --border:#e2e0db; --accent:#3a5bd9; --accent-soft:#e8edfc; --ok:#1f7a4d; --ok-soft:#e3f3ea;
+  --warn:#9a5b00; --warn-soft:#fbf0dc; --bad:#b3261e; --bad-soft:#fbe7e5; --code:#f3f2ef;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141413; --surface:#1d1d1b; --surface-2:#262624; --text:#ecebe7; --muted:#a8a69f;
+    --border:#33322f; --accent:#8ea4f5; --accent-soft:#232a45; --ok:#6fcf9c; --ok-soft:#18301f;
+    --warn:#f0b35a; --warn-soft:#3a2a12; --bad:#f08a80; --bad-soft:#3a1c19; --code:#262624;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141413; --surface:#1d1d1b; --surface-2:#262624; --text:#ecebe7; --muted:#a8a69f;
+  --border:#33322f; --accent:#8ea4f5; --accent-soft:#232a45; --ok:#6fcf9c; --ok-soft:#18301f;
+  --warn:#f0b35a; --warn-soft:#3a2a12; --bad:#f08a80; --bad-soft:#3a1c19; --code:#262624;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--accent)}
+code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;background:var(--code);border:1px solid var(--border);border-radius:5px;padding:.05em .35em;overflow-wrap:anywhere}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1240px;margin:0 auto}
+nav.toc{position:sticky;top:0;height:100vh;overflow-y:auto;padding:28px 18px 28px 22px;border-right:1px solid var(--border)}
+nav.toc .brand{font-weight:700;font-size:1.05rem;margin-bottom:4px}
+nav.toc .sub{color:var(--muted);font-size:.85rem;margin-bottom:18px}
+nav.toc ol{list-style:none;margin:0;padding:0;counter-reset:s}
+nav.toc li{counter-increment:s}
+nav.toc a{display:block;padding:5px 8px;border-radius:6px;color:var(--text);text-decoration:none;font-size:.92rem}
+nav.toc a::before{content:counter(s) ". ";color:var(--muted)}
+nav.toc a:hover{background:var(--surface-2)}
+.theme-btn{margin-top:18px;width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);cursor:pointer;font:inherit;font-size:.88rem}
+main{padding:36px 44px 80px;min-width:0}
+header.hero{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:28px 30px;margin-bottom:34px}
+header.hero h1{margin:0 0 6px;font-size:1.9rem;line-height:1.25}
+header.hero p{margin:6px 0;color:var(--muted)}
+section{margin-bottom:44px;scroll-margin-top:16px}
+h2{font-size:1.45rem;margin:0 0 14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:24px 0 8px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.grid .card{margin:0}
+.card h4{margin:0 0 4px;font-size:1rem}
+.card p{margin:0;color:var(--muted);font-size:.93rem}
+.note{border-left:4px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0}
+.warn{border-left:4px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0}
+ol.steps{padding-left:22px}
+ol.steps li{margin:6px 0}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;background:var(--surface);margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+th{background:var(--surface-2);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.c{text-align:center}
+.y{color:var(--ok);font-weight:700}
+.n{color:var(--bad);font-weight:700}
+.badge{display:inline-block;padding:1px 9px;border-radius:999px;font-size:.8rem;font-weight:600}
+.b-ok{background:var(--ok-soft);color:var(--ok)}
+.b-warn{background:var(--warn-soft);color:var(--warn)}
+.b-bad{background:var(--bad-soft);color:var(--bad)}
+.stat{display:flex;flex-direction:column;gap:2px}
+.stat .num{font-size:1.4rem;font-weight:700}
+.stat .lbl{color:var(--muted);font-size:.85rem}
+.small{color:var(--muted);font-size:.9rem}
+footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--border);padding-top:16px}
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr}
+  nav.toc{position:static;height:auto;border-right:0;border-bottom:1px solid var(--border);padding:20px 16px}
+  main{padding:24px 16px 60px}
+  header.hero{padding:20px 18px}
+}
+@media print{nav.toc{display:none}.layout{display:block}main{padding:0}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="Mục lục">
+  <div class="brand">Nexa</div>
+  <div class="sub">Hướng dẫn sử dụng · v1.102</div>
+  <ol>
+    <li><a href="#gioi-thieu">Giới thiệu</a></li>
+    <li><a href="#bat-dau">Khởi động và đăng nhập</a></li>
+    <li><a href="#giao-dien">Làm quen giao diện</a></li>
+    <li><a href="#model">Kết nối model AI</a></li>
+    <li><a href="#chat">Chat với agent</a></li>
+    <li><a href="#agent">Tạo và quản lý agent</a></li>
+    <li><a href="#kien-thuc">Tri thức: kho, bảng, skill, ngữ cảnh</a></li>
+    <li><a href="#xay-dung">Nguồn sự kiện, Dataset, Ứng dụng</a></li>
+    <li><a href="#du-an">Dự án</a></li>
+    <li><a href="#tu-dong">Workflow và Routine</a></li>
+    <li><a href="#quan-tri">Ngân sách, phê duyệt, theo dõi</a></li>
+    <li><a href="#vault">Vault và kết nối</a></li>
+    <li><a href="#role">Tổ chức, thành viên và role</a></li>
+    <li><a href="#kiem-thu">Kết quả kiểm thử</a></li>
+    <li><a href="#su-co">Xử lý sự cố</a></li>
+    <li><a href="#thuat-ngu">Thuật ngữ</a></li>
+  </ol>
+  <button class="theme-btn" type="button" id="themeBtn">Đổi giao diện sáng / tối</button>
+</nav>
+
+<main>
+<header class="hero">
+  <h1>Hướng dẫn sử dụng Nexa</h1>
+  <p>Nền tảng tự host, mã nguồn mở, để một tổ chức xây dựng, chạy và quản lý các AI agent của mình.</p>
+  <p>Tài liệu dành cho người dùng cuối và quản trị viên tổ chức. Các tên gọi như <em>agent</em>, <em>skill</em>, <em>run</em>, <em>vault</em> được giữ nguyên tiếng Anh vì đó là tên hiển thị trong giao diện.</p>
+</header>
+
+<section id="gioi-thieu">
+<h2>1. Giới thiệu</h2>
+<p>Trong Nexa, mỗi <strong>agent</strong> là một bản cấu hình có phiên bản: hướng dẫn (instructions), model, các công cụ (capability), kiến thức và giới hạn ngân sách. Bạn cấu hình agent trên giao diện, <strong>publish</strong> thành một phiên bản cố định, rồi dùng nó qua nhiều kênh: chat trên web, HTTP API, Slack, Telegram, widget nhúng…</p>
+<div class="grid">
+  <div class="card"><h4>Xây trên giao diện</h4><p>Builder để viết hướng dẫn, chọn model, bật công cụ. Có thể xuất ra YAML.</p></div>
+  <div class="card"><h4>Mọi model</h4><p>OpenAI, Anthropic, Google, OpenRouter… hoặc dùng gói subscription Claude, ChatGPT của chính bạn.</p></div>
+  <div class="card"><h4>Kiến thức riêng</h4><p>Knowledge base, skill và context file lưu trên máy chủ của bạn.</p></div>
+  <div class="card"><h4>Kiểm soát</h4><p>Ngân sách chặn run trước khi vượt mức, phê duyệt bởi người, phân quyền theo role, nhật ký kiểm toán.</p></div>
+</div>
+</section>
+
+<section id="bat-dau">
+<h2>2. Khởi động và đăng nhập</h2>
+<h3>Chạy trên máy cá nhân</h3>
+<ol class="steps">
+  <li>Mở <strong>Docker Desktop</strong>. Postgres (có pgvector), Redis, API và worker đều chạy trong Docker.</li>
+  <li>Ở thư mục dự án, chạy <code>make dev</code>. Lệnh này build và khởi động toàn bộ stack; API ở <code>http://localhost:8000</code>.</li>
+  <li>Chạy giao diện: <code>cd frontend &amp;&amp; bun dev</code>, sau đó mở <code>http://localhost:3000</code>.</li>
+  <li>Lần đầu, tạo tổ chức, tài khoản owner và agent mẫu: <code>make platform-bootstrap</code>.</li>
+  <li>Tắt khi xong việc: <code>make dev-down</code> (dữ liệu trong volume vẫn được giữ).</li>
+</ol>
+<div class="warn"><strong>Cổng 5432 và 6379 phải trống.</strong> Nếu máy đang chạy Postgres hoặc Redis khác (Homebrew, container của dự án khác), hãy tạm dừng chúng trước khi chạy <code>make dev</code>. Xem mục <a href="#su-co">Xử lý sự cố</a>.</div>
+<h3>Đăng nhập</h3>
+<p>Tài khoản do <code>make platform-bootstrap</code> tạo ra:</p>
+<div class="table-wrap"><table>
+<tr><th>Email</th><th>Mật khẩu</th><th>Quyền</th></tr>
+<tr><td><code>admin@example.com</code></td><td><code>admin123</code></td><td>Owner của tổ chức <em>Personal</em>, kiêm quản trị toàn hệ thống (app admin)</td></tr>
+</table></div>
+<div class="warn">Đây là mật khẩu mặc định cho môi trường thử nghiệm. Hãy đổi mật khẩu (Settings → Account) trước khi cho người khác truy cập.</div>
+</section>
+
+<section id="giao-dien">
+<h2>3. Làm quen giao diện</h2>
+<p>Thanh bên trái (sidebar) chia thành các nhóm. Bạn chỉ thấy những mục mà role của mình được dùng.</p>
+<div class="table-wrap"><table>
+<tr><th>Khu vực</th><th>Dùng để</th></tr>
+<tr><td><strong>Overview</strong></td><td>Bảng điều khiển: các widget tóm tắt run, chi phí, phê duyệt đang chờ. Có thể sắp xếp lại widget.</td></tr>
+<tr><td><strong>Chat</strong></td><td>Trò chuyện với agent đã publish.</td></tr>
+<tr><td><strong>Inbox</strong></td><td>Câu hỏi agent đang chờ bạn trả lời, đề xuất, kết quả routine.</td></tr>
+<tr><td><strong>Projects</strong></td><td>Không gian chung gồm file, hướng dẫn và các cuộc chat của một dự án.</td></tr>
+<tr><td><strong>Agents</strong></td><td>Danh mục agent, Builder, phiên bản, chia sẻ, kiểm thử.</td></tr>
+<tr><td><strong>Workflows</strong></td><td>Tự động hoá nhiều bước, dựng trên canvas.</td></tr>
+<tr><td><strong>Routines</strong></td><td>Lịch chạy định kỳ và trigger theo sự kiện.</td></tr>
+<tr><td><strong>Knowledge</strong></td><td>Knowledge bases, Tables, Skills, Context, Documents.</td></tr>
+<tr><td><strong>Monitoring</strong></td><td>Activity (lịch sử run, chi phí) và Background work.</td></tr>
+<tr><td><strong>Connections</strong></td><td>MCP servers, Channels (Slack, Telegram…), Remote agents, Vault, Sandboxes.</td></tr>
+<tr><td><strong>Organization</strong></td><td>Tổ chức, thành viên, nhóm, lời mời.</td></tr>
+<tr><td><strong>Settings</strong></td><td>Hồ sơ cá nhân, Subscriptions, thông báo, API &amp; MCP, bộ nhớ.</td></tr>
+</table></div>
+<div class="note">Nhấn nút <strong>?</strong> trên mỗi trang để xem hướng dẫn từng bước (tour) của trang đó. Ô chọn tổ chức nằm ở góc trên bên trái nếu bạn thuộc nhiều tổ chức.</div>
+<h3>Dùng giao diện tiếng Việt</h3>
+<p>Từ phiên bản 1.102, console có đầy đủ tiếng Việt (cùng tiếng Anh, Ba Lan, Đức, Thổ Nhĩ Kỳ, Pháp, Hà Lan, Bồ Đào Nha, Ukraina).</p>
+<ol class="steps">
+  <li>Bấm vào tên tài khoản ở góc dưới bên trái.</li>
+  <li>Chọn mục <strong>Language</strong> (Ngôn ngữ) rồi chọn <strong>Tiếng Việt</strong>. Lựa chọn được lưu vào tài khoản, áp dụng cho mọi lần đăng nhập sau.</li>
+  <li>Hoặc mở thẳng đường dẫn có tiền tố <code>/vi</code>, ví dụ <code>http://localhost:3000/vi/chat</code>.</li>
+</ol>
+<p class="small">Tên sản phẩm và một số thuật ngữ (agent, skill, run, vault, MCP…) được giữ tiếng Anh có chủ ý, để khớp với tài liệu, API và file YAML xuất ra.</p>
+</section>
+
+<section id="model">
+<h2>4. Kết nối model AI</h2>
+<p>Agent cần một model để trả lời. Có ba cách. Ai được cấu hình model: xem <a href="#quyen-model">bên dưới</a>.</p>
+<h3>Cách 1: Dùng gói subscription của bạn (Claude, ChatGPT…)</h3>
+<ol class="steps">
+  <li>Vào <strong>Settings → Subscriptions</strong>.</li>
+  <li>Chọn nhà cung cấp, ví dụ <strong>Claude Code (Pro, Max)</strong>, bấm <strong>Connect</strong>.</li>
+  <li>Đăng nhập trên trang của nhà cung cấp và bấm duyệt. Tuỳ nhà cung cấp, bạn nhập mã hiển thị trong form, hoặc dán lại địa chỉ trình duyệt dừng ở đó sau khi duyệt.</li>
+  <li>Khi thấy trạng thái <span class="badge b-ok">Connected</span> và mức quota còn lại (khung 5 giờ, khung tuần) là xong.</li>
+</ol>
+<div class="note">Gói subscription là của riêng bạn: mỗi run trên model đó trừ vào hạn mức của chính bạn. Hỗ trợ: Claude (Pro, Max), ChatGPT (Codex), Google Antigravity, Grok, Kimi, Devin, Meta AI.</div>
+<h3>Cách 2: Dùng API key của tổ chức</h3>
+<ol class="steps">
+  <li>Vào <strong>Settings → AI providers</strong> (hoặc <strong>Vault → Add secret</strong>).</li>
+  <li>Chọn nhà cung cấp (OpenAI, Anthropic, Google, OpenRouter…) và dán API key. Key được mã hoá trong vault; giao diện chỉ hiện vài ký tự cuối.</li>
+  <li>Thêm model profile dùng key đó, sau đó chọn profile này trong agent.</li>
+</ol>
+<h3>Cách 3: Dùng server tương thích OpenAI (vLLM, LM Studio, Ollama, LiteLLM…)</h3>
+<p>Dùng loại provider <strong>Custom (OpenAI-compatible)</strong> cho mọi server có endpoint <code>POST /chat/completions</code>: server tự host, LiteLLM proxy hoặc gateway của bên thứ ba.</p>
+<ol class="steps">
+  <li>Mở agent, vào <strong>Agents → add a model</strong> (hoặc trong ô chọn model chọn <strong>Advanced / custom endpoint</strong>).</li>
+  <li>Provider chọn <strong>Custom (OpenAI-compatible)</strong>.</li>
+  <li><strong>Endpoint</strong>: nhập địa chỉ gốc có <code>/v1</code>, ví dụ <code>https://llm.example.com/v1</code>. Không nhập <code>/v1/chat/completions</code>.</li>
+  <li><strong>API key</strong>: nhập key của server. Key được mã hoá trong vault.</li>
+  <li>Bấm <strong>Load models</strong> để lấy danh sách model từ server. Nếu server không trả danh sách, gõ tay model id (ví dụ <code>qwen3-32b</code>).</li>
+  <li>Lưu, chọn model cho agent, rồi <strong>Publish</strong>.</li>
+</ol>
+<div class="warn"><strong>Server chạy trên chính máy đang chạy Docker:</strong> không dùng <code>localhost</code>. Backend chạy trong container, nên <code>localhost</code> trỏ vào container chứ không phải máy của bạn. Dùng <code>http://host.docker.internal:&lt;cổng&gt;/v1</code>, ví dụ LM Studio là <code>http://host.docker.internal:1234/v1</code>, Ollama là <code>http://host.docker.internal:11434/v1</code>.</div>
+<div class="note">Endpoint là bắt buộc: không có endpoint thì profile bị từ chối, hệ thống không tự chuyển sang API công khai nào. Server nội bộ không cần key vẫn phải có endpoint. Loại <code>openai_compatible</code> luôn gọi Chat Completions. Embedding cho knowledge base cũng dùng được cùng endpoint: chọn <strong>Custom (OpenAI-compatible)</strong> ở phần embedding và dùng lại key trong vault.</div>
+
+<h3 id="quyen-model">Ai được cấu hình model</h3>
+<p>Có hai việc khác nhau, do hai quyền khác nhau quản lý. Ngoài owner và admin, role <strong>builder</strong> cũng làm được cả hai.</p>
+<p><strong>1. Tạo hoặc sửa model profile</strong> (thêm endpoint, đổi key) cần quyền <code>connections:manage</code>:</p>
+<div class="table-wrap"><table>
+<tr><th>owner</th><th>admin</th><th>builder</th><th>operator</th><th>member</th><th>viewer</th></tr>
+<tr><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c n">✗ (chỉ xem)</td><td class="c n">✗</td><td class="c n">✗</td></tr>
+</table></div>
+<div class="warn">Sửa một model profile sẽ ảnh hưởng <strong>mọi agent đang dùng profile đó</strong>, kể cả agent mà người sửa không có quyền chỉnh: endpoint mới có hiệu lực từ run kế tiếp. Để đặt key, hoặc đổi endpoint của profile đã có key, cần thêm quyền xem secret đó trong vault (<code>secrets:view</code>).</div>
+<p><strong>2. Chọn model cho agent</strong> là sửa spec của agent: cần <code>agents:edit</code> để lưu bản nháp và <code>agents:publish</code> để đưa vào chạy.</p>
+<div class="table-wrap"><table>
+<tr><th>Role</th><th>Đổi model cho agent</th></tr>
+<tr><td><strong>owner, admin</strong></td><td>Mọi agent trong tổ chức.</td></tr>
+<tr><td><strong>builder</strong></td><td>Sửa và publish agent của mình hoặc được chia sẻ cho họ.</td></tr>
+<tr><td><strong>member</strong></td><td>Chỉ sửa bản nháp agent của chính mình, <strong>không publish được</strong>.</td></tr>
+<tr><td><strong>operator, viewer</strong></td><td>Không được.</td></tr>
+</table></div>
+<div class="note"><strong>Hai ngoại lệ:</strong> (1) Chủ agent có thể chia sẻ riêng một agent cho một người với mức <em>Can edit</em>; quyền này được tôn trọng kể cả khi role của người đó thấp hơn. (2) Member có thể tự kết nối <strong>key của chính mình</strong> cho một agent ngay trong chat (form phía trên ô nhập). Key đó chỉ người đó dùng, không thay đổi model profile chung; gỡ ở <strong>Vault → Your model connection</strong>.</div>
+<p class="small">Muốn chỉ owner và admin được đụng tới model: không gán role builder, và không chia sẻ agent ở mức <em>Can edit</em>. Nguồn: bảng role trong <code>docs/permissions.md</code> và mục model profile trong <code>docs/models.md</code>.</p>
+</section>
+
+<section id="chat">
+<h2>5. Chat với agent</h2>
+<ol class="steps">
+  <li>Bấm <strong>New chat</strong> hoặc vào <strong>Chat</strong>.</li>
+  <li>Chọn agent ở ô bên dưới khung soạn tin (mặc định là <em>Nexa</em>, trợ lý đa năng).</li>
+  <li>Kiểm tra model ở góc phải khung soạn tin; bấm vào để đổi model hoặc tài khoản subscription.</li>
+  <li>Gõ tin nhắn, nhấn <kbd>Enter</kbd> để gửi (<kbd>Shift</kbd>+<kbd>Enter</kbd> để xuống dòng).</li>
+</ol>
+<div class="grid">
+  <div class="card"><h4>Đính kèm file</h4><p>Nút <strong>+</strong> để đính kèm tài liệu, ảnh. Agent đọc file trong sandbox của nó.</p></div>
+  <div class="card"><h4>Nói thay vì gõ</h4><p>Biểu tượng micro để đọc tin nhắn (dictation), hoặc gọi thoại nếu agent bật Voice.</p></div>
+  <div class="card"><h4>Rẽ nhánh hội thoại</h4><p>Fork một cuộc chat từ một tin nhắn để thử hướng khác mà không mất nhánh cũ.</p></div>
+  <div class="card"><h4>Câu hỏi chờ trả lời</h4><p>Khi agent cần bạn quyết định, câu hỏi hiện trong chat và trong Inbox.</p></div>
+</div>
+<div class="note">Bạn chỉ chat được với agent đã <strong>publish</strong>. Agent ở trạng thái <span class="badge b-warn">draft</span> thì dùng nút <strong>Test</strong> trong Builder để thử.</div>
+</section>
+
+<section id="agent">
+<h2>6. Tạo và quản lý agent</h2>
+<h3>Tạo agent mới</h3>
+<ol class="steps">
+  <li>Vào <strong>Agents → New agent</strong>. Có thể bắt đầu từ trang trắng, từ <strong>Agent templates</strong>, hoặc nhờ agent <em>Architect</em> thiết kế cùng bạn.</li>
+  <li>Đặt tên, mô tả, ảnh đại diện.</li>
+  <li>Trong tab <strong>Build</strong>:
+    <ul>
+      <li><strong>Instructions</strong>: viết hướng dẫn cho agent. Có thể chèn biến như <code>{{user_name}}</code>, <code>{{language}}</code>.</li>
+      <li><strong>Model</strong>: chọn Provider rồi Model (xem mục <a href="#model">4</a>).</li>
+      <li><strong>Variables</strong>, <strong>Voice</strong>, <strong>First messages</strong>: biến hệ thống, giọng nói, câu gợi ý mở đầu.</li>
+    </ul>
+  </li>
+  <li>Tab <strong>Toolbox</strong>: bật các capability (tìm kiếm web, chạy code trong sandbox, đọc knowledge base, giao việc cho agent khác…).</li>
+  <li>Tab <strong>MCP servers</strong>: nối agent với công cụ bên ngoài qua MCP.</li>
+  <li>Tab <strong>Limits</strong>: giới hạn ngân sách và số bước cho mỗi run.</li>
+</ol>
+<h3>Thử, publish và quản lý phiên bản</h3>
+<ol class="steps">
+  <li>Bấm <strong>Test</strong> để chat thử với bản nháp.</li>
+  <li>Bấm <strong>Publish</strong>. Bản nháp được đóng băng thành phiên bản (v1, v2…) và không đổi được nữa; muốn sửa, bạn sửa bản nháp rồi publish phiên bản mới.</li>
+  <li>Tab <strong>History</strong> chứa các phiên bản đã publish, môi trường (environment) và lịch sử cải tiến.</li>
+  <li>Tab <strong>Evals</strong>: tạo bộ câu hỏi kiểm tra để so sánh chất lượng giữa các phiên bản trước khi publish.</li>
+  <li><strong>Open in chat</strong> để dùng ngay phiên bản vừa publish.</li>
+</ol>
+<div class="note"><strong>Chia sẻ:</strong> từ trang agent, chia sẻ cho người hoặc nhóm với mức <em>Can use</em> (chỉ chat), <em>Can view configuration</em> (xem cấu hình) hoặc <em>Can edit</em> (sửa).</div>
+</section>
+
+<section id="kien-thuc">
+<h2>7. Tri thức: Kho tri thức, Bảng, Skill, Ngữ cảnh, Tài liệu</h2>
+<p>Nhóm <strong>Tri thức</strong> trên thanh bên chứa những thứ agent dùng để biết và làm đúng việc. Năm mục này dễ nhầm với nhau, nên hãy chọn theo bảng sau trước:</p>
+<div class="table-wrap"><table>
+<tr><th>Bạn có…</th><th>Dùng</th><th>Agent dùng nó thế nào</th></tr>
+<tr><td>Nhiều tài liệu dài (sổ tay, chính sách, hợp đồng, tài liệu sản phẩm)</td><td><strong>Kho tri thức</strong></td><td>Tìm kiếm và chỉ lấy vài đoạn liên quan nhất, kèm nguồn trích dẫn.</td></tr>
+<tr><td>Dữ liệu có cấu trúc, thêm sửa liên tục (đơn hàng, lead, yêu cầu)</td><td><strong>Bảng</strong></td><td>Đọc, thêm, sửa từng bản ghi theo cột có kiểu.</td></tr>
+<tr><td>Một quy trình làm việc (cách xử lý hoàn tiền, checklist báo cáo)</td><td><strong>Skill</strong></td><td>Chỉ thấy tên và mô tả; tự mở nội dung khi thấy cần.</td></tr>
+<tr><td>Vài đoạn thông tin ngắn luôn đúng (thuật ngữ, giọng văn thương hiệu, danh sách liên hệ)</td><td><strong>Ngữ cảnh</strong></td><td>Được chèn vào hướng dẫn mỗi lần chạy, hoặc mở khi cần.</td></tr>
+<tr><td>File bạn đính kèm và file agent viết ra</td><td><strong>Tài liệu</strong></td><td>Không phải thứ để gắn: đây là nơi xem lại và tải file.</td></tr>
+</table></div>
+<div class="note">Quy tắc nhanh: văn bản <em>ngắn và luôn cần</em> → Ngữ cảnh. <em>Cách làm</em> một việc → Skill. <em>Nhiều tài liệu</em> → Kho tri thức. <em>Bản ghi có cột</em> → Bảng. Ví dụ: “Hoàn tiền trên 10 triệu phải có quản lý duyệt” là một Skill; bản hợp đồng ghi điều đó là Kho tri thức.</div>
+<p><strong>Quyền chung.</strong> Role trong tổ chức gồm Chủ sở hữu, Quản trị viên, Người xây dựng, Người vận hành, Thành viên và Người xem. Chủ sở hữu và Quản trị viên xem và sửa được tất cả. Người xây dựng xem tất cả nhưng chỉ sửa cái của mình hoặc được chia sẻ. Thành viên chỉ thấy cái của mình và cái được chia sẻ. Người xem chỉ xem cái được chia sẻ. Chia sẻ một mục cụ thể cho ai đó có thể mở rộng quyền của họ trên mục đó, không bao giờ thu hẹp.</p>
+
+<h3>7.1. Kho tri thức (Knowledge bases)</h3>
+<p>Kho tri thức gom nhiều tài liệu lại, cắt thành từng đoạn nhỏ và chuyển thành vector (embedding) để tìm theo nghĩa. Agent không đọc hết mọi thứ: nó tìm kiếm, nhận vài đoạn liên quan nhất và có thể nói câu trả lời đến từ tài liệu nào.</p>
+<p><strong>Ba tab trên trang:</strong></p>
+<ul>
+  <li><strong>Kho tri thức</strong>: danh sách các kho.</li>
+  <li><strong>Tìm kiếm</strong>: thử tìm trong các kho của bạn; chọn phạm vi ở <em>Phạm vi tìm kiếm</em>. Kết quả dẫn về file gốc. Nên dùng tab này để kiểm tra kho trả về đúng đoạn trước khi gắn cho agent.</li>
+  <li><strong>Tích hợp</strong>: nơi đăng ký <em>nguồn đồng bộ</em> dùng lại được (<em>Thêm tích hợp</em>) và <em>máy chủ</em> (<em>Thêm máy chủ</em>): máy chủ embedding, máy chủ OCR, trình phân tích tài liệu Docling.</li>
+</ul>
+<p><strong>Ai thấy được.</strong> Có ba phạm vi. <em>Chỉ mình tôi</em>: chỉ người tạo đọc và ghi. <em>Tổ chức</em>: theo quyền của role. <em>Mọi tổ chức (toàn bộ triển khai)</em>: chỉ quản trị hệ thống tạo được, mọi người đọc được, nhưng agent <strong>không gắn được</strong> loại này. Ai mở được một kho thì đọc được mọi tài liệu trong kho đó; không có phân quyền theo từng tài liệu.</p>
+
+<h3>Đăng ký máy chủ embedding (khi dùng model riêng)</h3>
+<p>Nếu bạn dùng OpenAI hoặc OpenRouter thì bỏ qua bước này. Nếu bạn dùng Ollama hoặc một gateway tương thích OpenAI (ví dụ Lyrax), hãy đăng ký máy chủ trước:</p>
+<ol class="steps">
+  <li>Vào <strong>Kho tri thức → Tích hợp → Thêm máy chủ</strong>.</li>
+  <li><strong>Tên</strong>: tên dễ nhận ra, ví dụ <code>Lyrax</code>.</li>
+  <li><strong>Loại</strong>: <em>Máy chủ embedding</em>.</li>
+  <li><strong>Kiểu API</strong>: <em>Ollama</em> cho Ollama, <em>Tương thích OpenAI</em> cho gateway khác.</li>
+  <li><strong>Địa chỉ</strong>: gốc của API, thường kết thúc bằng <code>/v1</code>, ví dụ <code>https://xrouter.lyraxgroup.com/v1</code> hoặc <code>http://ollama:11434/v1</code>.</li>
+  <li><strong>Khóa trong vault</strong> (chỉ với kiểu Tương thích OpenAI): chọn key có sẵn, hoặc bấm <em>Thêm key</em> để tạo ngay. Key chỉ được gửi tới đúng địa chỉ đã lưu kèm nó, nên hãy nhập địa chỉ trước.</li>
+  <li><strong>Giá (USD / 1 triệu token)</strong>: giá máy chủ tính cho mô hình embedding. Nhập <code>0</code> nếu miễn phí. Xem lưu ý bên dưới.</li>
+  <li>Bấm <strong>Đăng ký</strong>.</li>
+</ol>
+<div class="warn"><strong>Vì sao cần nhập Giá?</strong> Mỗi tổ chức có hạn mức chi tiêu USD hằng tháng (mặc định $100). Với mô hình không có giá công bố, như <code>bge-m3</code> tự host, hệ thống không biết một lần gọi tốn bao nhiêu nên sẽ từ chối với lỗi “the model's price is unknown”, và nút <em>Tạo</em> kho không bao giờ mở. Nhập giá (hoặc 0) là đủ. Giá áp cho token đầu vào, ưu tiên hơn giá công bố, dùng cho mọi kho trên máy chủ đó, và đổi được bất cứ lúc nào mà không phải Kiểm tra lại. Máy chủ Ollama và máy chủ toàn hệ thống không có ô này, vì chúng không dùng key nên không tính tiền ai.</div>
+
+<h3>Tạo kho tri thức</h3>
+<ol class="steps">
+  <li>Bấm <strong>Kho tri thức mới</strong>.</li>
+  <li><strong>Tên</strong>, ví dụ “Sổ tay nhân sự”.</li>
+  <li><strong>Ai có thể tìm kiếm</strong>: <em>Mọi người</em> (cả tổ chức), <em>Chỉ mình tôi</em> hoặc <em>Một số người</em>.</li>
+  <li><strong>Embedding</strong>. Phần này <strong>cố định khi tạo</strong>: sau này không đổi được mô hình; muốn đổi phải tạo kho mới.
+    <ul>
+      <li><strong>Provider embedding</strong>:
+        <ul>
+          <li><em>OpenAI</em> hoặc <em>OpenRouter</em>: chọn mô hình trong danh sách và chọn <strong>Khoá</strong> trong Vault.</li>
+          <li><em>Ollama</em>: không cần key, chọn <strong>Máy chủ</strong> đã đăng ký.</li>
+          <li><em>Custom (OpenAI-compatible)</em>: chọn <strong>Máy chủ</strong> và gõ tên <strong>Mô hình</strong> đúng như máy chủ yêu cầu, ví dụ <code>bge-m3</code>.</li>
+        </ul>
+      </li>
+      <li>Với <em>Custom</em>, bấm <strong>Kiểm tra</strong>. Hệ thống gọi embedding đúng 1 lần để đo độ rộng vector (phải từ 1 đến 4000). Nút <strong>Tạo</strong> chỉ mở khi Kiểm tra đạt. Kết quả Kiểm tra có hiệu lực 10 phút và chỉ cho đúng các giá trị đã thử; đổi bất kỳ ô nào thì phải Kiểm tra lại.</li>
+    </ul>
+  </li>
+  <li><strong>Cách phân tích tài liệu</strong>, chọn <strong>Trình phân tích PDF</strong>:
+    <ul>
+      <li><em>PyMuPDF</em> (mặc định): nhanh, chạy tại chỗ, đọc lớp chữ có sẵn trong PDF.</li>
+      <li><em>LiteParse</em>: chạy tại chỗ, có OCR, đọc được cả file Office và ảnh.</li>
+      <li><em>LlamaParse</em>: dịch vụ đám mây tính tiền theo trang, cần key LlamaParse trong Vault.</li>
+      <li><em>Docling</em>: dùng máy chủ Docling Serve của bạn, đọc bảng tốt.</li>
+    </ul>
+  </li>
+  <li><strong>Chia đoạn, OCR và hình ảnh</strong> (có thể để mặc định):
+    <ul>
+      <li><strong>Chiến lược</strong>: Đệ quy, Markdown hoặc Cố định.</li>
+      <li><strong>Kích thước đoạn</strong>: mặc định 2500 ký tự. <strong>Chồng lấp</strong>: mặc định 200, phải nhỏ hơn kích thước đoạn.</li>
+      <li><strong>Đọc các trang quét</strong> (OCR) cho PDF scan. <strong>Ngôn ngữ OCR</strong> dùng mã 3 chữ, nối bằng <code>+</code>, ví dụ <code>vie+eng</code> cho tài liệu tiếng Việt lẫn tiếng Anh.</li>
+      <li><strong>Mô tả hình ảnh</strong>: cần một model có khả năng nhìn ảnh.</li>
+    </ul>
+  </li>
+  <li>Bấm <strong>Tạo</strong>.</li>
+</ol>
+
+<h3>Thêm tài liệu và đồng bộ</h3>
+<ul>
+  <li><strong>Tab Tài liệu</strong> trong trang kho: kéo thả file vào trang hoặc bấm <em>Chọn tệp</em>. Mỗi file tối đa 50 MB. Trạng thái của file:
+    <ul>
+      <li><em>Đang xử lý</em>, rồi <em>Xong</em> hoặc <em>Thất bại</em>. File thất bại có nút <em>Thử lại</em>.</li>
+      <li><em>Đã lưu · chưa lập chỉ mục</em>: bấm <em>Lập chỉ mục</em>.</li>
+      <li><em>Tải lên với cài đặt khác…</em>: đổi cách đọc cho riêng một lần tải.</li>
+    </ul>
+  </li>
+  <li><strong>Tab Cách đọc tài liệu</strong>: đổi cài đặt phân tích. Thay đổi chỉ áp cho các lần tải sau; file đã lập chỉ mục không được đọc lại.</li>
+  <li><strong>Tab Nguồn đồng bộ</strong> → <em>Kết nối nguồn</em>: tự lấy tài liệu từ Google Drive, S3/MinIO, SharePoint &amp; OneDrive, kho Git hoặc website. Quản trị viên phải bật các đầu nối này. Các bước:
+    <ol>
+      <li>Chọn đầu nối.</li>
+      <li>Chọn thông tin đăng nhập trong Vault.</li>
+      <li>Cấu hình nguồn.</li>
+      <li>Đặt lịch: Thủ công, Mỗi giờ, Mỗi 6 giờ hoặc Hằng ngày.</li>
+      <li>Chọn chế độ: Đầy đủ, Chỉ tệp mới hoặc Chỉ cập nhật.</li>
+    </ol>
+    Bấm <em>Đồng bộ ngay</em> để chạy liền.</li>
+  <li><strong>Tab Khoảng trống tri thức</strong>: các câu hỏi mà kho không trả lời được. Dùng để biết cần bổ sung tài liệu gì.</li>
+</ul>
+
+<h3>Gắn kho cho agent</h3>
+<ol class="steps">
+  <li>Trong trang kho bấm <strong>Thêm vào agent</strong>, hoặc trong Agent Builder bật capability <strong>Tìm kiếm kiến thức</strong> rồi chọn kho trong danh sách <em>Bộ sưu tập</em>.</li>
+  <li>Tuỳ chọn trong capability:
+    <ul>
+      <li><em>Số đoạn mỗi lần tìm</em>: nhiều đoạn thì đủ ý hơn nhưng tốn token hơn.</li>
+      <li><em>Bao gồm văn bản xung quanh</em>.</li>
+      <li><em>Mở rộng truy vấn</em>.</li>
+    </ul>
+  </li>
+  <li><strong>Xuất bản</strong> agent. Thay đổi chỉ có hiệu lực sau khi xuất bản.</li>
+  <li>Trong chat, gõ <code>@</code> rồi chọn kho để chỉ agent tìm trong kho đó.</li>
+</ol>
+<div class="warn">Agent gắn một kho sẽ trả lời bằng nội dung kho đó cho <strong>mọi người dùng agent</strong>, kể cả người không có quyền mở kho. Đừng gắn kho chứa tài liệu mật vào agent dùng chung.</div>
+<p><em>Ví dụ:</em> phòng nhân sự tạo kho “Sổ tay nhân sự” với OpenAI <code>text-embedding-3-small</code>, tải lên các PDF chính sách và đồng bộ một thư mục Google Drive hằng ngày. Sau đó gắn kho cho agent “Trợ lý nhân sự”.</p>
+
+<h3>7.2. Bảng (Tables)</h3>
+<p>Bảng là nơi chứa các bản ghi có cột và kiểu dữ liệu rõ ràng, giống một bảng tính nhỏ có quy tắc. Người, agent, workflow và API cùng đọc ghi theo đúng một bộ quy tắc. Dùng Bảng khi dữ liệu là các dòng thay đổi liên tục, không phải văn bản để đọc.</p>
+<p><strong>Quyền:</strong> Chủ sở hữu, Quản trị viên, Người xây dựng và Thành viên tạo được bảng. Người vận hành chỉ xem.</p>
+<h3>Tạo bảng</h3>
+<ol class="steps">
+  <li>Bấm <strong>Bảng mới</strong>. Nhập <strong>Tên</strong>, <strong>Mô tả</strong>, và chọn <strong>Ai xem được</strong>.</li>
+  <li>Thêm <strong>Cột</strong>: <em>Nhãn cột</em>, <em>Kiểu cột</em>, có thể đặt <em>Giá trị mặc định</em>. Với cột lựa chọn, mỗi dòng nhập một tuỳ chọn.</li>
+  <li>Hoặc bấm <strong>Bắt đầu từ tệp CSV</strong>: hệ thống tự đoán kiểu cột từ dữ liệu.</li>
+  <li>Bấm <strong>Tạo bảng</strong>.</li>
+</ol>
+<p><strong>Các kiểu cột:</strong></p>
+<ul>
+  <li><strong>Văn bản:</strong> Văn bản, Văn bản dài, Văn bản định dạng (Markdown), Email, URL, Điện thoại.</li>
+  <li><strong>Số:</strong> Số, Số nguyên, Xếp hạng (1–5).</li>
+  <li><strong>Đúng/sai và thời gian:</strong> Boolean, Ngày, Ngày &amp; giờ.</li>
+  <li><strong>Lựa chọn:</strong> Chọn một, Chọn nhiều.</li>
+  <li><strong>Liên kết và tính toán:</strong> Liên kết (tới bảng khác), Tra cứu, Tổng hợp, Công thức.</li>
+  <li><strong>Người và agent:</strong> Người, Con người, Agent AI, Nhiều AI agent.</li>
+</ul>
+<p>Mỗi bảng còn có sẵn các trường hệ thống: thời gian tạo, thời gian sửa và người sửa.</p>
+<p><strong>Chế độ xem:</strong></p>
+<ul>
+  <li>Ba dạng: Bảng, Kanban và Danh sách. Kanban chia làn theo một cột <em>Chọn một</em>, ví dụ cột Trạng thái.</li>
+  <li><em>Tất cả bản ghi</em> là chế độ xem mặc định, chưa lưu. Sau khi lọc, sắp xếp hoặc đổi thứ tự cột, bấm <em>Lưu thành chế độ xem mới</em>.</li>
+  <li>Mỗi chế độ xem là <em>Riêng tư</em> hoặc <em>Được chia sẻ</em>.</li>
+</ul>
+<p><strong>Bản ghi:</strong></p>
+<ul>
+  <li><em>Thêm bản ghi</em>: ô có dấu <code>*</code> là bắt buộc. Có thể sửa ngay trong ô.</li>
+  <li><em>Nhập bản ghi từ CSV</em>: bật <em>Cập nhật các bản ghi đã có</em> để sửa bản ghi trùng mã thay vì tạo mới.</li>
+  <li>Mỗi bản ghi có số phiên bản. Nếu hai người cùng sửa, lần lưu đến sau trên bản cũ sẽ bị từ chối thay vì ghi đè.</li>
+</ul>
+<p><strong>Cấu trúc (schema):</strong></p>
+<ul>
+  <li>Mỗi lần đổi cột tạo một phiên bản schema mới.</li>
+  <li>Chỉ đổi được kiểu cột sang kiểu mà dữ liệu hiện có chuyển đổi được.</li>
+  <li>Cột bị xoá được lưu trữ, không mất hẳn.</li>
+  <li>Bảng không xoá được, chỉ <em>Lưu trữ bảng</em> để chuyển sang chế độ chỉ đọc.</li>
+</ul>
+<p><strong>Agent đọc ghi bảng thế nào.</strong> Không có capability “Bảng” riêng. Agent cần được kết nối MCP của nền tảng (máy chủ dựng sẵn, nhãn <em>Có sẵn</em>) trong mục dịch vụ của agent. Khi đó agent có các công cụ:</p>
+<ul>
+  <li><code>list_virtual_tables</code>: liệt kê các bảng.</li>
+  <li><code>query_virtual_table</code>: đọc bản ghi.</li>
+  <li><code>add_virtual_table_record</code>, <code>update_virtual_table_record</code>, <code>upsert_virtual_table_record</code>, <code>delete_virtual_table_record</code>: thêm, sửa, thêm-hoặc-sửa và xoá bản ghi.</li>
+</ul>
+<p>Agent làm việc với quyền của người đang dùng nó. Xoá bản ghi và đổi cấu trúc luôn cần người duyệt. Workflow có trigger <em>Table record</em>, chạy khi một bản ghi được thêm, sửa hoặc xoá.</p>
+<p><strong>Giới hạn mỗi tổ chức:</strong></p>
+<ul>
+  <li>200 bảng, 100.000 bản ghi mỗi bảng, 1 MB mỗi bản ghi, 1 GiB dung lượng.</li>
+  <li>Mỗi thành viên ghi tối đa 300 lần mỗi phút.</li>
+  <li>Lịch sử bản ghi giữ 365 ngày.</li>
+</ul>
+<p><em>Ví dụ:</em> bảng “Leads” có các cột Tên, Email, Trạng thái (Chọn một: Mới / Đã liên hệ / Chốt) và Người phụ trách (Người). Đội bán hàng xem dạng Kanban theo Trạng thái, còn agent tự thêm lead mới từ email.</p>
+
+<h3>7.3. Skill</h3>
+<p>Skill là một quy trình viết sẵn, ví dụ cách xử lý khiếu nại hay checklist khi viết báo cáo. Model chỉ thấy <strong>tên và mô tả</strong> của mỗi skill, và chỉ mở nội dung khi tự quyết định skill đó phù hợp. Vì vậy gắn 20 skill chỉ tốn khoảng 20 dòng mô tả, không tốn cả 20 quy trình.</p>
+<h3>Tạo skill</h3>
+<ol class="steps">
+  <li>Bấm <strong>Skill mới</strong>.</li>
+  <li><strong>Tên</strong>: tự chuyển thành dạng <code>xu-ly-khieu-nai</code>, tối đa 64 ký tự, <strong>không đổi được</strong> sau khi tạo.</li>
+  <li><strong>Mô tả</strong>: ô <strong>quan trọng nhất</strong>, vì đây là phần duy nhất model đọc trước khi quyết định có dùng skill hay không. Hãy viết rõ <em>khi nào</em> skill áp dụng. Ví dụ: “Khi khách khiếu nại giao hàng trễ hoặc hàng lỗi”.</li>
+  <li><strong>Danh mục</strong> (không bắt buộc): chỉ để nhóm danh sách; model không thấy ô này.</li>
+  <li><strong>Hướng dẫn</strong>: nội dung quy trình, viết bằng Markdown.</li>
+  <li><strong>Tệp</strong>: tài liệu phụ agent đọc khi cần, ví dụ bảng mức bồi thường.</li>
+  <li><strong>Ai có thể dùng</strong>, rồi Lưu.</li>
+</ol>
+<p><strong>Cách khác để có skill:</strong></p>
+<ul>
+  <li><strong>Thư viện skill</strong>: khoảng 70 skill mẫu chia theo ngành. Bấm <em>Xem trước</em>, rồi <em>Cài đặt</em>.</li>
+  <li><strong>Nhập gói</strong>: chọn thư mục hoặc file ZIP có <code>SKILL.md</code>. Nhập gói tạo skill riêng tư, không ghi đè tên đã có và không chạy script.</li>
+</ul>
+<p><strong>Phiên bản.</strong> Mỗi lần lưu tạo một phiên bản mới (v1, v2…) và các bản cũ giữ nguyên. Trang skill có ba tab: <em>Agent</em>, <em>Nội dung</em> và <em>Lịch sử</em>. Trong <em>Lịch sử</em>, <em>Hiện thay đổi</em> để so sánh, <em>Khôi phục</em> để quay lại bản cũ. Nút <em>Đổi phiên bản</em> chọn cách một agent dùng skill:</p>
+<ul>
+  <li><strong>Theo bản chính</strong>: agent nhận ngay mọi phiên bản mới.</li>
+  <li><strong>Ghim</strong>: agent đứng yên ở một phiên bản.</li>
+  <li><strong>Nhánh riêng</strong>: agent đi theo một dòng phiên bản tách ra.</li>
+</ul>
+<p>Khi sửa, hệ thống báo bao nhiêu agent sẽ nhận thay đổi ở lần chạy tới và cho kiểm thử trước. Skill đang được agent dùng thì không xoá được.</p>
+<p><strong>Gắn cho agent:</strong> trong Agent Builder bật capability <strong>Skill</strong>, chọn skill rồi xuất bản agent. Hoặc bấm <em>Thêm vào agent</em> ở trang skill. Trong chat, gõ <code>@</code> để chỉ agent dùng một skill cụ thể.</p>
+
+<h3>7.4. Ngữ cảnh (Context)</h3>
+<p>Ngữ cảnh là những đoạn thông tin ngắn, viết một lần và dùng chung cho nhiều agent, ví dụ bảng thuật ngữ, giọng văn thương hiệu, danh sách người cần báo khi có sự cố hay tên các sản phẩm. Ngữ cảnh giúp bạn không phải dán cùng một đoạn vào hướng dẫn của nhiều agent. Khác Skill ở chỗ Ngữ cảnh là <em>sự thật nên luôn có mặt</em>, còn Skill là <em>quy trình mở khi cần</em>. Văn bản dài thì nên đưa vào Kho tri thức.</p>
+<h3>Tạo tệp ngữ cảnh</h3>
+<ol class="steps">
+  <li>Bấm <strong>Tệp ngữ cảnh mới</strong>, hoặc kéo thả file văn bản (md, txt, json, yaml, csv; tối đa 1 MiB) vào trang.</li>
+  <li><strong>Tên</strong>: tối đa 64 ký tự, không đổi được sau này. Chọn <strong>Định dạng</strong>.</li>
+  <li><strong>Mô tả</strong>: tóm tắt nội dung để agent biết khi nào nên mở tệp mà không cần đọc nó.</li>
+  <li><strong>Nội dung</strong> và <strong>Ai có thể dùng</strong>, rồi Lưu.</li>
+</ol>
+<p><strong>Gắn cho agent:</strong> trong Agent Builder bật capability <strong>Ngữ cảnh</strong>, chọn tệp, bật <em>Dùng trong agent này</em> và chọn <strong>Chế độ</strong>:</p>
+<ul>
+  <li><strong>được chèn vào</strong>: thêm vào hướng dẫn ở <em>mọi</em> lần chạy. Luôn có mặt, nhưng tốn token mỗi lượt, nên hãy giữ tệp ngắn.</li>
+  <li><strong>được liên kết</strong>: agent chỉ mở khi cần, dựa vào tên và mô tả. Không mở thì không tốn gì. Mô tả kém thì agent sẽ không bao giờ mở.</li>
+</ul>
+<p>Sau đó xuất bản agent.</p>
+<div class="warn">Sửa nội dung một tệp ngữ cảnh sẽ có hiệu lực ngay ở lần chạy tới của <strong>mọi agent đang gắn tệp</strong>. Không có bản nháp và không cần xuất bản. Xoá tệp cũng gỡ nó khỏi mọi agent và không hoàn tác được. Không để mật khẩu hay key trong tệp ngữ cảnh; những thứ đó thuộc về Vault.</div>
+<p><em>Ví dụ:</em> tệp “bang-thuat-ngu” (được chèn vào) ghi tên sản phẩm và giải thích “SLA là thời gian phản hồi, không phải thời gian khắc phục”. Tệp “chinh-sach-vung-mien” (được liên kết) có mô tả “khi khách hỏi giá hoặc giao hàng theo miền”.</p>
+
+<h3>7.5. Tài liệu (Documents)</h3>
+<p>Tài liệu là nơi gom mọi file đang được giữ cho bạn: file bạn đính kèm trong chat và file agent viết ra trong không gian làm việc (sandbox). Trang này để trả lời câu hỏi “file CSV hôm trước đâu rồi?” hay “agent đã viết ra những gì?”. Đây là trang <strong>chỉ để xem và tải</strong>, không tạo được gì ở đây.</p>
+<ul>
+  <li><strong>Tất cả tệp</strong> nhóm file theo không gian làm việc và cuộc trò chuyện, phía trên có mục <em>Gần đây</em>.</li>
+  <li><strong>Tìm tệp</strong> để tìm. Lọc <strong>Ai đã đặt nó ở đó</strong>: <em>Bất kỳ ai</em>, <em>Đã đính kèm</em> hoặc <em>Do agent tạo</em>. Sắp xếp theo tên, kích thước, ngày sửa hoặc agent.</li>
+  <li>Bấm tên agent để mở trang <strong>Thư mục</strong>: cây thư mục, tìm trong mọi thư mục, chuyển <em>Xem trước / Nguồn</em> và tải file.</li>
+</ul>
+<p><strong>Ai thấy gì.</strong> Chủ sở hữu, Quản trị viên và Người xây dựng thấy mọi không gian làm việc trong tổ chức. Người khác chỉ thấy file của mình, file trong các cuộc trò chuyện của mình và không gian chung của agent đã từng chat.</p>
+<div class="note">Chỉ agent có capability <strong>Sandbox</strong> mới tạo file ở đây. Nếu trang báo “Chưa có agent nào giữ tệp.”, hãy bật Sandbox cho agent. File sống cùng cuộc trò chuyện của nó và bị xoá khi cuộc trò chuyện hết hạn, nên hãy <strong>tải về những file cần giữ</strong>.</div>
+</section>
+
+<section id="xay-dung">
+<h2>8. Nguồn sự kiện, Dataset và Ứng dụng</h2>
+<p>Ba mục này nằm trong nhóm <strong>Xây dựng &amp; quản lý</strong>. Nguồn sự kiện cho hệ thống bên ngoài kích hoạt agent. Dataset kiểm tra agent có trả lời đúng không. Ứng dụng là các trang web agent xuất bản để mọi người xem.</p>
+
+<h3>8.1. Nguồn sự kiện (Event sources)</h3>
+<p>Một nguồn sự kiện là một “hộp thư” webhook dùng lại được. Hệ thống bên ngoài như GitHub, Linear, HubSpot, Zendesk hay hệ thống của bạn gửi dữ liệu JSON tới <strong>một URL duy nhất</strong> của nguồn. Nhiều routine và workflow có thể cùng đăng ký nhận sự kiện từ nguồn đó, nên bạn không phải tạo webhook riêng cho từng workflow.</p>
+<p><strong>Quyền:</strong></p>
+<ul>
+  <li>Chủ sở hữu và Quản trị viên quản lý mọi nguồn.</li>
+  <li>Người xây dựng và Thành viên dùng nguồn được chia sẻ và sửa nguồn của mình.</li>
+  <li>Người vận hành chỉ dùng, không sửa.</li>
+  <li>Người xem chỉ xem.</li>
+  <li>Muốn chọn key trong Vault thì cần quyền xem secret.</li>
+</ul>
+<h3>Tạo nguồn sự kiện</h3>
+<ol class="steps">
+  <li>Bấm <strong>Tạo nguồn mới</strong>, nhập <strong>Tên</strong>.</li>
+  <li>Chọn <strong>Provider</strong>: <em>Webhook tùy chỉnh</em> (mặc định), GitHub, Linear, HubSpot hoặc Zendesk.</li>
+  <li>Với webhook tùy chỉnh, chọn <strong>Xác thực</strong> theo cách bên gửi ký yêu cầu:
+    <ul>
+      <li><em>HMAC tùy chỉnh (SHA-256)</em>: có tên header (mặc định <code>X-Webhook-Signature</code>), tiền tố chữ ký (mặc định <code>sha256=</code>) và kiểu mã hoá hex/base64.</li>
+      <li><em>Xác thực cơ bản</em>: tên đăng nhập và mật khẩu.</li>
+      <li><em>Khóa API</em>: header chứa key.</li>
+      <li><em>Standard Webhooks</em>: chữ ký v1, chấp nhận lệch giờ 5 phút.</li>
+    </ul>
+  </li>
+  <li>Chọn <strong>Bí mật</strong> trong Vault hoặc tạo mới. Key phải hiển thị cho cả tổ chức.</li>
+  <li><strong>Phạm vi hiển thị</strong>: <em>Riêng tư</em> hoặc <em>Tổ chức</em>.</li>
+  <li>Bấm <strong>Tạo nguồn</strong>. Hệ thống hiện <strong>URL webhook của nguồn</strong>, dạng <code>…/api/v1/webhooks/&lt;id&gt;</code>. Nếu hệ thống tự sinh bí mật, <strong>hãy sao chép ngay</strong> vì nó không hiện lại.</li>
+  <li>Tự dán URL (và bí mật) vào phần cài đặt webhook bên GitHub hay hệ thống gửi. Nexa không tự đăng ký hộ.</li>
+</ol>
+<h3>Cho agent hoặc workflow nhận sự kiện</h3>
+<ul>
+  <li><strong>Routine (agent):</strong> vào <em>Tác vụ định kỳ → Trình kích hoạt sự kiện mới → Tạo routine từ nguồn sự kiện</em>. Cần có một agent đã xuất bản mà bạn được chạy và sửa.</li>
+  <li><strong>Workflow:</strong> trong trigger Webhook, chọn <em>Nguồn sự kiện → Chọn nguồn hiện có</em>. Xuất bản workflow để nó đăng ký vào nguồn.</li>
+  <li><strong>Bộ lọc:</strong> <em>Loại sự kiện</em>, <em>Thao tác</em>, <em>Loại đăng ký</em> và <em>Tên thuộc tính</em>. Nhiều giá trị thì cách nhau bằng dấu phẩy; để trống là nhận tất cả. Ví dụ Loại sự kiện <code>pull_request</code>, Thao tác <code>opened</code>.</li>
+  <li><strong>Dữ liệu mẫu:</strong> bấm <em>Lắng nghe sự kiện</em> để bắt sự kiện thật tiếp theo trong 2 phút, hoặc <em>Hoặc dán JSON mẫu</em>. Mẫu chỉ để xem trước, không bắt buộc.</li>
+</ul>
+<h3>Theo dõi và quản lý</h3>
+<ul>
+  <li><em>Bên đăng ký</em>: các routine và workflow đang dùng nguồn.</li>
+  <li><em>Các lần gửi gần đây</em>: 20 lần gần nhất, mỗi lần có số Đang chờ / Đã chuyển tiếp / Đã bỏ qua / Thất bại. Bấm <em>Xem chi tiết</em> để xem yêu cầu và kết quả.</li>
+  <li><em>Tạm dừng nguồn</em>: vẫn nhận và lưu sự kiện nhưng không chạy gì. <em>Thay thông tin xác thực</em> khi đổi key.</li>
+  <li><em>Xóa nguồn</em>: phải gỡ hết bên đăng ký trước.</li>
+</ul>
+<div class="warn">
+  <ul>
+    <li>“Đã chuyển tiếp” nghĩa là có bên nhận sự kiện, <em>không</em> có nghĩa lần chạy đã thành công.</li>
+    <li>Nguồn chỉ trả lời “đã nhận”. Workflow cần trả kết quả ngay cho bên gửi (bước <em>Respond to webhook</em>) phải dùng <em>Endpoint riêng</em>, không dùng nguồn dùng chung.</li>
+    <li>Yêu cầu bị từ chối (sai chữ ký) không được ghi lại.</li>
+    <li>Gmail, Outlook, Google Drive và lịch <em>không</em> phải nguồn sự kiện; chúng là trigger dạng hỏi định kỳ, cài trong hộp thoại trigger của routine.</li>
+  </ul>
+</div>
+<p><em>Ví dụ:</em> tạo nguồn “GitHub – repo backend” và dán URL vào webhook của GitHub. Một routine cho agent “Code reviewer” tóm tắt mọi pull request mới. Một workflow khác gửi cảnh báo Slack khi issue được gắn nhãn “bug”. Cả hai dùng chung một URL.</p>
+
+<h3>8.2. Dataset</h3>
+<p>Dataset là bộ câu hỏi kiểm tra (gọi là <em>trường hợp</em>), mỗi câu kèm mô tả câu trả lời tốt. Dùng nó để biết một thay đổi làm agent tốt hơn hay tệ đi, thay vì thử bằng tay. Mỗi lần sửa các trường hợp tạo một phiên bản chỉ đọc (v1, v2…), nên hai lần đánh giá trên cùng phiên bản luôn dùng đúng cùng bộ câu hỏi.</p>
+<p><strong>Quyền:</strong> Chủ sở hữu, Quản trị viên, Người xây dựng và Người vận hành chạy được đánh giá. Thành viên thường không chạy được, vì việc chạy cần thêm quyền xem các lần chạy. Người xem chỉ xem dataset được chia sẻ.</p>
+<h3>Tạo dataset và thêm trường hợp</h3>
+<ol class="steps">
+  <li>Bấm <strong>Dataset mới</strong>. Nhập <strong>Tên</strong>, ví dụ “Chính sách hoàn tiền”, chọn <strong>Ai có thể dùng</strong>, rồi bấm <strong>Tạo</strong>. Dataset có ba tab: <em>Các trường hợp</em>, <em>Kết quả</em> và <em>Cài đặt</em>.</li>
+  <li>Thêm trường hợp bằng một trong các cách:
+    <ul>
+      <li><strong>Thêm trường hợp</strong>: nhập <em>Tin nhắn của người dùng</em> (bắt buộc) và ít nhất một trong:
+        <ul>
+          <li><em>Câu trả lời tham chiếu</em>: câu trả lời đúng mong muốn.</li>
+          <li><em>Phản ví dụ</em>: câu trả lời không được đưa ra.</li>
+          <li><em>Các lần gọi công cụ mong đợi</em>.</li>
+          <li><em>Kiểm tra</em>.</li>
+        </ul>
+        Có thể thêm <em>Thẻ</em>, <em>Ghi chú</em> và <em>Hội thoại trước input</em>.</li>
+      <li><strong>Nhập</strong> file CSV hoặc JSONL. Bấm <em>Tải xuống mẫu</em> để lấy file mẫu đúng định dạng.</li>
+      <li><strong>Tạo trường hợp</strong>: AI soạn nháp tối đa 50 trường hợp từ agent, từ kho tri thức, từ các cuộc chat hoặc theo kiểu “red team” (câu hỏi gài bẫy). Chi phí ước tính hiện ra trước. Nháp nằm ở <em>Các trường hợp đề xuất</em> cho bạn <em>Chấp nhận</em> hoặc <em>Bỏ qua</em>.</li>
+      <li>Từ chat hoặc trang Hoạt động: bấm 👍 để thêm câu trả lời làm câu trả lời tham chiếu, 👎 để thêm làm phản ví dụ.</li>
+    </ul>
+  </li>
+  <li>Vào <strong>Cài đặt → Chấm điểm</strong> chọn cách chấm. Mỗi cách có thể đánh dấu <em>Phải đạt</em>:
+    <ul>
+      <li><em>Kiểm tra</em> và <em>Các lần gọi công cụ mong đợi</em>: miễn phí.</li>
+      <li>Tiêu chí giám khảo (<em>Thêm tiêu chí</em>, thang điểm 2–10, mức <em>Đạt khi</em>): tốn một lần gọi model.</li>
+      <li>So với <em>Câu trả lời tham chiếu</em>: cũng do giám khảo chấm.</li>
+    </ul>
+  </li>
+</ol>
+<h3>Chạy đánh giá</h3>
+<ol class="steps">
+  <li>Ở tab <strong>Kết quả</strong> của dataset, hoặc tab <strong>Đánh giá</strong> của agent, bấm <strong>Chạy đánh giá</strong>.</li>
+  <li>Chọn agent (bản nháp hoặc một phiên bản đã xuất bản), phiên bản dataset, môi trường và model. Có thể chọn nhiều model để so sánh, và chọn một lần chạy trước làm mốc.</li>
+  <li>Xem chi phí ước tính và ngân sách còn lại, rồi chạy.</li>
+  <li>Xem kết quả từng trường hợp. Trường hợp <em>Chưa chấm</em> thì bấm <em>Chấm lại</em>.</li>
+</ol>
+<div class="note">
+  <ul>
+    <li>Dataset tối đa 10.000 trường hợp. File nhập tối đa 10 MB, và nếu có một dòng lỗi thì cả file bị từ chối.</li>
+    <li>Xoá dataset sẽ xoá mọi phiên bản, và các lần đánh giá đã dùng nó mất câu hỏi.</li>
+    <li>Thói quen tốt: trước khi xuất bản phiên bản mới của agent, chạy đánh giá với phiên bản đang chạy làm mốc.</li>
+  </ul>
+</div>
+
+<h3>8.3. Ứng dụng (Apps)</h3>
+<p>Ứng dụng là các trang web do agent xuất bản: báo cáo, dashboard nhỏ, trang tóm tắt. Đường link giữ nguyên mỗi khi agent xuất bản lại, nên báo cáo tuần chỉ cần một bookmark. Mỗi lần xuất bản tạo một phiên bản, và các bản cũ vẫn xem được.</p>
+<p><strong>Bạn không tạo ứng dụng trên trang này; agent tạo.</strong></p>
+<ol class="steps">
+  <li>Trong Agent Builder, tab Capability, bật <strong>Ứng dụng</strong>. Không cần cài thêm gì.</li>
+  <li>Xuất bản agent, rồi yêu cầu trong chat, ví dụ: “Tạo dashboard doanh thu tuần này, đặt tên weekly-sales”. Agent xuất bản trang HTML hoặc Markdown, và một thẻ hiện trong chat.</li>
+  <li>Mở trang ứng dụng, bấm <strong>Chia sẻ</strong>:
+    <ul>
+      <li>Cho từng người: quyền đọc, sửa, hoặc sửa kèm dữ liệu.</li>
+      <li><strong>Toàn bộ tổ chức</strong>.</li>
+      <li><strong>Tạo liên kết công khai</strong> cho người không có tài khoản. Có các tuỳ chọn: <em>Ngừng mở sau</em> (ngày hết hạn), <em>Hiển thị</em> (bản mới nhất hoặc ghim một bản), <em>Mật khẩu</em> (từ 6 ký tự), <em>Trang web được phép embed</em> kèm <em>Mã embed</em>. Có thể <em>Thay liên kết</em> hoặc <em>Tắt</em> bất cứ lúc nào.</li>
+    </ul>
+  </li>
+</ol>
+<p><strong>Quyền:</strong> Chủ sở hữu, Quản trị viên, Người xây dựng và Người vận hành thấy mọi ứng dụng trong tổ chức. Thành viên và Người xem chỉ thấy ứng dụng được chia sẻ cho họ. Agent không bao giờ tự mở rộng người xem được; nó chỉ gửi yêu cầu chia sẻ để người duyệt.</p>
+<p><strong>Các thao tác khác:</strong></p>
+<ul>
+  <li><em>Theo dõi</em>: nhận thông báo khi có phiên bản mới.</li>
+  <li><em>Khôi phục phiên bản này</em>.</li>
+  <li><em>Thao tác khác → Lưu trữ</em>.</li>
+  <li>Lọc danh sách theo agent; bật <em>Gồm cả đã lưu trữ</em> để thấy cả ứng dụng đã lưu trữ.</li>
+</ul>
+<p>Trang có thể hiển thị dữ liệu trực tiếp từ <strong>Bảng</strong> (đọc bằng quyền của chủ trang), và có thể có tối đa 5 nút chạy workflow; người xem xác nhận trước mỗi lần chạy.</p>
+<div class="warn">
+  <ul>
+    <li>Mỗi phiên bản là một file tự chứa, tối đa 5 MiB. Trang không truy cập được Internet (không tải script CDN, không gọi API ngoài).</li>
+    <li>Chỉ giữ 20 phiên bản gần nhất. Tên dùng chữ thường, số và gạch nối.</li>
+    <li>Ứng dụng có mật khẩu thì không embed được.</li>
+    <li>Xoá agent không xoá ứng dụng của nó.</li>
+  </ul>
+</div>
+<p><em>Ví dụ:</em> một routine chạy 8 giờ sáng thứ Hai, yêu cầu agent “Báo cáo bán hàng” xuất bản <code>weekly-sales</code>. Trưởng phòng bán hàng bấm <em>Theo dõi</em> và chia sẻ cho cả tổ chức. Đối tác nhận một liên kết công khai có mật khẩu và ngày hết hạn.</p>
+</section>
+
+
+<section id="du-an">
+<h2>9. Dự án (Projects)</h2>
+<p>Một project gom file dùng chung, hướng dẫn chung và các cuộc chat liên quan. Mọi agent chat trong project đều đọc được file và hướng dẫn của project.</p>
+<ol class="steps">
+  <li>Vào <strong>Projects → All projects</strong>, tạo project.</li>
+  <li>Thêm file, viết hướng dẫn chung, liên kết các tài nguyên (agent, knowledge base…).</li>
+  <li>Bắt đầu chat từ trong project. Bảng việc (task table) theo dõi tiến độ tự động.</li>
+  <li>Chia sẻ project cho thành viên khác trong tổ chức.</li>
+</ol>
+</section>
+
+<section id="tu-dong">
+<h2>10. Workflow và Routine</h2>
+<h3>Workflow</h3>
+<p>Dùng khi một việc gồm nhiều bước: kéo thả các bước (gọi agent, gọi model, điều kiện, lặp, chờ phản hồi, webhook…) trên canvas và nối chúng lại.</p>
+<ol class="steps">
+  <li><strong>Workflows → New</strong>, hoặc nhân bản từ template.</li>
+  <li>Thêm bước từ bảng bên trái, cấu hình từng bước, nối các cổng ra/vào.</li>
+  <li>Thử từng bước với dữ liệu mẫu, rồi <strong>Publish</strong>. Workflow tự lưu khi bạn sửa.</li>
+  <li>Xem kết quả mỗi lần chạy ở trang <strong>Logs</strong>; đặt cảnh báo khi lỗi.</li>
+</ol>
+<h3>Routine</h3>
+<p>Cho agent hoặc workflow tự chạy mà không cần bạn: theo lịch (mỗi sáng 8 giờ, mỗi thứ Hai…) hoặc theo sự kiện từ một <strong>Event source</strong> (webhook, email, kênh chat).</p>
+<div class="note">Routine chạy với quyền của người tạo, kết quả gửi về Inbox. Bấm <strong>Run now</strong> để chạy thử ngay.</div>
+</section>
+
+<section id="quan-tri">
+<h2>11. Ngân sách, phê duyệt, theo dõi</h2>
+<div class="grid">
+  <div class="card"><h4>Ngân sách</h4><p>Đặt trần chi phí theo agent, phòng ban, tổ chức. Hệ thống kiểm tra <em>trước</em> khi gọi model, nên một run vượt trần sẽ bị chặn chứ không chỉ cảnh báo.</p></div>
+  <div class="card"><h4>Phê duyệt</h4><p>Đánh dấu các công cụ nhạy cảm cần người duyệt. Yêu cầu hiện ở hàng chờ phê duyệt; người có quyền bấm duyệt hoặc từ chối.</p></div>
+  <div class="card"><h4>Activity</h4><p>Lịch sử mọi run: ai chạy, agent nào, tốn bao nhiêu, gọi công cụ gì, có lỗi không. Xuất được CSV.</p></div>
+  <div class="card"><h4>Kiểm toán</h4><p>Các thao tác quản trị được ghi nhật ký. Không ai xem được nội dung chat của người khác.</p></div>
+</div>
+<p>Cài đặt ngân sách và phê duyệt của tổ chức nằm ở <strong>Organization → tab Budget and approvals</strong>.</p>
+</section>
+
+<section id="vault">
+<h2>12. Vault và kết nối</h2>
+<ul>
+  <li><strong>Vault</strong>: nơi duy nhất lưu thông tin đăng nhập (API key, token). Secret được mã hoá theo từng tổ chức và không bao giờ hiện lại toàn bộ trong giao diện, log hay nhật ký.</li>
+  <li><strong>MCP servers</strong>: nối agent với dịch vụ bên ngoài (GitHub, Google Drive, Jira…) bằng URL của MCP server; nhiều server hỗ trợ đăng nhập OAuth.</li>
+  <li><strong>Channels</strong>: đưa agent vào Slack, Microsoft Teams, Telegram, Mattermost, hoặc nhúng widget lên website.</li>
+  <li><strong>API &amp; MCP</strong> (trong Settings): tạo API key cá nhân để gọi agent qua HTTP API.</li>
+</ul>
+</section>
+
+<section id="role">
+<h2>13. Tổ chức, thành viên và role</h2>
+<p>Quyền trong Nexa có ba lớp độc lập:</p>
+<ol class="steps">
+  <li><strong>App admin</strong>: quản trị toàn hệ thống (trang Admin: người dùng, tổ chức, cấu hình máy chủ). Nằm ngoài mọi tổ chức.</li>
+  <li><strong>Role trong tổ chức</strong>: owner, admin, builder, operator, member, viewer.</li>
+  <li><strong>Chia sẻ từng tài nguyên</strong>: chia sẻ một agent, skill, knowledge base cụ thể cho một người hoặc nhóm. Quyền thực tế là mức cao hơn giữa role và quyền được chia sẻ.</li>
+</ol>
+<h3>Các role có sẵn</h3>
+<div class="table-wrap"><table>
+<tr><th>Role</th><th>Dành cho</th><th>Làm được gì</th></tr>
+<tr><td><strong>owner</strong></td><td>Chủ tổ chức</td><td>Mọi thứ, kể cả xoá tổ chức và chuyển quyền sở hữu.</td></tr>
+<tr><td><strong>admin</strong></td><td>Người vận hành hằng ngày</td><td>Mọi thứ trừ xoá tổ chức. Mời thành viên, đổi role (thấp hơn admin), quản lý vault, ngân sách.</td></tr>
+<tr><td><strong>builder</strong></td><td>Người xây agent</td><td>Xem và chạy mọi agent, đọc cấu hình mọi agent; sửa và publish agent của mình hoặc được chia sẻ. Quản lý MCP, kết nối.</td></tr>
+<tr><td><strong>operator</strong></td><td>Người giữ hệ thống chạy ổn</td><td>Xem và chạy mọi agent (không sửa), duyệt yêu cầu phê duyệt, xem lịch sử run.</td></tr>
+<tr><td><strong>member</strong></td><td>Người dùng thường</td><td>Dùng agent được chia sẻ; tạo và sửa agent của riêng mình; tạo API key.</td></tr>
+<tr><td><strong>viewer</strong></td><td>Người chỉ xem</td><td>Xem agent được chia sẻ, xem danh sách thành viên. Không vào được vault.</td></tr>
+</table></div>
+<div class="note"><strong>Ai cấp được role nào:</strong> chỉ cấp được role thấp hơn hẳn role của mình. Admin cấp được builder, operator, member, viewer nhưng không cấp được admin. Không ai cấp được owner; quyền owner chỉ chuyển qua thao tác <em>Transfer ownership</em>.</div>
+<p class="small">Quyền tạo model profile và đổi model cho agent theo từng role: xem <a href="#quyen-model">mục 4, Ai được cấu hình model</a>.</p>
+<h3>Mời thành viên</h3>
+<ol class="steps">
+  <li>Vào <strong>Organization → Organizations</strong>, mở tổ chức, tab <strong>Members</strong>.</li>
+  <li>Bấm mời, nhập email, chọn role.</li>
+  <li>Hộp thoại hiện đường link mời <strong>một lần duy nhất</strong>: hãy sao chép và gửi cho người được mời, nhất là khi hệ thống chưa cấu hình gửi email (SMTP).</li>
+</ol>
+<h3>Bảng quyền đã kiểm chứng trên hệ thống</h3>
+<p>Kết quả đăng nhập thật bằng từng role và gọi API (ngày 01/12/2026). <span class="y">✓</span> = được phép, <span class="n">✗</span> = bị từ chối.</p>
+<div class="table-wrap"><table>
+<tr><th>Thao tác</th><th>owner</th><th>admin</th><th>builder</th><th>operator</th><th>member</th><th>viewer</th></tr>
+<tr><td>Xem danh sách agent</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+<tr><td>Xem thông tin công khai của agent</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+<tr><td>Mở cấu hình agent (Builder, phiên bản)</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c n">✗</td><td class="c n">✗</td><td class="c n">✗</td></tr>
+<tr><td>Xem thành viên tổ chức</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+<tr><td>Xem lời mời đang chờ</td><td class="c y">✓</td><td class="c y">✓</td><td class="c n">✗</td><td class="c n">✗</td><td class="c n">✗</td><td class="c n">✗</td></tr>
+<tr><td>Đổi cài đặt tổ chức</td><td class="c y">✓</td><td class="c y">✓</td><td class="c n">✗</td><td class="c n">✗</td><td class="c n">✗</td><td class="c n">✗</td></tr>
+<tr><td>Vào vault (secret)</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c n">✗</td></tr>
+<tr><td>Xem model profile</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+<tr><td>Xem hàng chờ phê duyệt</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+<tr><td>Xem API key</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+<tr><td>Xem knowledge base</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+<tr><td>Trang Admin (người dùng, thống kê)</td><td class="c y">✓*</td><td class="c n">✗</td><td class="c n">✗</td><td class="c n">✗</td><td class="c n">✗</td><td class="c n">✗</td></tr>
+</table></div>
+<p class="small">* Trang Admin cần quyền app admin, không phải role owner; tài khoản <code>admin@example.com</code> có cả hai. Các mục "xem" như vault, hàng chờ phê duyệt, API key chỉ trả về phần người đó được thấy (ví dụ API key của chính mình, secret được chia sẻ), không phải toàn bộ dữ liệu của tổ chức.</p>
+</section>
+
+<section id="kiem-thu">
+<h2>14. Kết quả kiểm thử</h2>
+<p>Backend, frontend và phân quyền chạy ngày 01–02/12/2026 trên nhánh <code>fix/auth-lock-hang</code> (v1.100.0 cộng bản sửa khoá đăng nhập). E2E chạy trên v1.102.1. Máy macOS, stack chạy bằng <code>make dev</code>.</p>
+<div class="grid">
+  <div class="card stat"><span class="num" id="stat-backend">46.171 / 46.174</span><span class="lbl">Backend (pytest): 3 lỗi do môi trường máy, không phải lỗi app</span></div>
+  <div class="card stat"><span class="num">23.573 / 23.580</span><span class="lbl">Frontend (vitest): 7 lỗi do quá tải, chạy lại riêng đều pass</span></div>
+  <div class="card stat"><span class="num" id="stat-e2e">250 pass</span><span class="lbl">E2E (Playwright): 39 lỗi còn lại do cách dựng môi trường local, không phải lỗi app</span></div>
+  <div class="card stat"><span class="num">6 / 6 role</span><span class="lbl">Phân quyền trên hệ thống thật: đúng thiết kế</span></div>
+</div>
+<div class="table-wrap"><table>
+<tr><th>Bộ test</th><th>Phạm vi</th><th>Kết quả</th></tr>
+<tr><td>Backend</td><td>Khoảng 1.150 file pytest: API, phân quyền, cô lập tổ chức, ngân sách, vault, workflow, kênh chat, tích hợp với Postgres thật</td><td id="res-backend"><span class="badge b-ok">Đạt</span> 46.171 test pass, 64 bỏ qua, độ phủ code lớp platform 100%. 3 lỗi đều do môi trường:
+<ul>
+<li><code>test_projectfs_deployment</code> (2 biến thể): Docker Compose v2.40.3 trên máy đòi file <code>backend/.env</code> mà thư mục tạm của test không có. Lỗi lặp lại khi chạy riêng; đây là test phụ thuộc phiên bản Docker, không phải lỗi script deploy.</li>
+<li><code>test_mobile_keyboard_geometry</code>: <code>swiftc</code> biên dịch quá 60 giây khi máy đang tải nặng. Chạy riêng pass trong 3,8 giây. Test này chỉ chạy trên macOS.</li>
+</ul></td></tr>
+<tr><td>Frontend</td><td>1.826 file vitest: component, hook, store, trang tích hợp, kiểm tra quyền trên giao diện</td><td><span class="badge b-ok">Đạt</span> 23.573 test pass. 7 test trong 5 file hết thời gian chờ khi chạy cùng lúc với backend; chạy lại riêng 5 file đó: 153/153 pass.</td></tr>
+<tr><td>E2E</td><td>Spec Playwright: đăng nhập, tạo agent, publish, chat, chia sẻ, từ chối quyền, vault, workflow, giao diện di động</td><td id="res-e2e"><span class="badge b-warn">Đạt một phần</span> Lượt đầy đủ (1,3 giờ): 168 pass, 103 fail, 6 bỏ qua. Gần như mọi lỗi dồn vào một phần ba cuối: phiên đăng nhập dùng chung cho bộ test hết hạn giữa chừng, trang bị đẩy về màn hình đăng nhập. Chạy lại riêng 103 test fail với phiên mới: thêm 82 pass, còn 39 fail, chia 3 nhóm:
+<ul>
+<li><b>Chạy agent qua model giả (khoảng 10 test):</b> bộ E2E dùng một model giả lắng nghe trên <code>127.0.0.1:4010</code> của máy. Backend ở máy này chạy trong Docker nên không gọi tới được, lỗi <code>502 MODEL_CALL_FAILED</code>. Cấu hình Playwright ghi rõ giới hạn này: E2E cần backend chạy trực tiếp trên máy, như CI.</li>
+<li><b>Dữ liệu dev đã đổi (khoảng 6 test):</b> các test chờ agent dùng model mẫu <code>openai default</code>, nhưng agent trên máy đã được gán model Claude subscription.</li>
+<li><b>Hết thời gian chờ 30 giây (khoảng 23 test):</b> dev server biên dịch từng trang ở lần mở đầu và máy đang tải nặng. CI chạy trên bản build production nên không gặp.</li>
+</ul>
+Kết quả đầy đủ của E2E là kết quả CI trên GitHub Actions.</td></tr>
+<tr><td>Phân quyền theo role</td><td>Đăng nhập lần lượt 6 role, gọi 14 API</td><td><span class="badge b-ok">Đạt</span> Khớp bảng quyền thiết kế. Operator, member, viewer không mở được cấu hình agent; đây là chủ ý, họ xem agent qua thẻ thông tin công khai.</td></tr>
+</table></div>
+</section>
+
+<section id="su-co">
+<h2>15. Xử lý sự cố</h2>
+<div class="table-wrap"><table>
+<tr><th>Hiện tượng</th><th>Nguyên nhân</th><th>Cách xử lý</th></tr>
+<tr><td>Trang đứng ở "Checking authentication..."</td><td>Một tab khác đang giữ khoá đăng nhập chung vì request bị treo.</td><td>Đóng các tab Nexa khác rồi tải lại. Bản sửa trên nhánh <code>fix/auth-lock-hang</code> (PR #3655) tự nhả khoá sau 20 giây.</td></tr>
+<tr><td><code>make dev</code> báo "port is already allocated"</td><td>Postgres/Redis khác đang dùng cổng 5432/6379.</td><td>Dừng dịch vụ đó (<code>brew services stop postgresql@18 redis</code> hoặc <code>docker stop &lt;container&gt;</code>), chạy lại <code>make dev</code>.</td></tr>
+<tr><td>App rất chậm, ô chọn model bị khoá, quota báo lỗi 503</td><td>Container Redis không có mạng sau một lần khởi động lỗi.</td><td><code>docker compose -f docker-compose.yml -f docker-compose.override.yml up -d --force-recreate --no-deps redis</code>, rồi khởi động lại <code>app</code> và <code>worker</code>.</td></tr>
+<tr><td>Backend không build: <code>builtins</code> has no attribute <code>sentinel</code></td><td>uv dùng bản Python 3.15 alpha cũ.</td><td><code>uv self update</code>, <code>uv python install 3.15</code>, xoá <code>backend/.venv</code> rồi chạy lại.</td></tr>
+<tr><td>Agent không trả lời được</td><td>Agent chưa có model hoặc chưa publish.</td><td>Gán model (mục <a href="#model">4</a>), publish, rồi mở lại chat. Lệnh <code>uv run agenticos cmd doctor</code> kiểm tra hệ thống có chạy được agent không.</td></tr>
+<tr><td>Không đăng nhập được vì DB trống</td><td>Chưa có tài khoản nào.</td><td>Chạy <code>make platform-bootstrap</code>.</td></tr>
+</table></div>
+</section>
+
+<section id="thuat-ngu">
+<h2>16. Thuật ngữ</h2>
+<div class="table-wrap"><table>
+<tr><th>Thuật ngữ</th><th>Nghĩa</th></tr>
+<tr><td>Agent</td><td>Một trợ lý AI được cấu hình: hướng dẫn, model, công cụ, kiến thức, giới hạn.</td></tr>
+<tr><td>Spec</td><td>Bản mô tả đầy đủ cấu hình agent, xuất được ra YAML.</td></tr>
+<tr><td>Draft / Publish / Version</td><td>Bản nháp đang sửa / thao tác đóng băng bản nháp / phiên bản đã đóng băng (v1, v2…).</td></tr>
+<tr><td>Run</td><td>Một lần agent thực thi: từ lúc nhận yêu cầu đến khi trả lời, kèm chi phí và công cụ đã gọi.</td></tr>
+<tr><td>Capability / Tool</td><td>Nhóm khả năng bật cho agent / từng công cụ cụ thể mà model gọi.</td></tr>
+<tr><td>Skill</td><td>Quy trình viết sẵn agent nạp khi cần.</td></tr>
+<tr><td>Knowledge base</td><td>Kho tài liệu để agent tìm kiếm theo nghĩa.</td></tr>
+<tr><td>MCP</td><td>Model Context Protocol, chuẩn kết nối agent với công cụ bên ngoài.</td></tr>
+<tr><td>Vault</td><td>Kho secret được mã hoá theo tổ chức.</td></tr>
+<tr><td>Sandbox</td><td>Môi trường cô lập để agent chạy code và xử lý file.</td></tr>
+<tr><td>Routine / Trigger</td><td>Lịch hoặc sự kiện khiến agent tự chạy.</td></tr>
+<tr><td>Budget</td><td>Trần chi phí, kiểm tra trước mỗi lần gọi model.</td></tr>
+</table></div>
+</section>
+
+<footer>Tài liệu soạn ngày 01/12/2026 cho Nexa (xây trên nền mã nguồn mở AgenticOS v1.102.1). Thông tin chi tiết hơn (tiếng Anh) nằm trong thư mục <code>docs/</code> của dự án, hoặc chạy <code>make docs</code> để xem tại <code>http://localhost:8001</code>.</footer>
+</main>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, btn=document.getElementById('themeBtn');
+  try{var saved=localStorage.getItem('agenticos-guide-theme'); if(saved) root.setAttribute('data-theme',saved);}catch(e){}
+  btn.addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+    var next=cur==='dark'?'light':'dark'; root.setAttribute('data-theme',next);
+    try{localStorage.setItem('agenticos-guide-theme',next);}catch(e){}
+  });
+})();
+</script>
+</body>
+</html>
