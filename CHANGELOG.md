@@ -23,6 +23,10 @@ Two things are versioned separately from this file and worth knowing about:
 
 - The name set under Admin → Settings → Identity now also names the starter agent new organizations get, its template catalog entry, channel approval prompts for platform tools, questions the platform asks through a coding runtime, and the platform MCP server as Claude or Cursor lists it. Deployments that set no name still read "AgenticOS". Already installed agents keep their names, and the MCP server picks up a rename on the next restart.
 
+### Fixed
+
+- Store a custom endpoint's key only once its endpoint is typed when adding a model. A key stored first was saved for no address, so loading models was always refused with "The catalog could not be refreshed"; that refusal now says the key is not stored for the endpoint and how to fix it. A key already stored without its address needs its value replaced in the Vault with the address added.
+
 ## [1.102.1] - 2026-12-01
 
 ### Fixed
