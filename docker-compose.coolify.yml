@@ -19,8 +19,17 @@
 # server cannot take with it, or every stored credential is unrecoverable.
 #
 # Unlike `docker-compose-prod.yml` this builds the images instead of pulling
-# them, so a fork's own changes are what runs, and it leaves out the optional
-# profiles (sandbox, browser, visuals, subscriptions).
+# them, so a fork's own changes are what runs. It runs the browser, the visual
+# renderer and the subscription gateway, and leaves out the sandbox, whose
+# Docker socket is root on the Coolify host.
+#
+# Email: set SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD and EMAIL_FROM under
+# Environment Variables. Unset, invitations and password resets are not sent.
+#
+# Coolify puts every service on one ordinary network, so the browser and the
+# renderer are not on the internal networks `docker-compose-prod.yml` gives them:
+# the browser still reaches sites only through `browser-egress`, because the
+# backend hands it that proxy, but nothing at the network layer enforces it.
 
 x-logging: &logging
   driver: json-file
@@ -31,6 +40,9 @@ x-logging: &logging
 x-backend-build: &backend-build
   context: .
   dockerfile: backend/Dockerfile
+  args:
+    # The CDP client the browser and the visual renderer are driven with.
+    EXTRAS: --extra browser
 
 x-backend-env: &backend-env
   ENVIRONMENT: production
@@ -54,6 +66,19 @@ x-backend-env: &backend-env
   # login attempt counts against the proxy's address.
   RATE_LIMIT_TRUST_FORWARDED_FOR: "true"
   LOGFIRE_ENVIRONMENT: production
+  EMAIL_FROM: ${EMAIL_FROM:-noreply@example.com}
+  EMAIL_FROM_NAME: ${EMAIL_FROM_NAME:-Nexa}
+  SMTP_HOST: ${SMTP_HOST:-localhost}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  SMTP_TLS_MODE: ${SMTP_TLS_MODE:-auto}
+  BROWSER_CDP_ALLOWED_HOSTS: '["browser","visual-render"]'
+  BROWSER_SIGN_IN_CDP_URL: http://browser:9222
+  BROWSER_EGRESS_PROXY: http://browser-egress:3128
+  VISUAL_RENDER_CDP_URL: http://visual-render:9222
+  SUBSCRIPTION_GATEWAY_URL: http://subscription-gateway:8400
+  SUBSCRIPTION_GATEWAY_TOKEN: ${SERVICE_PASSWORD_64_SUBSCRIPTIONGATEWAY}
 
 services:
   migrate:
@@ -211,6 +236,83 @@ services:
           cpus: "0.5"
           memory: 384M
 
+  browser:
+    logging: *logging
+    build:
+      context: ./docker/browser
+    image: nexa-browser:coolify
+    environment:
+      TZ: ${BROWSER_TZ:-Asia/Ho_Chi_Minh}
+      BROWSER_LANG: ${BROWSER_LANG:-vi-VN}
+    depends_on:
+      browser-egress:
+        condition: service_healthy
+    healthcheck: &cdp-health
+      test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/9222; printf 'GET /json/version HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n' >&3; timeout 5 cat <&3 | grep -q webSocketDebuggerUrl"]
+      interval: 10s
+      timeout: 6s
+      retries: 3
+      start_period: 30s
+    shm_size: 512mb
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: 1G
+
+  browser-egress:
+    logging: *logging
+    build:
+      context: ./docker/browser-egress
+    image: nexa-browser-egress:coolify
+    healthcheck:
+      test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/3128; printf 'GET http://127.0.0.1/ HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n' >&3; timeout 5 cat <&3 | head -n 1 | grep -q '403'"]
+      interval: 10s
+      timeout: 6s
+      retries: 3
+      start_period: 15s
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+
+  visual-render:
+    logging: *logging
+    image: nexa-browser:coolify
+    depends_on:
+      browser:
+        condition: service_started
+    healthcheck: *cdp-health
+    shm_size: 512mb
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: 1G
+
+  subscription-gateway:
+    logging: *logging
+    build: *backend-build
+    image: nexa-backend:coolify
+    command: python -m app.subscription_gateway
+    init: true
+    environment:
+      SUBSCRIPTION_GATEWAY_TOKEN: ${SERVICE_PASSWORD_64_SUBSCRIPTIONGATEWAY}
+    volumes:
+      - subscription_accounts:/data/subscription-gateway
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8400/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+
 volumes:
   media_data:
   postgres_data:
+  subscription_accounts:

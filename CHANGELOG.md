@@ -21,7 +21,7 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Added
 
-- `docker-compose.coolify.yml` deploys the stack on Coolify, built from the repository rather than pulled from GHCR. Coolify generates the five secrets; the file's header lists the two domains and three URL variables to set.
+- `docker-compose.coolify.yml` deploys the stack on Coolify, built from the repository rather than pulled from GHCR. Coolify generates the secrets; the file's header lists the two domains and three URL variables to set. It runs the browser, the visual renderer and the subscription gateway, reads `SMTP_*` and `EMAIL_FROM` from the resource's variables, and leaves out the sandbox.
 - The name set under Admin → Settings → Identity now also names the starter agent new organizations get, its template catalog entry, channel approval prompts for platform tools, questions the platform asks through a coding runtime, and the platform MCP server as Claude or Cursor lists it. Deployments that set no name still read "AgenticOS". Already installed agents keep their names, and the MCP server picks up a rename on the next restart.
 - An embedding server registered under Knowledge → Integrations can state what its endpoint charges, in US dollars per million tokens (`price_per_million_tokens`, `0` for free). An organization with a monthly dollar budget can then test, index and search through a model with no published price, such as a self-hosted `bge-m3`, instead of being refused with "the model's price is unknown". Indexing and searching are billed at that price.
 
