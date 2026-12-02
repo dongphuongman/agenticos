@@ -11,7 +11,7 @@ import { Button } from "@/components/ui";
 import { useOrgStore } from "@/stores/org-store";
 import { useChooseLocale } from "@/hooks/use-choose-locale";
 import { getLocaleFlag, getLocaleLabel } from "@/i18n";
-import { locales, type Locale } from "@/lib/locales";
+import { locales, offeredLocales, type Locale } from "@/lib/locales";
 import { useStartTransition } from "./start-experience";
 import { StartPreferencesAppearance } from "./start-preferences-appearance";
 import styles from "./start-preferences.module.css";
@@ -83,7 +83,7 @@ export function StartPreferences({
           {stage === "language" ? (
             <fieldset className={styles.languages}>
               <legend className="sr-only">{t("languageTitle")}</legend>
-              {locales.map((option) => {
+              {offeredLocales.map((option) => {
                 const checked = (chosenLocale ?? locale) === option;
                 return (
                   <label key={option} className={styles.language}>

@@ -221,9 +221,9 @@ describe("OnboardingTour", () => {
       "English",
     );
     choices.find((b) => b.textContent?.includes("English"))?.click();
-    choices.find((b) => b.textContent?.includes("Polski"))?.click();
+    choices.find((b) => b.textContent?.includes("Tiếng Việt"))?.click();
     expect(localeRouter.push).toHaveBeenCalledTimes(1);
-    expect(localeRouter.push).toHaveBeenCalledWith("/dashboard", { locale: "pl" });
+    expect(localeRouter.push).toHaveBeenCalledWith("/dashboard", { locale: "vi" });
 
     act(() => shownStep().popover?.onNextClick?.(undefined, {} as DriveStep, {} as never));
     await waitFor(() => expect(shownStep().popover?.title).toBe("Slice the dashboard"));

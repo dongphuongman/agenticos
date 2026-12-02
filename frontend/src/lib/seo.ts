@@ -12,7 +12,7 @@ import type { Metadata } from "next";
 
 import { APP_NAME } from "@/lib/constants";
 import { readPublicConfig } from "@/lib/public-config";
-import { defaultLocale, locales } from "@/i18n";
+import { defaultLocale, locales, offeredLocales } from "@/i18n";
 
 export const SITE = {
   name: APP_NAME,
@@ -45,7 +45,7 @@ export const SITE = {
   ],
   /** Locale defaults - pulls from your i18n config. */
   defaultLocale,
-  locales: [...locales],
+  locales: [...offeredLocales],
 } as const;
 
 /**

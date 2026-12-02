@@ -47,13 +47,6 @@ describe("pageMetadata", () => {
 
     expect(meta.alternates?.languages).toEqual({
       en: `${siteOrigin()}/en/legal/terms`,
-      pl: `${siteOrigin()}/pl/legal/terms`,
-      de: `${siteOrigin()}/de/legal/terms`,
-      tr: `${siteOrigin()}/tr/legal/terms`,
-      fr: `${siteOrigin()}/fr/legal/terms`,
-      nl: `${siteOrigin()}/nl/legal/terms`,
-      pt: `${siteOrigin()}/pt/legal/terms`,
-      uk: `${siteOrigin()}/uk/legal/terms`,
       vi: `${siteOrigin()}/vi/legal/terms`,
     });
   });
@@ -64,13 +57,6 @@ describe("pageMetadata", () => {
     expect(meta.alternates?.canonical).toBe(`${siteOrigin()}/en`);
     expect(meta.alternates?.languages).toEqual({
       en: `${siteOrigin()}/en`,
-      pl: `${siteOrigin()}/pl`,
-      de: `${siteOrigin()}/de`,
-      tr: `${siteOrigin()}/tr`,
-      fr: `${siteOrigin()}/fr`,
-      nl: `${siteOrigin()}/nl`,
-      pt: `${siteOrigin()}/pt`,
-      uk: `${siteOrigin()}/uk`,
       vi: `${siteOrigin()}/vi`,
     });
   });
@@ -131,19 +117,10 @@ describe("pageMetadata", () => {
   });
 
   it("says which locale a page is in, and which others exist", () => {
-    const meta = pageMetadata({ title: "Regulamin", description: "…", locale: "pl" });
+    const meta = pageMetadata({ title: "Điều khoản", description: "…", locale: "vi" });
 
-    expect(meta.openGraph?.locale).toBe(OG_LOCALE.pl);
-    expect(meta.openGraph?.alternateLocale).toEqual([
-      OG_LOCALE.en,
-      OG_LOCALE.de,
-      OG_LOCALE.tr,
-      OG_LOCALE.fr,
-      OG_LOCALE.nl,
-      OG_LOCALE.pt,
-      OG_LOCALE.uk,
-      OG_LOCALE.vi,
-    ]);
+    expect(meta.openGraph?.locale).toBe(OG_LOCALE.vi);
+    expect(meta.openGraph?.alternateLocale).toEqual([OG_LOCALE.en]);
   });
 
   it("falls back to the dynamic OG image, and takes an override", () => {

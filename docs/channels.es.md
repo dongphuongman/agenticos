@@ -1,5 +1,5 @@
 ---
-source_sha: "a832932c22ec"
+source_sha: "d6458518b0f6"
 ---
 
 # Poner un agent donde la gente ya está { #putting-an-agent-where-people-already-are }
@@ -2820,7 +2820,7 @@ alrededor pelea con todos ellos.
 
 **Cada palabra de cualquiera de estas pantallas sale de `frontend/messages/en.json`.**
 El inglés es el idioma de origen; `pl.json` y `de.json` solo tienen lo que se ha
-traducido de verdad - `src/i18n.ts` fusiona el inglés por debajo de cada locale,
+traducido de verdad - `src/i18n-request.ts` fusiona el inglés por debajo de cada locale,
 así que una traducción que falta renderiza inglés y no la clave. `make lint` ejecuta
 `frontend/scripts/check-i18n.ts`, que falla en ambos sentidos: por texto dejado en un
 componente, y por una clave que un componente lee y que el catálogo no tiene.

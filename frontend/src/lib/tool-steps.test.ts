@@ -119,7 +119,7 @@ describe("the line for one tool call", () => {
   it("joins the pattern to the file in the reader's language (#603)", () => {
     // The join used to be a literal `in`, English under every locale. The verb
     // and the join both come from `pl.json` now, merged over `en.json` the way
-    // `src/i18n.ts` does it.
+    // `src/i18n-request.ts` does it.
     const tPl = createTranslator({
       locale: "pl",
       messages: { chat: { tools: { ...messages.chat.tools, ...plMessages.chat.tools } } },

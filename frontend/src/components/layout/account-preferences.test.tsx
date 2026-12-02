@@ -97,8 +97,8 @@ describe("LanguageMenu", () => {
     expect(screen.getByRole("menuitem", { name: /Language/ })).toHaveTextContent("English");
     await openSubmenu(/Language/);
 
-    await userEvent.click(await screen.findByRole("menuitemradio", { name: /Polski/ }));
+    await userEvent.click(await screen.findByRole("menuitemradio", { name: /Tiếng Việt/ }));
 
-    expect(env.push).toHaveBeenCalledWith("/agents", { locale: "pl" });
+    expect(env.push).toHaveBeenCalledWith("/agents", { locale: "vi" });
   });
 });

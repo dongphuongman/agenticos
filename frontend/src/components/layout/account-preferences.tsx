@@ -18,7 +18,7 @@ import { useMounted } from "@/hooks/use-mounted";
 import { useResolvedTheme } from "@/hooks/use-resolved-theme";
 import { LookPreview } from "@/components/settings/look-preview";
 import { isLook, LOOKS } from "@/lib/appearance";
-import { getLocaleFlag, getLocaleLabel, locales, type Locale } from "@/i18n";
+import { getLocaleFlag, getLocaleLabel, offeredLocales, type Locale } from "@/i18n";
 import { getResolvedTheme, useThemeStore, type Theme } from "@/stores/theme-store";
 
 /**
@@ -160,7 +160,7 @@ export function LanguageMenu() {
           // one navigation.
           onValueChange={(next) => choose(next as Locale)}
         >
-          {locales.map((option) => (
+          {offeredLocales.map((option) => (
             <DropdownMenuRadioItem key={option} value={option} className="gap-2.5">
               <span aria-hidden className="text-base leading-none">
                 {getLocaleFlag(option)}

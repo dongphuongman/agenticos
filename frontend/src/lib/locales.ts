@@ -10,4 +10,12 @@ export const locales = ["en", "pl", "de", "tr", "fr", "nl", "pt", "uk", "vi"] as
 
 export type Locale = (typeof locales)[number];
 
+/**
+ * The languages this deployment offers: the ones its pickers, onboarding and
+ * sitemap list. The rest of `locales` still route, so a bookmark or an account
+ * that chose one keeps working, but nothing leads a visitor to them. Add a locale
+ * here to offer it again.
+ */
+export const offeredLocales: readonly Locale[] = ["en", "vi"];
+
 export const defaultLocale: Locale = "en";

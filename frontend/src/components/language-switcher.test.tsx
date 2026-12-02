@@ -25,13 +25,13 @@ describe("LanguageSwitcherIcon", () => {
     );
 
     await user.click(screen.getByRole("button", { name: "Language" }));
-    await user.click(await screen.findByText("Polski"));
+    await user.click(await screen.findByText("Tiếng Việt"));
 
-    expect(document.cookie).toContain(`${LOCALE_COOKIE_NAME}=pl`);
+    expect(document.cookie).toContain(`${LOCALE_COOKIE_NAME}=vi`);
 
     const nextPage = new NextRequest(new URL("https://agenticos.test/orgs"), {
       headers: new Headers({ cookie: document.cookie }),
     });
-    expect(middleware(nextPage).headers.get("location")).toBe("https://agenticos.test/pl/orgs");
+    expect(middleware(nextPage).headers.get("location")).toBe("https://agenticos.test/vi/orgs");
   });
 });

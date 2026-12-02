@@ -9,7 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { locales, type Locale, getLocaleLabel, getLocaleFlag } from "@/i18n";
+import { offeredLocales, type Locale, getLocaleLabel, getLocaleFlag } from "@/i18n";
 import { usePathname, useRouter } from "@/lib/locale-navigation";
 import { cn } from "@/lib/utils";
 
@@ -50,7 +50,7 @@ export function LanguageSwitcherIcon({
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-44">
-        {locales.map((loc) => {
+        {offeredLocales.map((loc) => {
           const active = loc === locale;
           return (
             <DropdownMenuItem key={loc} onSelect={() => handleChange(loc)} className="gap-2.5">

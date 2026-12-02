@@ -6157,7 +6157,7 @@
       },
       "org-public-attribution": {
         "title": "AgenticOS op gedeelde pagina's",
-        "body": "Toon een kleine zwevende AgenticOS-badge met een GitHub-link op openbare apps, dashboards en rapporten, en onder gedeelde gesprekken."
+        "body": "Toon een kleine zwevende AgenticOS-badge op openbare apps, dashboards en rapporten, en onder gedeelde gesprekken."
       },
       "org-public-live-data": {
         "title": "Live gegevens op openbare pagina's",
@@ -10380,7 +10380,7 @@
       }
     },
     "publicAttribution": "AgenticOS op gedeelde pagina's",
-    "publicAttributionDescription": "Toon een kleine zwevende AgenticOS-badge met een GitHub-link op openbare apps, dashboards en rapporten, en onder gedeelde gesprekken.",
+    "publicAttributionDescription": "Toon een kleine zwevende AgenticOS-badge op openbare apps, dashboards en rapporten, en onder gedeelde gesprekken.",
     "publicAttributionHint": "Standaard ingeschakeld. Schakel het uit om de AgenticOS-branding op de openbare links van deze organisatie te verbergen.",
     "publicAttributionSaved": "Branding van gedeelde pagina's opgeslagen",
     "publicAttributionFailed": "Kon de branding van gedeelde pagina's niet bijwerken",

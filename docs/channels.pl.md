@@ -1,5 +1,5 @@
 ---
-source_sha: "a832932c22ec"
+source_sha: "d6458518b0f6"
 ---
 
 # Postawić agenta tam, gdzie ludzie już są { #putting-an-agent-where-people-already-are }
@@ -2777,7 +2777,7 @@ wokół tego walczy z każdym z nich.
 
 **Każde słowo na którymkolwiek z tych ekranów pochodzi
 z `frontend/messages/en.json`.** Angielski jest językiem źródłowym, a `pl.json`
-i `de.json` trzymają tylko to, co faktycznie przetłumaczono — `src/i18n.ts`
+i `de.json` trzymają tylko to, co faktycznie przetłumaczono — `src/i18n-request.ts`
 podkłada angielski pod każdy locale, więc brakujące tłumaczenie renderuje się po
 angielsku, a nie jako klucz. `make lint` uruchamia `frontend/scripts/check-i18n.ts`, które zawodzi
 w obie strony: na tekście zostawionym w komponencie i na kluczu, który komponent

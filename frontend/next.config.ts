@@ -13,7 +13,7 @@ import { staticSecurityHeaders } from "./src/lib/security-headers";
 // list went stale the moment a third locale shipped and German bookmarks 404'd.
 import { locales } from "./src/lib/locales";
 
-const withNextIntl = createNextIntlPlugin("./src/i18n.ts");
+const withNextIntl = createNextIntlPlugin("./src/i18n-request.ts");
 
 /**
  * Pages that have moved, and the URL that still has to work.

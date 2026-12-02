@@ -6222,7 +6222,7 @@
       },
       "org-public-attribution": {
         "title": "AgenticOS trên các trang được chia sẻ",
-        "body": "Hiển thị một huy hiệu AgenticOS nhỏ nổi kèm liên kết GitHub trên các ứng dụng, bảng điều khiển và báo cáo công khai, và bên dưới các hội thoại được chia sẻ."
+        "body": "Hiển thị một huy hiệu AgenticOS nhỏ nổi trên các ứng dụng, bảng điều khiển và báo cáo công khai, và bên dưới các hội thoại được chia sẻ."
       },
       "org-public-live-data": {
         "title": "Dữ liệu trực tiếp trên trang công khai",
@@ -10457,7 +10457,7 @@
       }
     },
     "publicAttribution": "AgenticOS trên các trang được chia sẻ",
-    "publicAttributionDescription": "Hiển thị một huy hiệu AgenticOS nhỏ nổi kèm liên kết GitHub trên các ứng dụng, bảng điều khiển và báo cáo công khai, và bên dưới các hội thoại được chia sẻ.",
+    "publicAttributionDescription": "Hiển thị một huy hiệu AgenticOS nhỏ nổi trên các ứng dụng, bảng điều khiển và báo cáo công khai, và bên dưới các hội thoại được chia sẻ.",
     "publicAttributionHint": "Được bật theo mặc định. Hãy tắt để ẩn thương hiệu AgenticOS trên các liên kết công khai của tổ chức này.",
     "publicAttributionSaved": "Đã lưu thương hiệu trang chia sẻ",
     "publicAttributionFailed": "Không thể cập nhật thương hiệu trang chia sẻ",
@@ -13150,8 +13150,8 @@
     "archive": "Lưu trữ",
     "archiveTitle": "Lưu trữ {title}?",
     "archiveWhy": "Không ai mở được nó và agent không thể xuất bản lại, và liên kết công khai của nó sẽ tắt. Mọi thứ được giữ lại nên bạn có thể khôi phục sau.",
-    "archived": "Đã lưu trữ tác phẩm",
-    "unarchived": "Đã khôi phục tác phẩm",
+    "archived": "Đã lưu trữ ứng dụng",
+    "unarchived": "Đã khôi phục ứng dụng",
     "archivedOn": "Đã lưu trữ vào {when}",
     "archivedWhy": "Không ai mở được trang này và agent không thể xuất bản lại. Sau khi khôi phục, liên kết công khai của nó vẫn tắt cho đến khi bạn bật.",
     "unarchive": "Khôi phục",
@@ -16108,7 +16108,7 @@
       "criterionCoverage": "Áp dụng cho {count} trên {total} trường hợp",
       "noteForTag": "cho các trường hợp gắn thẻ {tag}",
       "noteAddedToTags": "Ghi chú giờ là tiêu chí của giám khảo cho các trường hợp gắn thẻ {tags}.",
-      "maskedConversation": "Từ một hội thoại bạn không mở được",
+      "maskedConversation": "Nguồn không khả dụng hoặc chưa xác minh được nguồn gốc",
       "countsAsPassed": "Được tính là đạt.",
       "countsAsFailed": "Được tính là không đạt.",
       "reviewEffect": {
@@ -16246,7 +16246,7 @@
       "tags": "Phân tách bằng dấu phẩy, để nhóm các kết quả."
     },
     "source": {
-      "manual": "Được ghi lúc",
+      "manual": "Viết tay",
       "import": "Đã nhập",
       "conversation": "Hội thoại",
       "synthetic": "Được tạo"

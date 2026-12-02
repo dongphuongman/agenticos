@@ -130,7 +130,7 @@ There is no `(marketing)` route group.
   The guard only reads props named in `READABLE_ATTRS`, so copy arriving through a new
   prop name is invisible until that name is added - `noun` and `term` were (#362).
 - **English is the source language; a translation holds only what is translated.**
-  `src/i18n.ts` merges `en.json` underneath every locale - `pl.json` and `de.json`
+  `src/i18n-request.ts` merges `en.json` underneath every locale - `pl.json` and `de.json`
   today - so a missing translation renders English instead of the key. A
   module-level table of labels cannot call a translator, so it holds *keys* and the
   component translates at the point of use; a pure helper either answers with a key

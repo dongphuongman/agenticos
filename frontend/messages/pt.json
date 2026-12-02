@@ -6157,7 +6157,7 @@
       },
       "org-public-attribution": {
         "title": "AgenticOS em páginas compartilhadas",
-        "body": "Mostra um pequeno selo flutuante do AgenticOS com um link para o GitHub em apps, painéis e relatórios públicos e abaixo de conversas compartilhadas."
+        "body": "Mostra um pequeno selo flutuante do AgenticOS em apps, painéis e relatórios públicos e abaixo de conversas compartilhadas."
       },
       "org-public-live-data": {
         "title": "Dados ao vivo em páginas públicas",
@@ -10380,7 +10380,7 @@
       }
     },
     "publicAttribution": "AgenticOS em páginas compartilhadas",
-    "publicAttributionDescription": "Mostra um pequeno selo flutuante do AgenticOS com um link do GitHub em aplicativos, painéis e relatórios públicos, e abaixo de conversas compartilhadas.",
+    "publicAttributionDescription": "Mostra um pequeno selo flutuante do AgenticOS em aplicativos, painéis e relatórios públicos, e abaixo de conversas compartilhadas.",
     "publicAttributionHint": "Ativado por padrão. Desative para ocultar a marca do AgenticOS nos links públicos desta organização.",
     "publicAttributionSaved": "Configuração de marca em páginas compartilhadas salva",
     "publicAttributionFailed": "Não foi possível atualizar a marca em páginas compartilhadas",

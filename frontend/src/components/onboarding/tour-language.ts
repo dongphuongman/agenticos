@@ -1,4 +1,4 @@
-import { getLocaleFlag, getLocaleLabel, locales, type Locale } from "@/i18n";
+import { getLocaleFlag, getLocaleLabel, offeredLocales, type Locale } from "@/i18n";
 
 /**
  * The language row on the walkthrough's first card (#2072).
@@ -19,7 +19,7 @@ export function appendLanguageChoice(
   row.setAttribute("role", "group");
   row.setAttribute("aria-label", label);
   row.className = "tour-language";
-  for (const locale of locales) {
+  for (const locale of offeredLocales) {
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = `${getLocaleFlag(locale)} ${getLocaleLabel(locale)}`;

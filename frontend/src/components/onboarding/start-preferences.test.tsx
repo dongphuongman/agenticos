@@ -58,32 +58,20 @@ function mount(onContinue = vi.fn()) {
   );
   return onContinue;
 }
-it("offers all native language names without changing stored preferences on mount", async () => {
+it("offers only the deployment's languages without changing stored preferences on mount", async () => {
   mount();
   await waitFor(() => expect(api.read).toHaveBeenCalled());
-  expect(screen.getAllByRole("radio")).toHaveLength(9);
+  expect(screen.getAllByRole("radio")).toHaveLength(2);
   expect(screen.getByRole("radio", { name: "English" })).toBeChecked();
-  for (const name of [
-    "Polski",
-    "Deutsch",
-    "Türkçe",
-    "Français",
-    "Nederlands",
-    "Português",
-    "Українська",
-    "Tiếng Việt",
-  ])
-    expect(screen.getByRole("radio", { name })).not.toBeChecked();
+  expect(screen.getByRole("radio", { name: "Tiếng Việt" })).not.toBeChecked();
+  expect(screen.queryByRole("radio", { name: "Polski" })).toBeNull();
   expect(screen.getByRole("button", { name: "Back" })).toBeDisabled();
   expect(screen.getByRole("link", { name: "Open the app" })).toHaveAttribute("href", "/chat");
   expect(api.save).not.toHaveBeenCalled();
   expect(api.saveLocale).not.toHaveBeenCalled();
   expect(useThemeStore.getState()).toMatchObject({ look: "paper", theme: "dark", editRevision: 0 });
 });
-it.each([
-  { name: "Polski", locale: "pl" },
-  { name: "Tiếng Việt", locale: "vi" },
-] as const)(
+it.each([{ name: "Tiếng Việt", locale: "vi" }] as const)(
   "saves $locale while preserving the invitation, variant and fragment",
   async ({ name, locale }) => {
     api.saveLocale.mockResolvedValue(locale);

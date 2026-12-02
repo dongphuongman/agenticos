@@ -9261,7 +9261,7 @@
       },
       "org-public-attribution": {
         "title": "Paylaşılan sayfalarda AgenticOS",
-        "body": "Herkese açık uygulama, pano ve raporlarda yüzen bir AgenticOS rozeti ve GitHub bağlantısı; paylaşılan konuşmaların altında aynı rozeti gösterin."
+        "body": "Herkese açık uygulama, pano ve raporlarda yüzen bir AgenticOS rozeti; paylaşılan konuşmaların altında aynı rozeti gösterin."
       },
       "org-public-live-data": {
         "title": "Herkese açık sayfalardaki canlı veriler",
@@ -12116,7 +12116,7 @@
       }
     },
     "publicAttribution": "Paylaşılan sayfalarda AgenticOS",
-    "publicAttributionDescription": "Herkese açık uygulama, pano ve raporlarda yüzen bir AgenticOS rozeti ve GitHub bağlantısı; paylaşılan konuşmaların altında aynı rozeti gösterin.",
+    "publicAttributionDescription": "Herkese açık uygulama, pano ve raporlarda yüzen bir AgenticOS rozeti; paylaşılan konuşmaların altında aynı rozeti gösterin.",
     "publicAttributionHint": "Varsayılan olarak açık. Bu kuruluşun herkese açık bağlantılarında AgenticOS markalamasını gizlemek için kapatın.",
     "publicAttributionSaved": "Paylaşılan sayfa markalaması kaydedildi",
     "publicAttributionFailed": "Paylaşılan sayfa markalaması güncellenemedi",

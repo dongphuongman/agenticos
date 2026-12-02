@@ -1,5 +1,5 @@
 ---
-source_sha: "a832932c22ec"
+source_sha: "d6458518b0f6"
 ---
 
 # Einen Agent dorthin bringen, wo die Menschen schon sind { #putting-an-agent-where-people-already-are }
@@ -2972,7 +2972,7 @@ abgerundete Füllung darum kämpft gegen jedes einzelne davon.
 
 **Jedes Wort auf jedem dieser Bildschirme kommt aus
 `frontend/messages/en.json`.** Englisch ist die Ausgangssprache; `pl.json`
-und `de.json` enthalten nur, was tatsächlich übersetzt wurde - `src/i18n.ts` legt
+und `de.json` enthalten nur, was tatsächlich übersetzt wurde - `src/i18n-request.ts` legt
 Englisch unter jedes Locale, sodass eine fehlende Übersetzung Englisch rendert
 statt des Schlüssels. `make lint` führt `frontend/scripts/check-i18n.ts` aus, das in beide
 Richtungen fehlschlägt: bei Text, der in einer Komponente stehen geblieben ist, und

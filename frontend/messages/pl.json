@@ -6602,7 +6602,7 @@
       }
     },
     "publicAttribution": "AgenticOS na udostępnionych stronach",
-    "publicAttributionDescription": "Pokazuj pływające oznaczenie AgenticOS z linkiem do GitHuba na publicznych aplikacjach, dashboardach i raportach oraz pod udostępnionymi rozmowami.",
+    "publicAttributionDescription": "Pokazuj pływające oznaczenie AgenticOS na publicznych aplikacjach, dashboardach i raportach oraz pod udostępnionymi rozmowami.",
     "publicAttributionHint": "Domyślnie włączone. Wyłącz, aby ukryć oznaczenie AgenticOS na publicznych linkach tej organizacji.",
     "publicAttributionSaved": "Zapisano ustawienie oznaczenia stron",
     "publicAttributionFailed": "Nie udało się zapisać ustawienia oznaczenia stron",
@@ -7939,7 +7939,7 @@
       },
       "org-public-attribution": {
         "title": "AgenticOS na udostępnionych stronach",
-        "body": "Pokazuj pływające oznaczenie AgenticOS z linkiem do GitHuba na publicznych aplikacjach, dashboardach i raportach oraz pod udostępnionymi rozmowami."
+        "body": "Pokazuj pływające oznaczenie AgenticOS na publicznych aplikacjach, dashboardach i raportach oraz pod udostępnionymi rozmowami."
       },
       "org-public-live-data": {
         "title": "Dane na żywo na stronach publicznych",

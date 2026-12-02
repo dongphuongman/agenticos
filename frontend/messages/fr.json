@@ -6057,7 +6057,7 @@
       },
       "org-public-attribution": {
         "title": "AgenticOS sur les pages partagées",
-        "body": "Affichez un petit badge AgenticOS flottant avec un lien GitHub sur les applications, tableaux de bord et rapports publics, et sous les conversations partagées."
+        "body": "Affichez un petit badge AgenticOS flottant sur les applications, tableaux de bord et rapports publics, et sous les conversations partagées."
       },
       "org-public-live-data": {
         "title": "Données en direct sur les pages publiques",
@@ -10260,7 +10260,7 @@
       }
     },
     "publicAttribution": "AgenticOS sur les pages partagées",
-    "publicAttributionDescription": "Afficher un petit badge AgenticOS flottant avec un lien GitHub sur les apps, tableaux de bord et rapports publics, et sous les conversations partagées.",
+    "publicAttributionDescription": "Afficher un petit badge AgenticOS flottant sur les apps, tableaux de bord et rapports publics, et sous les conversations partagées.",
     "publicAttributionHint": "Activé par défaut. Désactivez-le pour masquer la marque AgenticOS sur les liens publics de cette organisation.",
     "publicAttributionSaved": "Marque des pages partagées enregistrée",
     "publicAttributionFailed": "Impossible de mettre à jour la marque des pages partagées",

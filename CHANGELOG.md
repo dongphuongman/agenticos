@@ -24,8 +24,14 @@ Two things are versioned separately from this file and worth knowing about:
 - The name set under Admin → Settings → Identity now also names the starter agent new organizations get, its template catalog entry, channel approval prompts for platform tools, questions the platform asks through a coding runtime, and the platform MCP server as Claude or Cursor lists it. Deployments that set no name still read "AgenticOS". Already installed agents keep their names, and the MCP server picks up a rename on the next restart.
 - An embedding server registered under Knowledge → Integrations can state what its endpoint charges, in US dollars per million tokens (`price_per_million_tokens`, `0` for free). An organization with a monthly dollar budget can then test, index and search through a model with no published price, such as a self-hosted `bge-m3`, instead of being refused with "the model's price is unknown". Indexing and searching are billed at that price.
 
+### Changed
+
+- The console offers English and Vietnamese only. The language pickers, onboarding and the sitemap list those two; the other catalogs stay in the repository and a locale returns by adding it to `offeredLocales` in `frontend/src/lib/locales.ts`. Existing links to another locale still open.
+- A deployment renamed under Admin → Settings → Identity is named by that name in every console sentence that named the product, in every language, and the badge on public apps, dashboards, reports and shared conversations credits it with its own name and logo, without the link to the upstream repository.
+
 ### Fixed
 
+- Correct Vietnamese labels for a hand-written dataset case, a masked conversation and archiving an app.
 - Store a custom endpoint's key only once its endpoint is typed when adding a model. A key stored first was saved for no address, so loading models was always refused with "The catalog could not be refreshed"; that refusal now says the key is not stored for the endpoint and how to fix it. A key already stored without its address needs its value replaced in the Vault with the address added.
 
 ### Upgrading
