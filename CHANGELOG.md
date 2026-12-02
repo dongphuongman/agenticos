@@ -32,6 +32,8 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Fixed
 
+- **The general assistant no longer says the upstream project made it.** Asked who it is, it answered as AgenticOS and credited the upstream developers and their GitHub repository, because its prompt linked the upstream sources without saying whose assistant it is. It now answers under its own name for the organization that runs it, and names the upstream platform only when asked what the deployment is built on.
+
 - Correct Vietnamese labels for a hand-written dataset case, a masked conversation and archiving an app.
 - Store a custom endpoint's key only once its endpoint is typed when adding a model. A key stored first was saved for no address, so loading models was always refused with "The catalog could not be refreshed"; that refusal now says the key is not stored for the endpoint and how to fix it. A key already stored without its address needs its value replaced in the Vault with the address added.
 

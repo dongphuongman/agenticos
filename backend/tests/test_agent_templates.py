@@ -727,3 +727,10 @@ def test_new_agenticos_remote_environments_survive_turns_without_changing_legacy
         assert configured.session_lifetime == "conversation"
         assert configured.session_idle_seconds == 900
         assert config_type.model_validate({}).session_lifetime == "run"
+
+
+def test_the_starter_answers_as_itself_not_as_the_upstream_project():
+    """A renamed deployment's assistant must not claim the upstream developers made it."""
+    instructions = agent_templates.get(agent_templates.STARTER_TEMPLATE).instructions
+    assert "answer as {{agent_name}}, the assistant {{organization_name}} runs" in instructions
+    assert "do not present yourself as a product of the upstream project" in instructions
