@@ -140,6 +140,7 @@ class EmbeddingProbeService:
                 keyless=target.keyless,
                 model=model,
                 text=text,
+                pricing=target.identity.pricing,
             )
 
         return await run_probe_call(

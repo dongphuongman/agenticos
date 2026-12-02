@@ -2431,7 +2431,9 @@
     "blockedMissingSettings": "Najpierw uzupełnij brakujące ustawienia.",
     "blockedRunTest": "Najpierw uruchom test; zapis odblokuje się, gdy test przejdzie.",
     "deploymentWideCollection": "Każda organizacja (całe wdrożenie)",
-    "deploymentWideCollectionHint": "Należy do wdrożenia, nie do organizacji: każda organizacja może ją przeszukiwać. Może używać tylko połączeń całego wdrożenia i providerów bez klucza, bez kluczy z Vaulta."
+    "deploymentWideCollectionHint": "Należy do wdrożenia, nie do organizacji: każda organizacja może ją przeszukiwać. Może używać tylko połączeń całego wdrożenia i providerów bez klucza, bez kluczy z Vaulta.",
+    "endpointPrice": "Cena (USD za 1 mln tokenów)",
+    "endpointPriceHint": "Ile ten punkt końcowy pobiera za model, jeśli nikt nie publikuje jego ceny - model hostowany samodzielnie lub własna nazwa bramy. 0, jeśli jest bezpłatny. Bez ceny organizacja z miesięcznym budżetem w dolarach nie może tworzyć osadzeń przez model bez opublikowanej ceny."
   },
   "legal": {
     "eyebrow": "Dokumenty",

@@ -22,10 +22,15 @@ Two things are versioned separately from this file and worth knowing about:
 ### Added
 
 - The name set under Admin → Settings → Identity now also names the starter agent new organizations get, its template catalog entry, channel approval prompts for platform tools, questions the platform asks through a coding runtime, and the platform MCP server as Claude or Cursor lists it. Deployments that set no name still read "AgenticOS". Already installed agents keep their names, and the MCP server picks up a rename on the next restart.
+- An embedding server registered under Knowledge → Integrations can state what its endpoint charges, in US dollars per million tokens (`price_per_million_tokens`, `0` for free). An organization with a monthly dollar budget can then test, index and search through a model with no published price, such as a self-hosted `bge-m3`, instead of being refused with "the model's price is unknown". Indexing and searching are billed at that price.
 
 ### Fixed
 
 - Store a custom endpoint's key only once its endpoint is typed when adding a model. A key stored first was saved for no address, so loading models was always refused with "The catalog could not be refreshed"; that refusal now says the key is not stored for the endpoint and how to fix it. A key already stored without its address needs its value replaced in the Vault with the address added.
+
+### Upgrading
+
+- Migration `backend/alembic/versions/0400_embedding_endpoint_price.py` adds `service_connections.price_per_million_tokens`, null on every existing row, which keeps the published price.
 
 ## [1.102.1] - 2026-12-01
 

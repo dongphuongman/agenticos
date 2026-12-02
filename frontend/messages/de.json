@@ -4671,7 +4671,9 @@
     "blockedMissingSettings": "Fülle zuerst die fehlenden Einstellungen aus.",
     "blockedRunTest": "Führe zuerst den Test aus; Speichern wird frei, sobald er besteht.",
     "deploymentWideCollection": "Jede Organisation (deploymentweit)",
-    "deploymentWideCollectionHint": "Gehört dem Deployment, nicht einer Organisation: Jede Organisation kann sie durchsuchen. Sie kann nur deploymentweite Verbindungen und Provider ohne Schlüssel nutzen, keine Vault-Schlüssel."
+    "deploymentWideCollectionHint": "Gehört dem Deployment, nicht einer Organisation: Jede Organisation kann sie durchsuchen. Sie kann nur deploymentweite Verbindungen und Provider ohne Schlüssel nutzen, keine Vault-Schlüssel.",
+    "endpointPrice": "Preis (USD pro 1 Mio. Tokens)",
+    "endpointPriceHint": "Was dieser Endpunkt für das Modell berechnet, wenn niemand einen Preis dafür veröffentlicht - ein selbst gehostetes Modell oder der eigene Name eines Gateways. 0, wenn es kostenlos ist. Ohne Preis kann eine Organisation mit monatlichem Dollar-Budget nicht über ein Modell ohne veröffentlichten Preis einbetten."
   },
   "knowledgeBases": {
     "active": "Aktiv",

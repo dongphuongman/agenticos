@@ -25,6 +25,7 @@ from app.agents.capabilities.budget import (
 )
 from app.core.exceptions import BadRequestError as BudgetPolicyError
 from app.core.exceptions import ConfigurationError, EmbeddingBudgetError, ExternalServiceError
+from app.schemas.token_pricing import TokenPricing
 from app.services.rag.config import RAGSettings
 from app.services.rag.models import Document
 from app.services.rag.vector_limits import FLOAT32_MAX, HALFVEC_MAX_COMPONENT, HNSW_MAX_VECTOR_DIM
@@ -137,8 +138,27 @@ PROBE_TIMEOUT_SECONDS = 30.0
 """How long one test request may take."""
 
 
+def _book_usage(model: str, prompt_tokens: int, pricing: TokenPricing | None) -> None:
+    """Book one request's input tokens, at the connection's stated price when it has one.
+
+    The price rides on the usage the way a model profile's does, so the ledger
+    keeps the tokens and books the stated amount rather than looking one up.
+    """
+    usage = RequestUsage(input_tokens=prompt_tokens)
+    if pricing is not None:
+        usage.cost = pricing.usd_cost(usage)
+        setattr(usage, "profile_priced_requests", 1)  # noqa: B010 - SDK usage counter
+    record_ambient_usage(model, usage, provider="openai")
+
+
 async def embed_for_probe(
-    *, base_url: str, api_key: str, keyless: bool, model: str, text: str
+    *,
+    base_url: str,
+    api_key: str,
+    keyless: bool,
+    model: str,
+    text: str,
+    pricing: TokenPricing | None = None,
 ) -> list[float]:
     """Embed one text, once, for a test, and say in an outcome why it could not.
 
@@ -169,9 +189,7 @@ async def embed_for_probe(
         if answer.usage is None:
             record_ambient_cost(model, None)
         else:
-            record_ambient_usage(
-                model, RequestUsage(input_tokens=answer.usage.prompt_tokens), provider="openai"
-            )
+            _book_usage(model, answer.usage.prompt_tokens, pricing)
         return _embedding_vectors(answer.data, expected=1)[0]
     except (AuthenticationError, PermissionDeniedError) as error:
         raise _probe_failure("key_refused", error) from None
@@ -230,6 +248,7 @@ class OpenAIEmbeddingProvider(BaseEmbeddingProvider):
         key_origin: str | None = None,
         keyless: bool = False,
         require_usage: bool = False,
+        pricing: TokenPricing | None = None,
     ) -> None:
         """Initialize the OpenAI embedding provider.
 
@@ -245,6 +264,10 @@ class OpenAIEmbeddingProvider(BaseEmbeddingProvider):
             keyless: The endpoint takes no credential - an Ollama server on the
                 deployment's own network. The SDK still insists on a non-empty
                 key, so a placeholder goes on the wire and the server ignores it.
+            require_usage: The paying organization has a dollar cap, so a batch
+                with no verifiable usage or price stops the job.
+            pricing: The price the endpoint's connection states, used in place
+                of a published one.
         """
         self.model = model
         self._api_key = api_key
@@ -252,6 +275,7 @@ class OpenAIEmbeddingProvider(BaseEmbeddingProvider):
         self._key_origin = key_origin
         self._keyless = keyless
         self._require_usage = require_usage
+        self._pricing = pricing
         self._client: OpenAI | None = None
 
     @property
@@ -360,11 +384,7 @@ class OpenAIEmbeddingProvider(BaseEmbeddingProvider):
             raise
         usage = answer.usage
         if usage is not None:
-            record_ambient_usage(
-                self.model,
-                RequestUsage(input_tokens=usage.prompt_tokens),
-                provider="openai",
-            )
+            _book_usage(self.model, usage.prompt_tokens, self._pricing)
         else:
             record_ambient_cost(self.model, None)
             if self._require_usage:
@@ -380,14 +400,17 @@ class OpenAIEmbeddingProvider(BaseEmbeddingProvider):
             return
         if (
             self._require_usage
-            and price_request(RequestUsage(input_tokens=1), self.model, "openai") is None
+            and price_request(
+                RequestUsage(input_tokens=1), self.model, "openai", custom_pricing=self._pricing
+            )
+            is None
         ):
             raise EmbeddingBudgetError(
-                message="The custom embedding model has no reviewed price, so the paying organization's dollar budget cannot be enforced. Choose a priced model before indexing or searching.",
+                message="The custom embedding model has no reviewed price, so the paying organization's dollar budget cannot be enforced. Set the endpoint's price on its connection, or choose a priced model, before indexing or searching.",
                 details={"model": self.model},
             )
         try:
-            require_ambient_price("openai", self.model)
+            require_ambient_price("openai", self.model, custom_pricing=self._pricing)
         except BudgetPolicyError as error:
             raise EmbeddingBudgetError(message=error.message, details=error.details) from None
 
@@ -408,6 +431,7 @@ class EmbeddingService:
         base_url: str | None = None,
         keyless: bool = False,
         require_usage: bool = False,
+        pricing: TokenPricing | None = None,
     ) -> None:
         """One model, one endpoint, one credential, one expected width.
 
@@ -437,6 +461,7 @@ class EmbeddingService:
             key_origin=key_origin,
             keyless=keyless,
             require_usage=require_usage,
+            pricing=pricing,
         )
 
     def embed_query(self, query: str) -> list[float]:

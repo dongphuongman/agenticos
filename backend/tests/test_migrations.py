@@ -3581,6 +3581,7 @@ class TestServiceConnectionsRename:
             assert checks == {
                 "service_connections_ck_service_connections_kind_check",
                 "service_connections_ck_service_connections_deployment_k_44ad",
+                "service_connections_price_embedding_check",
             }
             fk = next(
                 f
