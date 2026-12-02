@@ -89,7 +89,14 @@ def _press(prompt: MagicMock, choice: int | None, bot: MagicMock) -> IncomingPre
 class _Patched:
     """Everything a press reaches for, patched; what was said and settled recorded."""
 
-    def __init__(self, *, bot: MagicMock, prompt: MagicMock | None, role: str | None) -> None:
+    def __init__(
+        self,
+        *,
+        bot: MagicMock,
+        prompt: MagicMock | None,
+        role: str | None,
+        app_name: str | None = None,
+    ) -> None:
         self.adapter = MagicMock()
         self.adapter.send_message = AsyncMock()
         self.adapter.send_prompt = AsyncMock()
@@ -106,7 +113,12 @@ class _Patched:
             self.answered.append(value)
             return prompt
 
+        branding = MagicMock(app_name=app_name) if app_name is not None else None
         self.patches = [
+            patch(
+                "app.services.deployment_settings.deployment_settings_repo.get",
+                new=AsyncMock(return_value=branding),
+            ),
             patch(f"{_MODULE}.get_adapter", return_value=self.adapter),
             patch(f"{_MODULE}.unseal_bot_token", return_value="xoxb"),
             patch(f"{_MODULE}.channel_bot_repo.get_for_inbound", new=AsyncMock(return_value=bot)),
@@ -331,6 +343,31 @@ class TestOffering:
         delete.assert_awaited_once_with(service.db, rows)
         assert [choice.label for choice in second.choices] == ["B", "Done", SKIP]
 
+    async def test_a_platform_call_is_asked_for_in_the_deployments_own_name(self):
+        """An operator who renamed the deployment does not see the product's name in chat."""
+        bot = _bot()
+        call = ParkedCall(
+            id=uuid.uuid4(),
+            tool_call_id="c1",
+            tool_name="agenticos_create_routine",
+            tool_args={"name": "Weekly digest"},
+        )
+        service = ChannelPrompts(_session())
+
+        async def create(db: Any, **fields: Any) -> MagicMock:
+            return MagicMock(id=uuid.uuid4(), **{"multi_select": False, **fields})
+
+        with _Patched(bot=bot, prompt=None, role="member", app_name="Nexa") as env:
+            with (
+                patch(f"{_MODULE}.channel_prompt_repo.create", new=create),
+                patch.object(service.runner, "parked_calls", new=AsyncMock(return_value=[call])),
+                patch.object(service.runner, "parked_questions", new=AsyncMock(return_value=[])),
+            ):
+                await service.offer(bot, platform="slack", platform_chat_id="C1", run_id=RUN)
+            sent = env.adapter.send_prompt.await_args_list[0].args[1]
+
+        assert sent.text == "I need your approval to *create routine in Nexa*: `Weekly digest`"
+
     async def test_a_run_gone_or_a_failure_offers_nothing_and_raises_nothing(self):
         bot = _bot()
         service = ChannelPrompts(_session())
@@ -384,6 +421,9 @@ class TestTheApprovalReadsAsARequest:
 
     def test_the_platform_server_is_named_as_the_product_is(self):
         assert call_action("agenticos_create_routine") == "create routine in AgenticOS"
+
+    def test_the_platform_server_takes_the_name_it_is_given(self):
+        assert call_action("agenticos_create_routine", product="Nexa") == "create routine in Nexa"
 
     def test_a_catalog_server_is_named_as_its_catalog_entry(self):
         assert call_action("github_create_issue") == "create issue in GitHub"

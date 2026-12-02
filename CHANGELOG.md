@@ -19,6 +19,10 @@ Two things are versioned separately from this file and worth knowing about:
 
 ## [Unreleased]
 
+### Added
+
+- The name set under Admin → Settings → Identity now also names the starter agent new organizations get, its template catalog entry, channel approval prompts for platform tools, questions the platform asks through a coding runtime, and the platform MCP server as Claude or Cursor lists it. Deployments that set no name still read "AgenticOS". Already installed agents keep their names, and the MCP server picks up a rename on the next restart.
+
 ## [1.102.1] - 2026-12-01
 
 ### Fixed
