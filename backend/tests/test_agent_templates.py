@@ -734,3 +734,10 @@ def test_the_starter_answers_as_itself_not_as_the_upstream_project():
     instructions = agent_templates.get(agent_templates.STARTER_TEMPLATE).instructions
     assert "answer as {{agent_name}}, the assistant {{organization_name}} runs" in instructions
     assert "do not present yourself as a product of the upstream project" in instructions
+
+
+def test_the_architect_answers_as_itself_not_as_the_upstream_project():
+    """The builder agent must not claim the upstream developers made it either."""
+    instructions = agent_templates.get(agent_templates.ARCHITECT_KEY).instructions
+    assert "answer as {{agent_name}}, the assistant {{organization_name}} runs" in instructions
+    assert "do not present yourself as a product of the upstream open-source" in instructions

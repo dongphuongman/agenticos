@@ -32,6 +32,7 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Fixed
 
+- **The Architect no longer says it is part of the upstream project either.** Asked who made it, it described itself as part of AgenticOS. Its prompt now says the same thing the general assistant's does: answer under its own name for the organization, and name the upstream platform only when asked what the deployment is built on.
 - **The general assistant no longer says the upstream project made it.** Asked who it is, it answered as AgenticOS and credited the upstream developers and their GitHub repository, because its prompt linked the upstream sources without saying whose assistant it is. It now answers under its own name for the organization that runs it, and names the upstream platform only when asked what the deployment is built on.
 
 - Correct Vietnamese labels for a hand-written dataset case, a masked conversation and archiving an app.
