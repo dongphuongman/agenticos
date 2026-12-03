@@ -1,5 +1,5 @@
 ---
-source_sha: "4c177ac13838"
+source_sha: "0b216f2eb08d"
 ---
 
 # Modele i providery { #models-and-providers }
@@ -276,6 +276,11 @@ Profil wyłącza je
 ustawieniem `cache: false` albo cache'uje tylko instrukcje i narzędzia przez
 `cache: {"messages": false}`. Inne flagi konkretnego dostawcy, które profil już
 ustawia, np. `anthropic_cache_messages`, nadal mają dla niego pierwszeństwo.
+
+Punkt końcowy **Custom (Anthropic-compatible)** dostaje najwyżej trzy punkty
+cache, a nie cztery, na które pozwala Anthropic. Brama przed Anthropic może dodać
+własny, a Anthropic odrzuca żądanie z pięcioma. Rezygnuje się z najstarszego punktu
+w rozmowie; instrukcje i narzędzia zachowują swoje.
 
 Codzienny briefing, sugestie i utrzymanie pamięci udostępniają te parametry oraz
 poziom rozumowania w selektorze modelu organizacji. Zmiany wymagają jawnego zapisu

@@ -1022,6 +1022,10 @@ def _build_model(credential: ResolvedCredential, model: str, session: str | None
         )
     if spec.prefix == "openrouter":
         return _openrouter_model(spec, credential, model)
+    if spec.id == "anthropic_compatible":
+        from app.agents.gateway_anthropic_model import GatewayAnthropicModel
+
+        return GatewayAnthropicModel(model, provider=_build_provider(spec, credential, session))
     return infer_model(
         f"{spec.prefix}:{model}",
         provider_factory=lambda _: _build_provider(spec, credential, session),
