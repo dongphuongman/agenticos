@@ -2,7 +2,9 @@
 
 A run asked in a chat is the chat's. When a person settles its last pending call
 somewhere else, this service queues the continuation for after the decision
-commits, as them, and the answer is posted to the chat. HTTP resume and answer
+commits, as them, and the answer is posted to the chat. A run asked in the web
+chat is continued the same way (`app.services.web_chat_continuation`), so the
+browser never waits inside one request for the rest of a run. HTTP resume and answer
 requests run inline and post to the chat once they commit. The socket uses the
 same result builder while retaining its live question channels.
 Workflow answers are saved before their owning dispatcher continues the agent,
@@ -39,9 +41,10 @@ from app.schemas.agent import AgentRunResult, RunStep, SettledCall, SettledDeleg
 from app.services.agent_runner import AgentRunnerService, RunSegment
 from app.services.approvals import ApprovalService, past_own_platform_call
 from app.services.channels.continuation import continue_in_chat
-from app.services.channels.handback import chat_destination, continues_in_chat
+from app.services.channels.handback import chat_destination, continues_in_chat, decided_by_a_person
 from app.services.channels.handback_jobs import queue_segment
 from app.services.channels.prompts import ChannelPrompts
+from app.services.web_chat_continuation import continue_in_web_chat
 
 
 @dataclass(frozen=True)
@@ -85,9 +88,15 @@ class ParkedRunService:
     ) -> DecidedApproval:
         """Approve or reject a parked call; on a chat run, continue it there when it was the last.
 
-        Decision conflicts also identify a server-owned chat continuation. A decision on a run
-        that is not a chat's is exactly that call, with the flag false.
+        Decision conflicts also identify a server-owned chat continuation. A web chat
+        run is continued on the server too (`_decide_in_web_chat`). A decision on any
+        other run is exactly that call, with the flag false.
         """
+        web = await self._claimed_web_chat_run(ctx, approval_id)
+        if web is not None:
+            return await self._decide_in_web_chat(
+                ctx, web, approval_id, approved=approved, note=note, remember_scope=remember_scope
+            )
         run = await self._claimed_chat_run(ctx, approval_id)
         if run is None:
             decided = await self.approvals.decide(
@@ -113,14 +122,8 @@ class ParkedRunService:
             )
         except BadRequestError as error:
             if error.details and "status" in error.details:
-                state = run.paused_state
-                queued = state.get("chat_continuation_approval_id") if state else None
-                calls = state.get("tool_call_ids", {}) if state else {}
                 error.details["continues_in_chat"] = (
-                    isinstance(queued, str)
-                    and isinstance(calls, dict)
-                    and queued in calls
-                    and chat_destination(run) is not None
+                    self._continuation_queued(run) and chat_destination(run) is not None
                 )
             raise
         destination = chat_destination(run)
@@ -158,6 +161,87 @@ class ParkedRunService:
             continues,
             await self.approvals.hidden_fields(ctx, approval),
             await self.approvals.described_to(ctx, approval),
+        )
+
+    async def _decide_in_web_chat(
+        self,
+        ctx: AuthContext,
+        run: AgentRun,
+        approval_id: UUID,
+        *,
+        approved: bool,
+        note: str | None,
+        remember_scope: Literal["conversation", "agent"] | None,
+    ) -> DecidedApproval:
+        """Decide a web chat run's call, and continue the run on the server after the last.
+
+        Continued here rather than by the browser's `/resume`, which ran the rest of
+        the run inside one request: a proxy that ends slow requests cut the browser
+        off from a run nothing could stop any more. The flag is true for a person's
+        decision even while other calls wait, so no browser resumes the run as well.
+        A key's decision continues nothing, as on a channel run.
+        """
+        try:
+            decided = await self.approvals.decide(
+                ctx,
+                approval_id,
+                approved=approved,
+                note=note,
+                remember_scope=remember_scope,
+            )
+        except BadRequestError as error:
+            if error.details and "status" in error.details:
+                error.details["continues_in_chat"] = self._continuation_queued(run)
+            raise
+        person = decided_by_a_person(ctx)
+        if person and not await self._anything_pending(run):
+            assert run.paused_state is not None
+            await agent_run_repo.keep_paused_state(
+                self.db,
+                run=run,
+                paused_state={
+                    **run.paused_state,
+                    "chat_continuation_approval_id": str(approval_id),
+                },
+            )
+            spawn_after_commit(
+                self.db,
+                continue_in_web_chat(
+                    organization_id=run.organization_id,
+                    run_id=run.id,
+                    decider_user_id=ctx.subject_id,
+                    impersonator_id=current_impersonator(),
+                    approval_id=approval_id,
+                ),
+                name=f"web-chat-continuation:{run.id}",
+            )
+        return await self._decided(ctx, decided, continues=person)
+
+    @staticmethod
+    def _continuation_queued(run: AgentRun) -> bool:
+        """Whether a decision on the run's current park already queued its continuation."""
+        state = run.paused_state
+        queued = state.get("chat_continuation_approval_id") if state else None
+        calls = state.get("tool_call_ids", {}) if state else {}
+        return isinstance(queued, str) and isinstance(calls, dict) and queued in calls
+
+    async def _claimed_web_chat_run(self, ctx: AuthContext, approval_id: UUID) -> AgentRun | None:
+        """The approval's run, held, when it is a web chat's and the server continues it.
+
+        A call an MCP app asked for is left to the app, which resumes the run itself.
+        """
+        approval = await agent_run_repo.get_approval(
+            self.db, approval_id, organization_id=ctx.organization_id
+        )
+        if approval is None or approval.mcp_app_tool_call_id is not None:
+            return None
+        run = await agent_run_repo.get_run(
+            self.db, approval.run_id, organization_id=ctx.organization_id
+        )
+        if run is None or run.surface != RunSurface.WEB.value or run.conversation_id is None:
+            return None
+        return await agent_run_repo.claim_parked_run(
+            self.db, run.id, organization_id=ctx.organization_id
         )
 
     async def _claimed_chat_run(self, ctx: AuthContext, approval_id: UUID) -> AgentRun | None:
