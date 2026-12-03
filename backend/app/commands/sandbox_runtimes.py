@@ -23,8 +23,13 @@ import click
 from app.commands import command, error, info, success
 from app.services.sandbox_runtimes import CATALOG, allowlist_value
 
-COMPOSE_FILES = ("docker-compose.yml", "docker-compose-dev.yml", "docker-compose-prod.yml")
-"""Every file that starts a `sandboxd`. Local, the dev server, production."""
+COMPOSE_FILES = (
+    "docker-compose.yml",
+    "docker-compose-dev.yml",
+    "docker-compose-prod.yml",
+    "docker-compose.coolify.yml",
+)
+"""Every file that starts a `sandboxd`. Local, the dev server, production, Coolify."""
 
 _KEY = "SANDBOXD_RUNTIMES"
 _INDENT = " " * 6
