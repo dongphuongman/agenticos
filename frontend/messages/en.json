@@ -2320,7 +2320,13 @@
       "selectingExecutionTarget": "Selecting command target…",
       "selectedExecutionTarget": "Command target selected",
       "transferringProjectFile": "Transferring project file…",
-      "transferredProjectFile": "Project file transferred"
+      "transferredProjectFile": "Project file transferred",
+      "cloneRepository": "Clone a repository",
+      "cloningRepository": "Cloning a repository",
+      "fetchRepository": "Fetch from GitHub",
+      "fetchingRepository": "Fetching from GitHub",
+      "pushBranch": "Push a branch",
+      "pushingBranch": "Pushing a branch"
     },
     "turnWasStopped": "stopped",
     "unfavourite": "Remove from favourites",
@@ -14599,6 +14605,14 @@
       "example2": "Update the agreed project report without running commands",
       "needs": "Current access to the project and its files. Command execution separately needs Sandbox and an available executor.",
       "never": "Selecting context does not move the chat, mount files into the agent workspace or grant command execution. Access and approvals still apply."
+    },
+    "github_git": {
+      "name": "Git for GitHub",
+      "does": "Clones, fetches and pushes GitHub repositories with git in the agent's sandbox, as the person talking to it, so a whole branch moves in one call and the code never passes through the model.",
+      "example1": "Clone our private repository, fix the failing test and push a branch",
+      "example2": "Push the app you just built to a new branch and open a pull request",
+      "needs": "The Sandbox capability on a server sandbox, and the person's own GitHub connection on the MCP servers page, with a token that may write the repositories.",
+      "never": "Never uses a GitHub account other than the person's own, never shows the token to the model, and does not work in a sandbox other people share."
     }
   },
   "capabilityCategories": {
@@ -15302,6 +15316,16 @@
       "platform_tools": {
         "title": "Forward platform tools",
         "description": "Allow this native runtime to call the tools already admitted to this AgenticOS run. Platform permissions, budgets, approvals and result screening still apply. Requires the initiating member's private approved computer."
+      }
+    },
+    "github_git": {
+      "push_approval": {
+        "title": "Which pushes ask first",
+        "description": "With Human approval on for git_push: every push asks, or only a push to a protected branch, and every force push, asks while other branches go ahead."
+      },
+      "protected_branches": {
+        "title": "Protected branches",
+        "description": "Branch names whose pushes always ask when only protected branches ask."
       }
     }
   },

@@ -1,5 +1,5 @@
 ---
-source_sha: "735043faa54d"
+source_sha: "cc6835c96719"
 ---
 
 # Glossar { #glossary }
@@ -154,6 +154,7 @@ Jede ist unter [Capabilities](capabilities.md) beschrieben.
 | Weiterarbeiten, während Tools laufen | `background_tools` |
 | Hintergrundthemen | `background_tasks` |
 | Einen Befehl beobachten | `monitor` |
+| Git für GitHub | `github_git` |
 | Sandbox | `sandbox` |
 | Skills | `skills` |
 | Subagents | `subagents` |
