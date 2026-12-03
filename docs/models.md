@@ -265,10 +265,11 @@ A profile turns it off with `cache: false`, or caches only the instructions and
 tools with `cache: {"messages": false}`. Other provider-specific flags a profile
 already sets, such as `anthropic_cache_messages`, still win for that profile.
 
-A **Custom (Anthropic-compatible)** endpoint is sent at most three breakpoints,
-not Anthropic's four. A gateway in front of Anthropic may add one of its own, and
-Anthropic refuses a request with five. The conversation's oldest breakpoint is the
-one given up; the instructions and tools keep theirs.
+A **Custom (Anthropic-compatible)** endpoint caches the conversation with a
+breakpoint on the last message rather than Anthropic's automatic, top-level one. A
+gateway such as 9router replaces every breakpoint on the system prompt, tools and
+messages with four of its own but forwards the top-level one, and Anthropic
+refuses a request with five.
 
 Daily briefing, suggestions and memory maintenance expose these defaults in the
 organization's model picker, together with reasoning effort. Changes are saved

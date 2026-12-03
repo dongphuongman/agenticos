@@ -1,5 +1,5 @@
 ---
-source_sha: "0b216f2eb08d"
+source_sha: "d960fef046f6"
 ---
 
 # Modelos y providers { #models-and-providers }
@@ -286,10 +286,11 @@ cachea solo instrucciones y herramientas con `cache: {"messages": false}`. Otros
 indicadores propios de un proveedor que el perfil ya fija, como
 `anthropic_cache_messages`, siguen mandando para ese perfil.
 
-Un endpoint **Custom (Anthropic-compatible)** recibe como máximo tres puntos de
-caché, no los cuatro que permite Anthropic. Una pasarela delante de Anthropic puede
-añadir uno propio, y Anthropic rechaza una solicitud con cinco. Se renuncia al punto
-más antiguo de la conversación; las instrucciones y las herramientas conservan los suyos.
+Un endpoint **Custom (Anthropic-compatible)** cachea la conversación con un punto
+en el último mensaje, no con el punto automático de Anthropic a nivel de solicitud.
+Una pasarela como 9router sustituye todos los puntos del prompt de sistema, las
+herramientas y los mensajes por cuatro propios, pero reenvía el de nivel de
+solicitud, y Anthropic rechaza una solicitud con cinco.
 
 El resumen diario, las sugerencias y el mantenimiento de memoria muestran estos
 valores y el esfuerzo de razonamiento en el selector de modelo de la organización.
