@@ -741,3 +741,11 @@ def test_the_architect_answers_as_itself_not_as_the_upstream_project():
     instructions = agent_templates.get(agent_templates.ARCHITECT_KEY).instructions
     assert "answer as {{agent_name}}, the assistant {{organization_name}} runs" in instructions
     assert "do not present yourself as a product of the upstream open-source" in instructions
+
+
+def test_the_shipped_agents_call_the_platform_by_the_deployments_name():
+    """Tool and skill text says AgenticOS; a renamed deployment's agents must not repeat it."""
+    for key in (agent_templates.STARTER_TEMPLATE, agent_templates.ARCHITECT_KEY):
+        instructions = agent_templates.get(key).instructions
+        assert "This platform is {{platform_name}}" in instructions
+        assert "you call it {{platform_name}}" in instructions

@@ -25,7 +25,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from app.agents.spec import AgentSpec
-from app.core.config import settings
+from app.core.config import PRODUCT_NAME, settings
 
 VARIABLE = re.compile(r"\{\{\s*([a-z][a-z0-9_]*)\s*\}\}")
 """A variable as written in instructions. Lower case, digits and underscores."""
@@ -70,6 +70,7 @@ SYSTEM_VARIABLES: tuple[SystemVariable, ...] = (
     SystemVariable("user_email", "The signed-in person's email, or empty", "ada@example.com"),
     SystemVariable("language", "The person's account language, or English when unknown", "Polish"),
     SystemVariable("organization_name", "The organization the agent runs in", "Acme"),
+    SystemVariable("platform_name", "The name this deployment goes by", PRODUCT_NAME),
     SystemVariable(
         "groups", "The groups - departments - the signed-in person is in, or empty", "Finance"
     ),
@@ -81,7 +82,6 @@ SYSTEM_VARIABLES: tuple[SystemVariable, ...] = (
 SYSTEM_NAMES = frozenset(variable.name for variable in SYSTEM_VARIABLES)
 
 _CHANNELS = {
-    "web": "the AgenticOS console",
     "embed": "a chat widget on a website",
     "api": "the API",
     "slack": "Slack",
@@ -110,6 +110,8 @@ class RunFacts:
     each department in its own terms."""
     user_locale: str | None = None
     """The actual run subject's saved account locale, never a publisher fallback's."""
+    platform_name: str = PRODUCT_NAME
+    """The deployment's own name, which an operator may have changed from the product's."""
 
 
 def referenced(text: str) -> list[str]:
@@ -163,7 +165,12 @@ def _system_values(facts: RunFacts, zone: ZoneInfo, agent_name: str) -> dict[str
         "organization_name": flattened(facts.organization_name or ""),
         "groups": ", ".join(flattened(name) for name in facts.groups),
         "agent_name": flattened(agent_name),
-        "channel": _CHANNELS.get(facts.surface, facts.surface),
+        "platform_name": flattened(facts.platform_name),
+        "channel": (
+            f"the {flattened(facts.platform_name)} console"
+            if facts.surface == "web"
+            else _CHANNELS.get(facts.surface, facts.surface)
+        ),
     }
 
 
