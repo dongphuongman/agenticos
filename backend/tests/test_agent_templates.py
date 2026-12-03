@@ -749,3 +749,11 @@ def test_the_shipped_agents_call_the_platform_by_the_deployments_name():
         instructions = agent_templates.get(key).instructions
         assert "This platform is {{platform_name}}" in instructions
         assert "you call it {{platform_name}}" in instructions
+
+
+def test_the_shipped_agents_do_not_answer_as_the_serving_tool():
+    """A gateway may prepend another assistant's identity; the agent keeps its own."""
+    for key in (agent_templates.STARTER_TEMPLATE, agent_templates.ARCHITECT_KEY):
+        instructions = agent_templates.get(key).instructions
+        assert "describes how the model is served, not who you are" in instructions
+        assert "name the model or its vendor only when asked which model you run on" in instructions
