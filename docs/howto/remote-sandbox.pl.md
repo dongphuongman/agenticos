@@ -1,5 +1,5 @@
 ---
-source_sha: "052dbd8c22ad"
+source_sha: "89cee546c709"
 ---
 
 # Uruchamianie sandboxów na osobnej maszynie { #run-sandboxes-on-their-own-machine }
@@ -20,11 +20,14 @@ wybiera swoje połączenie.
 - Nazwy DNS wskazującej na nią, na przykład `sandbox.example.com`.
 - Portów 80 i 443 otwartych na internet, aby można było wystawić certyfikat.
 - Publicznego adresu API wdrożenia, osiągalnego z tej maszyny.
+- Publicznych adresów, z których łączą się API i workery wdrożenia. Tylko one
+  mogą dotrzeć do sandboxa.
 
 ## Przygotowanie maszyny { #set-up-the-machine }
 
-1. Skopiuj z repozytorium na maszynę `docker-compose.sandbox-host.yml`,
-   `sandbox-host.env.example` i katalog `docker/browser-egress/`.
+1. Skopiuj na maszynę `docker-compose.sandbox-host.yml`,
+   `sandbox-host.env.example` oraz katalogi `docker/browser-egress/` i
+   `docker/sandbox-host/` z wersji, którą uruchamia wdrożenie.
 2. Utwórz katalog na workspace'y:
 
     ```bash
@@ -33,12 +36,25 @@ wybiera swoje połączenie.
 
 3. Skopiuj `sandbox-host.env.example` do `.env` i uzupełnij:
     - `SANDBOX_DOMAIN`: nazwa DNS maszyny.
-    - `API_URL`: publiczny adres API wdrożenia.
+    - `API_URL`: publiczny adres API wdrożenia, bez ukośnika na końcu.
+    - `SANDBOX_ALLOWED_IPS`: adresy z listy powyżej, rozdzielone spacjami.
+      Działają zarówno adresy IP, jak i zakresy CIDR.
     - `SANDBOXD_TOKEN`: nowa wartość z `openssl rand -hex 32`. Nie używaj tokenu
       innego sandboxa.
     - `DOCKER_GID`: wynik `stat -c %g /var/run/docker.sock`.
     - `SANDBOX_MAX_SESSIONS`: mniej więcej jedna sesja na każde 2 GB wolnej pamięci.
-4. Uruchom:
+4. Odetnij sesje od usługi metadanych chmury. Na maszynie wirtualnej w chmurze
+   sesja mogłaby inaczej poprosić `169.254.169.254` o poświadczenia samej
+   maszyny. Odrzucaj ten ruch z kontenerów, zanim Docker go przekaże:
+
+    ```bash
+    sudo iptables -I DOCKER-USER -d 169.254.0.0/16 -j DROP
+    ```
+
+    Reguła znika po restarcie. Utrwal ją narzędziem swojej dystrybucji, na
+    przykład `iptables-persistent` w Debianie i Ubuntu. Na AWS wymagaj też
+    IMDSv2 z limitem przeskoków 1.
+5. Uruchom:
 
     ```bash
     docker compose -f docker-compose.sandbox-host.yml up -d
@@ -47,7 +63,8 @@ wybiera swoje połączenie.
     Pierwsze uruchomienie buduje środowiska, co może potrwać kilka minut.
 
 `sandboxd` nie publikuje własnego portu. Nasłuchuje tylko Caddy, na portach 80 i
-443, i to on uzyskuje certyfikat dla `SANDBOX_DOMAIN`.
+443. Uzyskuje certyfikat dla `SANDBOX_DOMAIN` i odrzuca kodem 403 każdy adres
+spoza `SANDBOX_ALLOWED_IPS`.
 
 !!! warning
     Token uruchamia polecenia na tej maszynie. Trzymaj go w vaulcie wdrożenia i w
@@ -80,6 +97,19 @@ drugiego hosta, zacznij nową rozmowę. Stare pliki zostają tam, gdzie były.
 `docker-compose.sandbox-host.yml` włącza pliki projektu na żywo. Maszyna łączy się
 z API wdrożenia pod `API_URL`, tak jak każdy klient. Rozmowa w projekcie na tym
 połączeniu ma swój projekt w `$PROJECT_DIR`.
+
+## Aktualizacja razem z wdrożeniem { #upgrade-with-the-deployment }
+
+Klient w API i `sandboxd` zmieniają się razem. Gdy wdrożenie jest aktualizowane,
+skopiuj na maszynę te same pliki z nowej wersji i uruchom:
+
+```bash
+docker compose -f docker-compose.sandbox-host.yml up -d
+```
+
+Host ze starymi plikami zostaje przy starym `sandboxd` i starych środowiskach.
+Sprawdzenie połączenia zgłasza wtedy brakujące endpointy albo jego sesje
+kończą się błędem.
 
 ## Zobacz też { #see-also }
 

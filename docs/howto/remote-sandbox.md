@@ -16,11 +16,14 @@ well: each agent chooses its connection.
 - A DNS name pointing at it, for example `sandbox.example.com`.
 - Ports 80 and 443 open to the internet, so the certificate can be issued.
 - The deployment's public API URL, reachable from that machine.
+- The public addresses the deployment's API and workers connect from. Only
+  those may reach the sandbox.
 
 ## Set up the machine
 
-1. Copy `docker-compose.sandbox-host.yml`, `sandbox-host.env.example` and the
-   `docker/browser-egress/` directory from the repository to the machine.
+1. Copy `docker-compose.sandbox-host.yml`, `sandbox-host.env.example`, and the
+   `docker/browser-egress/` and `docker/sandbox-host/` directories from the
+   release the deployment runs to the machine.
 2. Create the workspace directory:
 
     ```bash
@@ -29,12 +32,25 @@ well: each agent chooses its connection.
 
 3. Copy `sandbox-host.env.example` to `.env` and fill it in:
     - `SANDBOX_DOMAIN`: the machine's DNS name.
-    - `API_URL`: the deployment's public API URL.
+    - `API_URL`: the deployment's public API URL, without a trailing slash.
+    - `SANDBOX_ALLOWED_IPS`: the addresses from the list above, separated by
+      spaces. IPs and CIDR ranges both work.
     - `SANDBOXD_TOKEN`: a new value from `openssl rand -hex 32`. Do not reuse
       the token of another sandbox.
     - `DOCKER_GID`: the output of `stat -c %g /var/run/docker.sock`.
     - `SANDBOX_MAX_SESSIONS`: about one session for each 2 GB of free memory.
-4. Start it:
+4. Keep sessions away from the cloud's metadata service. On a cloud VM, a
+   session can otherwise ask `169.254.169.254` for the VM's own credentials.
+   Drop that traffic from containers before Docker forwards it:
+
+    ```bash
+    sudo iptables -I DOCKER-USER -d 169.254.0.0/16 -j DROP
+    ```
+
+    The rule is lost on reboot. Persist it with your distribution's tool, for
+    example `iptables-persistent` on Debian and Ubuntu. On AWS, also require
+    IMDSv2 with a hop limit of 1.
+5. Start it:
 
     ```bash
     docker compose -f docker-compose.sandbox-host.yml up -d
@@ -42,8 +58,9 @@ well: each agent chooses its connection.
 
     The first start builds the runtimes, which can take several minutes.
 
-`sandboxd` publishes no port of its own. Only Caddy listens, on 80 and 443, and
-it obtains the certificate for `SANDBOX_DOMAIN`.
+`sandboxd` publishes no port of its own. Only Caddy listens, on 80 and 443. It
+obtains the certificate for `SANDBOX_DOMAIN` and refuses every address outside
+`SANDBOX_ALLOWED_IPS` with 403.
 
 !!! warning
     The token runs commands on this machine. Keep it in the deployment's vault
@@ -76,6 +93,19 @@ new conversation to use the other host. The old files remain where they were.
 `docker-compose.sandbox-host.yml` enables live project files. The machine reaches
 the deployment's API at `API_URL`, the same way any client does. A project chat on
 this connection has its project at `$PROJECT_DIR`.
+
+## Upgrade with the deployment
+
+The client in the API and `sandboxd` move together. When the deployment
+upgrades, copy the same files from the new release to the machine again and
+start it:
+
+```bash
+docker compose -f docker-compose.sandbox-host.yml up -d
+```
+
+A host left on the old files keeps the old `sandboxd` and runtimes. The
+connection check then reports missing endpoints, or its sessions fail.
 
 ## See also
 

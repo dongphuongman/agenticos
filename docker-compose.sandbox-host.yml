@@ -75,6 +75,7 @@ services:
       SANDBOXD_PERSIST_BROWSER_PROFILES: "true"
       # Live Project files at /project/<lease>. The gateway is the deployment's
       # public API, which this machine reaches over the internet like any client.
+      # API_URL has no trailing slash, or the path below starts with //.
       SANDBOXD_FILESYSTEM_GATEWAY_URL: ${API_URL:?API_URL is required, e.g. https://api.example.com}/api/v1/project-filesystem
       SANDBOXD_FILESYSTEM_EXPORT_IMAGE: ghcr.io/vstorm-co/sandboxd:0.3.0
       SANDBOXD_CONTAINER_TTL: "86400"
@@ -90,20 +91,23 @@ services:
       - "${DOCKER_GID:?DOCKER_GID is required: the group owning /var/run/docker.sock on the host}"
     networks:
       - edge
-      - projectfs-gateway
     restart: unless-stopped
 
   # The only published ports. sandboxd itself publishes none: across the
   # internet it is reachable over HTTPS alone, with a certificate Caddy obtains
-  # for SANDBOX_DOMAIN (its DNS record must already point here).
+  # for SANDBOX_DOMAIN (its DNS record must already point here), and only from
+  # the addresses in SANDBOX_ALLOWED_IPS - the deployment's API and workers.
   caddy:
     logging: *logging
     image: caddy:2.10
-    command: ["caddy", "reverse-proxy", "--from", "${SANDBOX_DOMAIN:?SANDBOX_DOMAIN is required, e.g. sandbox.example.com}", "--to", "sandboxd:8080"]
+    environment:
+      SANDBOX_DOMAIN: ${SANDBOX_DOMAIN:?SANDBOX_DOMAIN is required, e.g. sandbox.example.com}
+      SANDBOX_ALLOWED_IPS: ${SANDBOX_ALLOWED_IPS:?SANDBOX_ALLOWED_IPS is required - the public addresses the deployment's API and workers connect from}
     ports:
       - "80:80"
       - "443:443"
     volumes:
+      - ./docker/sandbox-host/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
     depends_on:
       - sandboxd
@@ -112,10 +116,8 @@ services:
     restart: unless-stopped
 
 networks:
+  # Not internal: sandboxd reaches API_URL for live Project files through it.
   edge:
-    driver: bridge
-  # Outbound only, for the project-file exporter to reach API_URL.
-  projectfs-gateway:
     driver: bridge
   browser-sessions:
     name: ${AGENTICOS_BROWSER_NETWORK:-${COMPOSE_PROJECT_NAME}_browser_sessions}

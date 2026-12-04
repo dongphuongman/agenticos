@@ -1,5 +1,5 @@
 ---
-source_sha: "052dbd8c22ad"
+source_sha: "89cee546c709"
 ---
 
 # Sandboxes auf einer eigenen Maschine betreiben { #run-sandboxes-on-their-own-machine }
@@ -21,11 +21,14 @@ kann bleiben: Jeder Agent wählt seine Verbindung.
 - Die Ports 80 und 443 zum Internet geöffnet, damit das Zertifikat ausgestellt
   werden kann.
 - Die öffentliche API-Adresse des Deployments, von dieser Maschine erreichbar.
+- Die öffentlichen Adressen, von denen API und Worker des Deployments sich
+  verbinden. Nur sie dürfen die Sandbox erreichen.
 
 ## Die Maschine einrichten { #set-up-the-machine }
 
-1. Kopieren Sie `docker-compose.sandbox-host.yml`, `sandbox-host.env.example` und
-   das Verzeichnis `docker/browser-egress/` aus dem Repository auf die Maschine.
+1. Kopieren Sie `docker-compose.sandbox-host.yml`, `sandbox-host.env.example`
+   sowie die Verzeichnisse `docker/browser-egress/` und `docker/sandbox-host/`
+   aus dem Release, das das Deployment ausführt, auf die Maschine.
 2. Legen Sie das Workspace-Verzeichnis an:
 
     ```bash
@@ -34,12 +37,27 @@ kann bleiben: Jeder Agent wählt seine Verbindung.
 
 3. Kopieren Sie `sandbox-host.env.example` nach `.env` und füllen Sie es aus:
     - `SANDBOX_DOMAIN`: der DNS-Name der Maschine.
-    - `API_URL`: die öffentliche API-Adresse des Deployments.
+    - `API_URL`: die öffentliche API-Adresse des Deployments, ohne Schrägstrich
+      am Ende.
+    - `SANDBOX_ALLOWED_IPS`: die Adressen aus der Liste oben, durch Leerzeichen
+      getrennt. IPs und CIDR-Bereiche funktionieren beide.
     - `SANDBOXD_TOKEN`: ein neuer Wert aus `openssl rand -hex 32`. Verwenden Sie
       nicht den Token einer anderen Sandbox.
     - `DOCKER_GID`: die Ausgabe von `stat -c %g /var/run/docker.sock`.
     - `SANDBOX_MAX_SESSIONS`: etwa eine Session je 2 GB freiem Speicher.
-4. Starten Sie sie:
+4. Halten Sie Sessions vom Metadatendienst der Cloud fern. Auf einer Cloud-VM
+   könnte eine Session sonst `169.254.169.254` nach den Zugangsdaten der VM
+   fragen. Verwerfen Sie diesen Verkehr aus Containern, bevor Docker ihn
+   weiterleitet:
+
+    ```bash
+    sudo iptables -I DOCKER-USER -d 169.254.0.0/16 -j DROP
+    ```
+
+    Die Regel geht beim Neustart verloren. Machen Sie sie mit dem Werkzeug Ihrer
+    Distribution dauerhaft, zum Beispiel `iptables-persistent` unter Debian und
+    Ubuntu. Verlangen Sie auf AWS zusätzlich IMDSv2 mit einem Hop-Limit von 1.
+5. Starten Sie sie:
 
     ```bash
     docker compose -f docker-compose.sandbox-host.yml up -d
@@ -47,8 +65,9 @@ kann bleiben: Jeder Agent wählt seine Verbindung.
 
     Der erste Start baut die Umgebungen, was einige Minuten dauern kann.
 
-`sandboxd` veröffentlicht keinen eigenen Port. Nur Caddy lauscht, auf 80 und 443,
-und bezieht das Zertifikat für `SANDBOX_DOMAIN`.
+`sandboxd` veröffentlicht keinen eigenen Port. Nur Caddy lauscht, auf 80 und 443.
+Es bezieht das Zertifikat für `SANDBOX_DOMAIN` und weist jede Adresse außerhalb
+von `SANDBOX_ALLOWED_IPS` mit 403 ab.
 
 !!! warning
     Der Token führt Befehle auf dieser Maschine aus. Bewahren Sie ihn im Vault des
@@ -83,6 +102,20 @@ Die alten Dateien bleiben, wo sie waren.
 `docker-compose.sandbox-host.yml` aktiviert Live-Projektdateien. Die Maschine
 erreicht die API des Deployments unter `API_URL`, wie jeder andere Client. Eine
 Projektunterhaltung auf dieser Verbindung hat ihr Projekt unter `$PROJECT_DIR`.
+
+## Mit dem Deployment aktualisieren { #upgrade-with-the-deployment }
+
+Der Client in der API und `sandboxd` bewegen sich gemeinsam. Wenn das Deployment
+aktualisiert wird, kopieren Sie dieselben Dateien aus dem neuen Release erneut
+auf die Maschine und starten Sie sie:
+
+```bash
+docker compose -f docker-compose.sandbox-host.yml up -d
+```
+
+Ein Host mit den alten Dateien behält den alten `sandboxd` und die alten
+Umgebungen. Die Verbindungsprüfung meldet dann fehlende Endpunkte, oder seine
+Sessions schlagen fehl.
 
 ## Siehe auch { #see-also }
 

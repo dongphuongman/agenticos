@@ -1,5 +1,5 @@
 ---
-source_sha: "052dbd8c22ad"
+source_sha: "89cee546c709"
 ---
 
 # Ejecutar los sandboxes en una máquina propia { #run-sandboxes-on-their-own-machine }
@@ -21,11 +21,14 @@ sandbox local: cada agente elige su conexión.
 - Los puertos 80 y 443 abiertos a internet, para que se pueda emitir el
   certificado.
 - La URL pública de la API del despliegue, accesible desde esa máquina.
+- Las direcciones públicas desde las que se conectan la API y los workers del
+  despliegue. Solo ellas pueden llegar al sandbox.
 
 ## Preparar la máquina { #set-up-the-machine }
 
-1. Copia `docker-compose.sandbox-host.yml`, `sandbox-host.env.example` y el
-   directorio `docker/browser-egress/` del repositorio a la máquina.
+1. Copia a la máquina `docker-compose.sandbox-host.yml`,
+   `sandbox-host.env.example` y los directorios `docker/browser-egress/` y
+   `docker/sandbox-host/` de la versión que ejecuta el despliegue.
 2. Crea el directorio de los workspaces:
 
     ```bash
@@ -34,13 +37,27 @@ sandbox local: cada agente elige su conexión.
 
 3. Copia `sandbox-host.env.example` a `.env` y complétalo:
     - `SANDBOX_DOMAIN`: el nombre DNS de la máquina.
-    - `API_URL`: la URL pública de la API del despliegue.
+    - `API_URL`: la URL pública de la API del despliegue, sin barra final.
+    - `SANDBOX_ALLOWED_IPS`: las direcciones de la lista anterior, separadas por
+      espacios. Sirven IPs y rangos CIDR.
     - `SANDBOXD_TOKEN`: un valor nuevo de `openssl rand -hex 32`. No reutilices el
       token de otro sandbox.
     - `DOCKER_GID`: la salida de `stat -c %g /var/run/docker.sock`.
     - `SANDBOX_MAX_SESSIONS`: aproximadamente una sesión por cada 2 GB de memoria
       libre.
-4. Inícialo:
+4. Aleja las sesiones del servicio de metadatos de la nube. En una VM en la
+   nube, una sesión podría pedir a `169.254.169.254` las credenciales de la
+   propia VM. Descarta ese tráfico de los contenedores antes de que Docker lo
+   reenvíe:
+
+    ```bash
+    sudo iptables -I DOCKER-USER -d 169.254.0.0/16 -j DROP
+    ```
+
+    La regla se pierde al reiniciar. Hazla persistente con la herramienta de tu
+    distribución, por ejemplo `iptables-persistent` en Debian y Ubuntu. En AWS,
+    exige además IMDSv2 con un límite de saltos de 1.
+5. Inícialo:
 
     ```bash
     docker compose -f docker-compose.sandbox-host.yml up -d
@@ -48,8 +65,9 @@ sandbox local: cada agente elige su conexión.
 
     El primer inicio construye los entornos, lo que puede tardar varios minutos.
 
-`sandboxd` no publica ningún puerto propio. Solo escucha Caddy, en 80 y 443, y es
-quien obtiene el certificado para `SANDBOX_DOMAIN`.
+`sandboxd` no publica ningún puerto propio. Solo escucha Caddy, en 80 y 443.
+Obtiene el certificado para `SANDBOX_DOMAIN` y rechaza con 403 cualquier
+dirección fuera de `SANDBOX_ALLOWED_IPS`.
 
 !!! warning
     El token ejecuta comandos en esta máquina. Guárdalo en el vault del despliegue
@@ -84,6 +102,20 @@ donde estaban.
 `docker-compose.sandbox-host.yml` activa los archivos del proyecto en vivo. La
 máquina llega a la API del despliegue en `API_URL`, como cualquier cliente. Una
 conversación de proyecto en esta conexión tiene su proyecto en `$PROJECT_DIR`.
+
+## Actualizar con el despliegue { #upgrade-with-the-deployment }
+
+El cliente de la API y `sandboxd` avanzan juntos. Cuando el despliegue se
+actualiza, vuelve a copiar a la máquina los mismos archivos de la nueva versión e
+inícialo:
+
+```bash
+docker compose -f docker-compose.sandbox-host.yml up -d
+```
+
+Un host que se queda con los archivos antiguos mantiene el `sandboxd` y los
+entornos antiguos. La comprobación de la conexión informa entonces de endpoints
+que faltan, o sus sesiones fallan.
 
 ## Ver también { #see-also }
 
