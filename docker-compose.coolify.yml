@@ -360,6 +360,15 @@ services:
       SANDBOXD_PERSIST_CONTAINERS: "true"
       SANDBOXD_PERSIST_DESKTOP_HOME: "true"
       SANDBOXD_PERSIST_BROWSER_PROFILES: "true"
+      # Live Project files at /project/<lease> in an agent's own container, so
+      # a project chat's commands run without first clearing the project. Both
+      # or neither. The gateway is the public API: sandboxd's export helper sits
+      # on a bridge of its own, where the Compose name `app` does not resolve.
+      # The exporter is the same pinned sandboxd image. A chat whose workspace
+      # was opened before this was set keeps running unmounted; a new chat
+      # gets the mount.
+      SANDBOXD_FILESYSTEM_GATEWAY_URL: ${API_URL:?API_URL is required}/api/v1/project-filesystem
+      SANDBOXD_FILESYSTEM_EXPORT_IMAGE: ghcr.io/vstorm-co/sandboxd:0.3.0
       SANDBOXD_CONTAINER_TTL: "86400"
       # Each session may take 2G; a small host runs out well before ten.
       SANDBOXD_MAX_SESSIONS_PER_TENANT: ${SANDBOX_MAX_SESSIONS:-2}

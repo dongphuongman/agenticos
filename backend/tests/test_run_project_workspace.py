@@ -1101,6 +1101,8 @@ async def test_selected_project_refuses_an_executor_without_live_mount_before_ru
         await selector.run([sys.executable, "-c", "open('leak','w').write('no')"])
     assert "deployment administrator" in str(error.value)
     assert "select Project execution" not in str(error.value)
+    # The way out a model can take on its own, so a run does not stop to ask.
+    assert "call select_project_context with no project_id" in str(error.value)
     assert not (tmp_path / "leak").exists()
     supervisor.directory.assert_not_awaited()
 

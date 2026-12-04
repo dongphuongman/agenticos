@@ -1118,8 +1118,15 @@ class RunProjectWorkspace(Workspace):
                 if self.project_id is not None and self._project_mount is not None:
                     binding_id = self._filesystem_binding()
                     if binding_id is None:
+                        # The run starts with its conversation's project
+                        # selected, so on a host without mounts every command
+                        # lands here - including ones that never touch the
+                        # project. Name the way out the model can take itself,
+                        # not only the operator's: left with the operator's
+                        # alone, a run stopped and asked a person instead.
                         raise WorkspaceUnavailableError(
-                            "Live Project files require a mount-enabled Docker connection and a private conversation- or run-scoped workspace. Ask your deployment administrator to enable mounts. Then start a new conversation to preserve the older conversation and its files, or explicitly recreate its filesystem while keeping its workspace."
+                            "Live Project files require a mount-enabled Docker connection and a private conversation- or run-scoped workspace. Ask your deployment administrator to enable mounts. Then start a new conversation to preserve the older conversation and its files, or explicitly recreate its filesystem while keeping its workspace. "
+                            "To run commands in your own workspace now, without the project mounted, call select_project_context with no project_id; the project's files stay reachable through the project file tools."
                         )
                     opened = self._lifecycle_owner.agent_workspace
                     if opened is not None and opened.connection_id is not None:
