@@ -104,7 +104,9 @@ repos:
     rev: v0.21.0
     hooks:
       - id: yamlfmt
-        exclude: ^charts/agenticos/templates/
+        # Coolify reads its compose file with its own YAML parser, so the plain
+        # `<<:` merge key stays rather than becoming yamlfmt's `!!merge <<:`.
+        exclude: ^(charts/agenticos/templates/|docker-compose\.coolify\.yml$)
 
   # Static analysis for the workflows themselves - unpinned actions, a fork PR
   # trigger with write permissions, cache poisoning. CI is the one place where a

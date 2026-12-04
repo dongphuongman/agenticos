@@ -2287,7 +2287,13 @@
       "transferringProjectFile": "Transfert du fichier du projet…",
       "transferredProjectFile": "Fichier du projet transféré",
       "previewingVisual": "Prévisualisation d’un visuel",
-      "previewVisual": "Prévisualiser un visuel"
+      "previewVisual": "Prévisualiser un visuel",
+      "cloneRepository": "Cloner un dépôt",
+      "cloningRepository": "Clonage d'un dépôt",
+      "fetchRepository": "Récupérer depuis GitHub",
+      "fetchingRepository": "Récupération depuis GitHub",
+      "pushBranch": "Pousser une branche",
+      "pushingBranch": "Poussée d'une branche"
     },
     "turnWasStopped": "arrêté",
     "unfavourite": "Retirer des favoris",
@@ -14238,6 +14244,14 @@
       "example2": "Mettre à jour le rapport convenu sans exécuter de commandes",
       "needs": "Un accès actuel au projet et à ses fichiers. Les commandes nécessitent séparément Sandbox et un environnement disponible.",
       "never": "Sélectionner un contexte ne déplace pas le chat, ne monte pas de fichiers dans l’espace de l’agent et n’autorise pas de commandes. Accès et approbations restent applicables."
+    },
+    "github_git": {
+      "name": "Git pour GitHub",
+      "does": "Clone, récupère et pousse des dépôts GitHub avec git dans le sandbox de l'agent, au nom de la personne qui lui parle : une branche entière passe en un seul appel et le code ne transite jamais par le modèle.",
+      "example1": "Clone notre dépôt privé, corrige le test qui échoue et pousse une branche",
+      "example2": "Pousse l'application que tu viens de créer sur une nouvelle branche et ouvre une pull request",
+      "needs": "La capability Sandbox sur un sandbox serveur, et la connexion GitHub personnelle de la personne sur la page des serveurs MCP, avec un token autorisé à écrire dans les dépôts.",
+      "never": "N'utilise jamais un autre compte GitHub que celui de la personne, ne montre jamais le token au modèle et ne fonctionne pas dans un sandbox partagé avec d'autres."
     }
   },
   "capabilityCategories": {
@@ -14911,6 +14925,16 @@
       "preview_screenshot": {
         "title": "Afficher l’image d’un visuel au modèle",
         "description": "Renvoie une capture d’écran lorsque l’agent prévisualise un visuel. Désactivez cette option pour un modèle qui ne lit pas les images ; le diagnostic de rendu reste disponible."
+      }
+    },
+    "github_git": {
+      "push_approval": {
+        "title": "Quelles poussées demandent d'abord",
+        "description": "Avec l'approbation humaine activée pour git_push : chaque poussée demande, ou seules une poussée vers une branche protégée et chaque poussée forcée demandent, les autres branches passant directement."
+      },
+      "protected_branches": {
+        "title": "Branches protégées",
+        "description": "Noms des branches dont les poussées demandent toujours lorsque seules les branches protégées demandent."
       }
     }
   },

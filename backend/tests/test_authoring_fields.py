@@ -614,6 +614,7 @@ class TestNothingThatReachesOutIsAdded:
             "coding_agent",
             "computer_use",
             "external_acp",
+            "github_git",
             "mirage",
             "monitor",
             "phone_calls",

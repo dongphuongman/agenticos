@@ -2320,7 +2320,13 @@
       "transferringProjectFile": "A transferir ficheiro do projeto…",
       "transferredProjectFile": "Ficheiro do projeto transferido",
       "previewingVisual": "Visualizando um visual",
-      "previewVisual": "Visualizar um visual"
+      "previewVisual": "Visualizar um visual",
+      "cloneRepository": "Clonar um repositório",
+      "cloningRepository": "A clonar um repositório",
+      "fetchRepository": "Obter do GitHub",
+      "fetchingRepository": "A obter do GitHub",
+      "pushBranch": "Enviar um ramo",
+      "pushingBranch": "A enviar um ramo"
     },
     "turnWasStopped": "interrompido",
     "unfavourite": "Remover dos favoritos",
@@ -14483,6 +14489,14 @@
       "example2": "Atualize o relatório combinado sem executar comandos",
       "needs": "Acesso atual ao projeto e aos arquivos. Comandos precisam separadamente de Sandbox e de um ambiente disponível.",
       "never": "Selecionar contexto não move o chat, não monta arquivos na área do agente nem permite comandos. Permissões e aprovações continuam valendo."
+    },
+    "github_git": {
+      "name": "Git para GitHub",
+      "does": "Clona, obtém e envia repositórios do GitHub com git no sandbox do agente, como a pessoa que fala com ele, para que um ramo inteiro passe numa só chamada e o código nunca passe pelo modelo.",
+      "example1": "Clona o nosso repositório privado, corrige o teste que falha e envia um ramo",
+      "example2": "Envia a aplicação que acabaste de criar para um ramo novo e abre um pull request",
+      "needs": "A capability Sandbox num sandbox de servidor, e a ligação GitHub da própria pessoa na página de servidores MCP, com um token que possa escrever nos repositórios.",
+      "never": "Nunca usa uma conta GitHub que não seja a da própria pessoa, nunca mostra o token ao modelo e não funciona num sandbox partilhado com outras pessoas."
     }
   },
   "capabilityCategories": {
@@ -15186,6 +15200,16 @@
       "preview_screenshot": {
         "title": "Mostrar ao modelo uma imagem do visual",
         "description": "Retorne uma captura de tela quando o agent visualizar um visual. Desative para modelos que não leem imagens; os diagnósticos de renderização continuam disponíveis."
+      }
+    },
+    "github_git": {
+      "push_approval": {
+        "title": "Que envios perguntam primeiro",
+        "description": "Com aprovação humana ativa para git_push: todos os envios perguntam, ou apenas um envio para um ramo protegido e todos os envios forçados perguntam, enquanto os outros ramos avançam."
+      },
+      "protected_branches": {
+        "title": "Ramos protegidos",
+        "description": "Nomes de ramos cujos envios perguntam sempre quando só os ramos protegidos perguntam."
       }
     }
   },

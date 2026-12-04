@@ -39,8 +39,8 @@ switched off changes what runs, so a proposal never carries them.
 
 **Nothing that reaches beyond the deployment is added.** `REACHES_OUTSIDE` names
 the capabilities whose tools reach the open web, a browser or a desktop, a
-messaging channel or a phone, a mounted service, a sandbox's network, a workflow
-or another agent; their limits are set in the Builder, never by a proposal.
+messaging channel or a phone, a mounted service, a sandbox's network, a person's
+GitHub repositories, a workflow or another agent; their limits are set in the Builder, never by a proposal.
 
 **Adding back is reconfiguring.** A capability the published version binds and
 the draft no longer does is judged as a change from that binding: its
@@ -98,6 +98,7 @@ REACHES_OUTSIDE = frozenset(
         "coding_agent",
         "computer_use",
         "external_acp",
+        "github_git",
         "mirage",
         "monitor",
         "phone_calls",

@@ -2320,7 +2320,13 @@
       "transferringProjectFile": "Projectbestand overdragen…",
       "transferredProjectFile": "Projectbestand overgedragen",
       "previewingVisual": "Een visual bekijken",
-      "previewVisual": "Een visual bekijken"
+      "previewVisual": "Een visual bekijken",
+      "cloneRepository": "Een repository klonen",
+      "cloningRepository": "Repository klonen",
+      "fetchRepository": "Ophalen van GitHub",
+      "fetchingRepository": "Ophalen van GitHub bezig",
+      "pushBranch": "Een branch pushen",
+      "pushingBranch": "Branch pushen"
     },
     "turnWasStopped": "gestopt",
     "unfavourite": "Uit favorieten verwijderen",
@@ -14483,6 +14489,14 @@
       "example2": "Werk het afgesproken projectrapport bij zonder opdrachten uit te voeren",
       "needs": "Actuele toegang tot het project en de bestanden. Opdrachten vereisen apart Sandbox en een beschikbare uitvoeromgeving.",
       "never": "Context kiezen verplaatst de chat niet, koppelt geen bestanden aan de agentwerkruimte en staat geen opdrachten toe. Toegang en goedkeuringen blijven gelden."
+    },
+    "github_git": {
+      "name": "Git voor GitHub",
+      "does": "Kloont, haalt op en pusht GitHub-repository's met git in de sandbox van de agent, als de persoon die ermee praat, zodat een hele branch in één aanroep gaat en de code nooit door het model loopt.",
+      "example1": "Kloon onze privérepository, los de falende test op en push een branch",
+      "example2": "Push de app die je net hebt gebouwd naar een nieuwe branch en open een pull request",
+      "needs": "De Sandbox-capability op een serversandbox, en de eigen GitHub-verbinding van de persoon op de pagina MCP-servers, met een token dat naar de repository's mag schrijven.",
+      "never": "Gebruikt nooit een ander GitHub-account dan dat van de persoon zelf, toont het token nooit aan het model en werkt niet in een sandbox die met anderen wordt gedeeld."
     }
   },
   "capabilityCategories": {
@@ -15186,6 +15200,16 @@
       "preview_screenshot": {
         "title": "Het model een afbeelding van de visual tonen",
         "description": "Geef een schermafbeelding terug wanneer de agent een visual bekijkt. Schakel dit uit voor een model dat geen afbeeldingen kan lezen; de renderdiagnostiek blijft beschikbaar."
+      }
+    },
+    "github_git": {
+      "push_approval": {
+        "title": "Welke pushes eerst vragen",
+        "description": "Met menselijke goedkeuring aan voor git_push: elke push vraagt, of alleen een push naar een beschermde branch en elke force push vragen terwijl andere branches doorgaan."
+      },
+      "protected_branches": {
+        "title": "Beschermde branches",
+        "description": "Branchnamen waarvan pushes altijd vragen wanneer alleen beschermde branches vragen."
       }
     }
   },
