@@ -216,23 +216,38 @@ async def kept_for_conversation(
 ) -> AgentWorkspace | None:
     """The workspace a conversation's runs work in: its own, or its project's.
 
-    A run in a project chat keeps its files on the project's container, which
-    names no conversation, so a lookup by conversation alone found nothing and
-    the chat's files panel and usage meter said the chat had no workspace.
+    A project chat's project files name no conversation, so a lookup by
+    conversation alone found nothing and the chat's files panel and usage meter
+    said the chat had no workspace. The project's row wins - unless it is a host
+    workspace no session ever opened (`project_never_opened`) while the chat has
+    its own: an agent's shell works in its own workspace in a project too, and
+    a project host nobody used has no folder to read, so preferring it showed an
+    empty "could not be read" panel over every file the run had written.
     """
     project_id = await db.scalar(
         select(Conversation.project_id).where(
             Conversation.id == conversation_id, Conversation.organization_id == organization_id
         )
     )
+    project = None
     if project_id is not None:
         project = await get_for_project(db, organization_id=organization_id, project_id=project_id)
-        if project is not None:
+        if project is not None and not project_never_opened(project):
             return project
     rows = await list_for_conversation(
         db, organization_id=organization_id, conversation_id=conversation_id
     )
-    return next((row for row in rows if row.recovery_of_id is None), None)
+    return next((row for row in rows if row.recovery_of_id is None), project)
+
+
+def project_never_opened(row: AgentWorkspace) -> bool:
+    """Whether a project's workspace is on a host no session has opened yet.
+
+    A stored (`state`) project holds its files in the row, so it is always
+    readable. A host workspace has no folder until a session opens one, and the
+    session it opened stays recorded on the row afterwards.
+    """
+    return row.backend != "state" and row.session_id is None
 
 
 async def list_for_conversation(

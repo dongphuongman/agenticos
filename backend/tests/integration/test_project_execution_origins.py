@@ -128,6 +128,38 @@ async def test_project_chat_keeps_project_default_after_agent_executor_materiali
     assert {item.kind for item in origins.items} == {"agent", "project"}
 
 
+async def test_a_project_host_nobody_opened_defaults_to_the_chats_own_files(
+    db: AsyncSession,
+) -> None:
+    """A run in a project chat works in its own workspace; a project host no
+    session ever opened has no folder, and defaulting to it hid every file."""
+    org, owner = await _org(db)
+    ctx = _ctx(org, owner)
+    agent = await _agent(db, org)
+    conversation = await _conversation(db, org, owner, agent)
+    project = await _project(db, ctx)
+    conversation.project_id = project.id
+    run = await _run(db, org, agent, user_id=owner.id, conversation_id=conversation.id)
+    opened = await _agent_files(db, ctx, agent.id, conversation.id, run.id)
+    host = (
+        await agent_workspace_repo.active_for_projects(
+            db, organization_id=org.id, project_ids=[project.id]
+        )
+    )[project.id]
+    host.backend, host.session_id = "service", None
+    await db.flush()
+
+    kept = await agent_workspace_repo.kept_for_conversation(
+        db, organization_id=org.id, conversation_id=conversation.id
+    )
+    origins = await SandboxWorkspaceService(db).origins(ctx, conversation_id=conversation.id)
+
+    assert kept is not None and kept.id == opened.row_id
+    assert origins.default_origin == "agent"
+    assert origins.default_workspace_id == opened.row_id
+    assert {item.kind for item in origins.items} == {"agent", "project"}
+
+
 async def test_dynamic_project_origin_disappears_after_its_grant_is_revoked(
     db: AsyncSession,
 ) -> None:

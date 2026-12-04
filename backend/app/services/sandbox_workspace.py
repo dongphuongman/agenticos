@@ -2626,11 +2626,24 @@ class SandboxWorkspaceService:
             )
             for project_id, row in project_rows.items()
         )
+        # The chat's own files are the default over a project host nobody has
+        # opened yet - see `workspace_repo.project_never_opened`.
+        own_project = (
+            project_rows.get(conversation.project_id)
+            if conversation.project_id is not None
+            else None
+        )
         preferred = next(
             (
                 item
                 for item in items
-                if item.kind == "project" and item.project_id == conversation.project_id
+                if item.kind == "project"
+                and item.project_id == conversation.project_id
+                and not (
+                    own_project is not None
+                    and workspace_repo.project_never_opened(own_project)
+                    and agent_rows
+                )
             ),
             None,
         )

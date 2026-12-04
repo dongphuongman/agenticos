@@ -352,3 +352,45 @@ async def test_idle_session_publish_is_tenant_and_original_session_fenced(initia
     else:
         assert initial in compiled.params.values()
     db.commit.assert_not_awaited()
+
+
+async def _kept(project: AgentWorkspace | None, own: list[AgentWorkspace]) -> AgentWorkspace | None:
+    session = SimpleNamespace(scalar=AsyncMock(return_value=uuid.uuid4()))
+    with (
+        patch.object(agent_workspace_repo, "get_for_project", new=AsyncMock(return_value=project)),
+        patch.object(
+            agent_workspace_repo, "list_for_conversation", new=AsyncMock(return_value=own)
+        ),
+    ):
+        return await agent_workspace_repo.kept_for_conversation(
+            session, organization_id=uuid.uuid4(), conversation_id=uuid.uuid4()
+        )
+
+
+async def test_a_project_host_nobody_opened_gives_way_to_the_chats_own_files() -> None:
+    """The run's shell wrote into the chat's workspace; the project host had no
+    folder, so preferring it showed an empty unreadable panel over all of it."""
+    own = _workspace()
+    unopened = _workspace(scope="project", backend="service", session_id=None)
+
+    assert await _kept(unopened, [own]) is own
+
+
+async def test_a_project_host_nobody_opened_is_still_listed_when_the_chat_has_no_files() -> None:
+    unopened = _workspace(scope="project", backend="service", session_id=None)
+
+    assert await _kept(unopened, []) is unopened
+
+
+async def test_a_project_host_that_was_opened_stays_the_chats_workspace() -> None:
+    own = _workspace()
+    opened = _workspace(scope="project", backend="service", session_id="xp-session")
+
+    assert await _kept(opened, [own]) is opened
+
+
+async def test_a_stored_project_stays_the_chats_workspace() -> None:
+    own = _workspace()
+    stored = _workspace(scope="project", backend="state", session_id=None)
+
+    assert await _kept(stored, [own]) is stored
