@@ -28,8 +28,9 @@ COMPOSE_FILES = (
     "docker-compose-dev.yml",
     "docker-compose-prod.yml",
     "docker-compose.coolify.yml",
+    "docker-compose.sandbox-host.yml",
 )
-"""Every file that starts a `sandboxd`. Local, the dev server, production, Coolify."""
+"""Every file that starts a `sandboxd`. Local, the dev server, production, Coolify, a sandbox-only host."""
 
 _KEY = "SANDBOXD_RUNTIMES"
 _INDENT = " " * 6
