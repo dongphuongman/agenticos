@@ -848,3 +848,18 @@ class TestTheWorkspaceRefusesAnOffLimitsPath:
             assert checker.check_sync("read", path) == "deny", path
         for path in ("/notes.txt", "/uploads/report.csv", "/chart.png"):
             assert checker.check_sync("read", path) == "allow", path
+
+    def test_source_files_named_for_what_they_handle_are_the_agents_own(self):
+        """`*password*` refused `src/lib/password.js` and stopped an agent building
+        a sign-in page. A word in a source file's name is not a credential."""
+        checker = PermissionChecker(workspace_ruleset())
+
+        for path in (
+            "/workspace/app/src/lib/password.js",
+            "/workspace/app/public/change-password.html",
+            "/workspace/app/src/secret-manager.ts",
+        ):
+            for operation in ("read", "write", "edit"):
+                assert checker.check_sync(operation, path) == "allow", (operation, path)
+        for path in ("/workspace/app/credentials.json", "/workspace/app/secrets.yaml"):
+            assert checker.check_sync("write", path) == "deny", path

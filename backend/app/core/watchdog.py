@@ -87,8 +87,10 @@ import asyncio
 import logging
 import os
 import signal
+import sys
 import threading
 import time
+import traceback
 from collections.abc import Callable
 
 logger = logging.getLogger(__name__)
@@ -181,6 +183,7 @@ class EventLoopWatchdog:
         self._stopping = threading.Event()
         self._watching: threading.Thread | None = None
         self._next_beat: asyncio.TimerHandle | None = None
+        self._loop_thread: int | None = None
 
     def start(self) -> None:
         """Begin stamping and watching, unless the check is switched off.
@@ -201,6 +204,7 @@ class EventLoopWatchdog:
             logger.info("Event loop watchdog disabled")
             return
         self._last_beat = time.monotonic()
+        self._loop_thread = threading.get_ident()
         self._schedule_a_beat(asyncio.get_running_loop())
         self._watching = threading.Thread(
             target=self._watch, name="event-loop-watchdog", daemon=True
@@ -237,11 +241,24 @@ class EventLoopWatchdog:
             if silent_for is None:
                 continue
             logger.critical(
-                "Event loop has not turned for %.0fs. Stopping this worker so it is replaced.",
+                "Event loop has not turned for %.0fs. Stopping this worker so it is replaced."
+                " The loop was here:\n%s",
                 silent_for,
+                self._where_the_loop_is(),
             )
             self._stop_the_process()
             return
+
+    def _where_the_loop_is(self) -> str:
+        """The blocked thread's stack, the one clue a stopped worker leaves.
+
+        Without it the log says that the loop stopped and never what stopped
+        it, and the worker that could have been asked is gone a moment later.
+        """
+        frame = sys._current_frames().get(self._loop_thread) if self._loop_thread else None
+        if frame is None:
+            return "(stack unavailable)"
+        return "".join(traceback.format_stack(frame))
 
     def _silent_for(self) -> float | None:
         """How long the loop has been silent, if that is a verdict rather than a reading.

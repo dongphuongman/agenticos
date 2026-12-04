@@ -96,6 +96,8 @@ async def test_a_blocked_event_loop_is_judged_and_the_worker_is_killed(
     finally:
         watchdog.stop()
     assert "Stopping this worker so it is replaced" in caplog.text
+    # What was blocking it, so the next wedge in production can be diagnosed.
+    assert "in test_a_blocked_event_loop_is_judged_and_the_worker_is_killed" in caplog.text
 
 
 async def test_a_turning_event_loop_is_left_alone() -> None:
@@ -321,3 +323,8 @@ def test_a_worker_that_wedges_for_real_dies_of_it() -> None:
         worker.stderr.close() if worker.stderr else None
 
     assert worker.returncode == -signal.SIGKILL
+
+
+def test_a_verdict_without_a_watched_loop_still_logs() -> None:
+    """Judged before `start` recorded the loop's thread, there is no stack to show."""
+    assert _watchdog(RecordingStop())._where_the_loop_is() == "(stack unavailable)"

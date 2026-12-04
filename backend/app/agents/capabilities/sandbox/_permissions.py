@@ -42,7 +42,20 @@ from pydantic_ai_backends.permissions import (
     PermissionRuleset,
 )
 
-_OFF_LIMITS = (*SECRETS_PATTERNS, *SYSTEM_PATTERNS)
+_NAMES_IN_SOURCE = frozenset({"**/*password*", "**/*secret*"})
+"""Library patterns that match a word anywhere in a file name.
+
+They refuse source code, not credentials: `src/lib/password.js`,
+`change-password.html`, `secret-manager.ts`. An agent building a sign-in page
+was stopped by the first, so they are left out. A credential file is still
+covered by name or extension: `.env`, `credentials*`, `secrets*`, keys,
+certificates and the `.ssh`, `.aws` and `.gnupg` directories.
+"""
+
+_OFF_LIMITS = (
+    *(pattern for pattern in SECRETS_PATTERNS if pattern not in _NAMES_IN_SOURCE),
+    *SYSTEM_PATTERNS,
+)
 """Paths no agent reads or writes, whatever its approval policy says.
 
 The secrets half is the obvious one - an agent that can `read_file` should not
