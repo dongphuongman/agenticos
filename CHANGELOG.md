@@ -26,6 +26,7 @@ Two things are versioned separately from this file and worth knowing about:
 - `docker-compose.coolify.yml` deploys the stack on Coolify, built from the repository rather than pulled from GHCR. Coolify generates the secrets; the file's header lists the two domains and three URL variables to set. It runs the browser, the visual renderer and the subscription gateway, reads `SMTP_*` and `EMAIL_FROM` from the resource's variables, and leaves out the sandbox.
 - The name set under Admin → Settings → Identity now also names the starter agent new organizations get, its template catalog entry, channel approval prompts for platform tools, questions the platform asks through a coding runtime, and the platform MCP server as Claude or Cursor lists it. Deployments that set no name still read "AgenticOS". Already installed agents keep their names, and the MCP server picks up a rename on the next restart.
 - An embedding server registered under Knowledge → Integrations can state what its endpoint charges, in US dollars per million tokens (`price_per_million_tokens`, `0` for free). An organization with a monthly dollar budget can then test, index and search through a model with no published price, such as a self-hosted `bge-m3`, instead of being refused with "the model's price is unknown". Indexing and searching are billed at that price.
+- **Google Chat** is a channel. Register a Chat app's service account key under Channels → Add channel, paste the HTTP endpoint URL the bot's settings show into the Chat API's configuration with the authentication audience set to that URL, and the bound agent answers in direct messages and, when mentioned, in spaces, one conversation per thread. Every event is verified against Google's signed ID token before it is read. Approvals and questions are cards, and answers stream into one message. Files and charts the agent makes are named rather than attached, because the Chat API takes files from an app only with a person's credentials. See [Google Chat](docs/channels.md#google-chat).
 
 ### Changed
 
@@ -48,6 +49,7 @@ Two things are versioned separately from this file and worth knowing about:
 ### Upgrading
 
 - Migration `backend/alembic/versions/0400_embedding_endpoint_price.py` adds `service_connections.price_per_million_tokens`, null on every existing row, which keeps the published price.
+- Migration `backend/alembic/versions/0401_google_chat_channel.py` widens `channel_bots.token_encrypted` to text, so a Google Chat service account key fits, and lets `agent_exposures.surface` be `google_chat`. Downgrading deletes Google Chat bots and their bindings.
 
 ## [1.102.1] - 2026-12-01
 
