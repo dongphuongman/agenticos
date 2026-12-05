@@ -83,6 +83,17 @@ export function runState(
 const startedAt = (run: AgentRun): number => (run.started_at ? Date.parse(run.started_at) : 0);
 
 /**
+ * Among agents in the same state, who comes first: an agent delegating on its
+ * own run, then one on its own run, then one working for somebody else's. The
+ * first desk is the lead's seat in the glass room, so a team lead keeps it
+ * whatever its delegates are called.
+ */
+function role(desk: AgentDesk): number {
+  if (!desk.run || desk.run.agent_id !== desk.agent.id) return 2;
+  return desk.run.delegating?.length ? 0 : 1;
+}
+
+/**
  * Read the office from the agents and their recent runs.
  *
  * An agent's state is its most urgent live run, else its latest finished one:
@@ -150,6 +161,7 @@ export function readOffice(
     .sort(
       (a, b) =>
         PRIORITY.indexOf(a.state) - PRIORITY.indexOf(b.state) ||
+        role(a) - role(b) ||
         a.agent.name.localeCompare(b.agent.name),
     );
 

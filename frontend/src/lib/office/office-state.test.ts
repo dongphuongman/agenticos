@@ -92,14 +92,26 @@ describe("readOffice", () => {
     const earlierFailure = run("failed", { agent_id: "a2" });
     const reading = readOffice(agents, [lead, earlierFailure], new Set(), NOW);
 
+    // The lead takes the first seat - the glass room - ahead of its delegates,
+    // whose names sort before its own.
     expect(reading.desks.map((d) => [d.agent.name, d.state])).toEqual([
+      ["Lead", "working"],
       ["Archivist", "working"],
       ["Backend", "working"],
-      ["Lead", "working"],
     ]);
-    expect(reading.desks[1]?.run?.id).toBe(lead.id);
+    expect(reading.desks[2]?.run?.id).toBe(lead.id);
     // One run is working, however many agents it keeps busy.
     expect(reading.counts.working).toBe(1);
+  });
+
+  it("seats an agent on its own run before one working for somebody else's", () => {
+    const lead = run("running", {
+      agent_id: "a3",
+      delegating: [{ name: "Backend", agent_id: "a2", since: ago(1000) }],
+    });
+    const alone = run("running", { agent_id: "a1" });
+    const reading = readOffice(agents, [lead, alone], null, NOW);
+    expect(reading.desks.map((d) => d.agent.name)).toEqual(["Archivist", "Lead", "Backend"]);
   });
 
   it("does not seat a delegate of a run that is no longer running", () => {
