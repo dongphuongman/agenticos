@@ -199,6 +199,42 @@ describe("OnboardingTour", () => {
     }
   });
 
+  it("explains the Python action controls from the canvas with the step editor closed", async () => {
+    servePermissions(OWNER);
+    nav.pathname = "/workflows/wf-1";
+    useOnboardingStore.setState({
+      isOpen: true,
+      mode: "page",
+      index: stepsForPage(nav.pathname, () => true).findIndex(
+        (step) => step.id === "workflow-python-actions",
+      ),
+    });
+    vi.mocked(waitForElement).mockImplementation(async (selector) =>
+      document.querySelector(selector),
+    );
+    try {
+      render(
+        <>
+          <button type="button" data-tour="workflow-add-step">
+            Add step
+          </button>
+          <OnboardingTour />
+        </>,
+        { wrapper },
+      );
+      await waitFor(() =>
+        expect(shownStep().element).toBe(screen.getByRole("button", { name: "Add step" })),
+      );
+      expect(shownStep().popover?.description).toContain("Bind function");
+
+      act(() => shownStep().popover?.onNextClick?.(undefined, {} as DriveStep, {} as never));
+      await waitFor(() => expect(useOnboardingStore.getState().isOpen).toBe(false));
+      expect(activateTab).not.toHaveBeenCalled();
+    } finally {
+      vi.mocked(waitForElement).mockImplementation(async () => ({}) as Element);
+    }
+  });
+
   it("opens the requested tour and welcomes the reader", async () => {
     servePermissions(OWNER);
     if (!useOnboardingStore.getState().isOpen) useOnboardingStore.getState().openTour();
@@ -226,7 +262,7 @@ describe("OnboardingTour", () => {
     expect(localeRouter.push).toHaveBeenCalledWith("/dashboard", { locale: "vi" });
 
     act(() => shownStep().popover?.onNextClick?.(undefined, {} as DriveStep, {} as never));
-    await waitFor(() => expect(shownStep().popover?.title).toBe("Slice the dashboard"));
+    await waitFor(() => expect(shownStep().popover?.title).toBe("Pick the period"));
     expect(shownStep().popover?.onPopoverRender).toBeUndefined();
   });
 
@@ -281,7 +317,7 @@ describe("OnboardingTour", () => {
     await waitFor(() => expect(shownStep().popover?.title).toBe("Welcome to AgenticOS"));
 
     act(() => shownStep().popover?.onNextClick?.(undefined, {} as DriveStep, {} as never));
-    await waitFor(() => expect(shownStep().popover?.title).toBe("Slice the dashboard"));
+    await waitFor(() => expect(shownStep().popover?.title).toBe("Pick the period"));
     expect(shownStep().popover?.progressText).toBe(`Step 2 of ${OWNER_LAUNCH}`);
   });
 
@@ -573,6 +609,27 @@ describe("OnboardingTour's light", () => {
       target.remove();
     }
   });
+
+  it.each([false, true])(
+    "treats a tour-highlighted section link as current=%s",
+    async (current) => {
+      const trigger = document.createElement("a");
+      trigger.href = "?tab=build";
+      trigger.dataset.tour = "agent-tab-build";
+      trigger.setAttribute("aria-controls", "driver-popover-content");
+      trigger.setAttribute("aria-expanded", "true");
+      if (current) trigger.setAttribute("aria-current", "page");
+      const target = document.createElement("div");
+      target.dataset.tour = "agent-instructions-header";
+      serveElements(trigger, target);
+      openBuilderHelp();
+      render(<OnboardingTour />, { wrapper });
+
+      await waitFor(() => expect(light.focus).toHaveBeenLastCalledWith(target));
+      if (current) expect(activateTab).not.toHaveBeenCalled();
+      else expect(activateTab).toHaveBeenCalledWith(trigger);
+    },
+  );
 
   it("leaves a disclosure closed when its target is visible outside it", async () => {
     const trigger = document.createElement("button");

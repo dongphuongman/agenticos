@@ -1,5 +1,5 @@
 ---
-source_sha: "cc6835c96719"
+source_sha: "9d57cd02cd1e"
 ---
 
 # Glosario { #glossary }
@@ -163,6 +163,9 @@ se describe en [Capabilities](capabilities.md).
 | Text to speech | `text_to_speech` |
 | Thinking | `thinking` |
 | Tool output limits | `tool_output_limits` |
+| Run limits | `run_limits` |
+| Verificación obligatoria | `require_verification` |
+| Comprobación de finalización | `completion_check` |
 | Tool search | `tool_search` |
 | Video generation | `video_generation` |
 | Visuals | `visuals` |

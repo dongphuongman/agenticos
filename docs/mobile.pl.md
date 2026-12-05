@@ -1,5 +1,5 @@
 ---
-source_sha: "7f5b36a32e11"
+source_sha: "50ca82856765"
 ---
 
 # Aplikacja na telefon { #the-phone-app }
@@ -52,10 +52,19 @@ Przy uruchomieniu wpisz adres swojego wdrożenia. Musi być osiągalny z telefon
 korzystać z [wersji przeglądarkowej dodanej do ekranu głównego](#installing-the-console-instead)
 bez budowania natywnej aplikacji.
 
-Publiczna dystrybucja mobilna jest domyślnie wyłączona w workflow wydawniczym.
-Późniejsze włączenie wymaga `AGENTICOS_MOBILE_RELEASES_ENABLED=true`; iOS dodatkowo
-wymaga `AGENTICOS_TESTFLIGHT_ENABLED=true` i konfiguracji podpisywania opisanej
-w [wydaniach aplikacji](desktop.md#installers-and-updates). Zwykłe buildy CI pozostają aktywne.
+Ekran powitalny oferuje **Scan a code** i **Enter the address**, a pod nimi
+**I don't have a server**. Ten ekran wyjaśnia, że AgenticOS działa na serwerze,
+z którym łączy się telefon, że firma może już mieć taki serwer i że aplikacja
+desktopowa uruchamia AgenticOS na komputerze. **Get the desktop app** otwiera
+[wydanie na GitHubie](https://github.com/vstorm-co/agenticos/releases/latest) w
+przeglądarce systemowej. Lokalny workspace aplikacji desktopowej odpowiada tylko
+na loopbacku tego komputera, więc ekran mówi wprost, że telefon potrzebuje
+serwera, do którego może dotrzeć; z lokalnym workspace'em telefon się nie połączy.
+
+Workflow wydawniczy włącza dystrybucję osobno dla każdej platformy. Android używa
+`AGENTICOS_MOBILE_RELEASES_ENABLED=true`. iOS używa `AGENTICOS_TESTFLIGHT_ENABLED=true`
+i konfiguracji podpisywania opisanej w [wydaniach aplikacji](desktop.md#installers-and-updates).
+Zwykłe buildy CI pozostają aktywne.
 
 ## Logowanie { #signing-in }
 
@@ -70,7 +79,7 @@ serwera i zalogowanie się też działa. Sesja przetrwa restarty, a aplikacja
 blokuje się za Face ID, Touch ID albo odciskiem palca po pięciu minutach
 nieobecności.
 
-**Aktywne sesje** w Ustawienia → Profil wymieniają każde zalogowane urządzenie:
+**Aktywne sesje** w Ustawienia → Konto i bezpieczeństwo wymieniają każde zalogowane urządzenie:
 „AgenticOS for iOS 0.2.0” dla aplikacji, w innym razie przeglądarkę, oraz które z
 nich dostają push. Unieważnienie jednej z nich od razu wylogowuje tę aplikację.
 
@@ -186,13 +195,29 @@ nie jest dołączane, gdy aplikacja jest zablokowana.
 - **Czat jak komunikator.** `+` w polu wiadomości otwiera Aparat, Zdjęcia i Pliki,
   potem wprowadzanie głosowe i polecenia, rozmowę, model i akceptacje. Otwarcie
   czatu proponuje zdjęcie zrobione przed chwilą; do wiadomości trafiają tylko
-  zdjęcia, które stukniesz.
+  zdjęcia, które stukniesz. Stuknij załączone zdjęcie w polu wiadomości, żeby
+  zobaczyć jego podgląd przed wysłaniem.
 - **Gesty.** Przesuń czekającą akceptację w prawo, żeby ją zatwierdzić, albo w
   lewo, żeby odrzucić, i pociągnij stronę w dół, żeby odczytać ją ponownie, z
   wibracją, gdy puszczenie zadziała.
 - **Strony ruszają się jak w telefonie.** Otwierana strona wjeżdża od końcowej
   krawędzi, a ta, do której się wraca, od początkowej. Ograniczony ruch to
   wyłącza.
+- **Systemowe elementy telefonu.** Na iPhonie pasek statusu, klawiatura i
+  arkusze systemu idą za motywem konsoli, a nie tylko telefonu. Stuknij pasek
+  statusu, żeby przewinąć do góry. Klawiatura otwiera się bez paska przeglądarki
+  z poprzednim, następnym polem i przyciskiem Gotowe; przeciągnij stronę, żeby ją
+  schować.
+- **Tytuł zawsze widoczny.** Gdy tytuł strony zjedzie pod górny pasek, pasek go
+  pokazuje. Przełącznik daje wibrację pod palcem, gdy się przestawia.
+- **Menu przesunięciem palca.** Przesuń palcem od lewej krawędzi, żeby otworzyć
+  nawigację, i z powrotem, żeby ją zamknąć. Kanwa workflow i wszystko, co jest
+  przewinięte w bok, zachowują własne przeciąganie.
+- **Okrągłe przyciski i arkusze.** Przyciski górnego paska są okrągłe i unoszą się
+  nad stroną, a krawędź paska pojawia się dopiero, gdy strona pod niego wjedzie.
+  Arkusz ma przycisk zamknięcia po lewej i tytuł na środku. Stuknij linię nad
+  odpowiedzią, np. „Worked for 12s · 3 steps”, żeby otworzyć jej kroki w arkuszu,
+  na osi czasu.
 
 Formularz logowania i czat mieszczą się nad klawiaturą, z uwzględnieniem paska
 stanu i wskaźnika gestów. Przyciski zachowują pełne pole dotyku także przy małych

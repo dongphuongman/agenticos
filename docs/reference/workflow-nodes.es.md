@@ -1,5 +1,5 @@
 ---
-source_sha: "bd8c2f68cde3"
+source_sha: "d0431cbb9261"
 ---
 
 # Nodos de workflow { #workflow-nodes }
@@ -1428,7 +1428,9 @@ record = workflow__table_record_get(
 record["found"]
 ```
 
-Las vinculaciones de funciones guardadas siguen funcionando. Puedes editar sus ajustes fijos o eliminarlas en el editor. Pasa como argumentos con nombre los campos de entrada y los campos que se pueden vincular, como un nombre de archivo o una URL. La función devuelve el mismo objeto de salida que el paso del lienzo.
+Elige **Bind function** para seleccionar una acción y darle un nombre en Python. Una vez añadida la vinculación, usa los mismos selectores que en el lienzo para configurar opciones fijas, como la tabla o las personas y los grupos que pueden aprobar una llamada a MCP. Puedes editar las vinculaciones o eliminarlas en el editor.
+
+Llama a una función vinculada con argumentos con nombre para los campos de entrada y los campos de datos que se pueden vincular, como un nombre de archivo o una URL. La función devuelve el mismo objeto de salida que el paso del lienzo.
 
 Si guardaste la comparación de textos como `compare`, la expresión `compare(a=args["expected"], b=args["actual"])["score"]` pasa solo la puntuación de similitud al siguiente paso como `result`.
 
