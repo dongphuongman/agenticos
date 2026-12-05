@@ -32,6 +32,8 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Changed
 
+- The approvals sweep runs every five minutes instead of hourly, so a web chat run whose continuation was lost ends about 15 minutes after its decision rather than up to 75. Office keeps the toolbar on one row on a narrow floor and lifts agent labels that would cover each other in the lounge.
+
 - The console offers English and Vietnamese only. The language pickers, onboarding and the sitemap list those two; the other catalogs stay in the repository and a locale returns by adding it to `offeredLocales` in `frontend/src/lib/locales.ts`. Existing links to another locale still open.
 - A deployment renamed under Admin → Settings → Identity is named by that name in every console sentence that named the product, in every language, and the badge on public apps, dashboards, reports and shared conversations credits it with its own name and logo, without the link to the upstream repository.
 

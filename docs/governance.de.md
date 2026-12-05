@@ -1,5 +1,5 @@
 ---
-source_sha: "e5b1c8d27e10"
+source_sha: "9c00eb05ef58"
 ---
 
 # Governance { #governance }
@@ -1749,7 +1749,7 @@ Fünf Eigenschaften, die man kennen sollte:
   als sie, und die Antwort wird dort gepostet; die Entscheidung eines Schlüssels
   wird festgehalten und setzt nichts fort. Eine Fortsetzung kann verloren gehen
   oder abgelehnt werden, dann wartet der Run in `awaiting_approval` ohne etwas
-  Offenes. Das stündliche Sicherheitsnetz beendet einen solchen Kanal-Run
+  Offenes. Das Sicherheitsnetz beendet alle fünf Minuten einen solchen Kanal-Run
   `STRANDED_AFTER` (eine Stunde) nach seiner letzten Entscheidung und sagt es dem
   Chat einmal - nicht, wenn die Entscheidung mehr als 7 Tage alt ist, und nicht,
   wenn der Chat es schon erfahren hat. Siehe
@@ -1941,7 +1941,7 @@ Entscheidung erreicht den Audit-Trail wie jede andere.
 Eine Freigabe wartet auf eine Person, und manche warten ewig: Die prüfende Person
 ist gegangen, das Tool wurde an einem Freitag angefragt, niemand wusste, dass die
 Entscheidung ihm zufiel. Nichts in einem Anfragepfad kann eine beenden — die ganze
-Prämisse ist, dass keine Anfrage kommt —, also verweigert ein stündlicher Sweep
+Prämisse ist, dass keine Anfrage kommt —, also verweigert ein Sweep alle fünf Minuten
 durch Zeitablauf alles, was jenseits von `APPROVAL_EXPIRY_HOURS` noch aussteht
 (drei Tage voreingestellt, was ein Wochenende überspannt).
 

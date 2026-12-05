@@ -11,6 +11,7 @@
   --office-mute: #a9a6b8;
   position: relative;
   overflow: hidden;
+  container-type: inline-size;
   border-radius: 0.75rem;
   background: #121118;
   color: var(--office-ink);
@@ -116,9 +117,8 @@
   bottom: 12px;
   left: 50%;
   display: flex;
-  flex-wrap: wrap;
   justify-content: center;
-  gap: 6px;
+  gap: 2px;
   max-width: calc(100% - 24px);
   padding: 6px;
   transform: translateX(-50%);
@@ -130,13 +130,14 @@
 
 .toolbar button {
   display: inline-flex;
-  min-width: 36px;
-  min-height: 36px;
+  min-width: 34px;
+  min-height: 34px;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 0 10px;
+  padding: 0 8px;
   border-radius: 10px;
+  white-space: nowrap;
   color: inherit;
   font-size: 14px;
   font-weight: 500;
@@ -169,14 +170,14 @@
   text-align: center;
 }
 
-.dot {
-  flex: none;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
+/* The words beside the toolbar's icons go first, while the floor is narrow. */
+@container (max-width: 900px) {
+  .wide {
+    display: none;
+  }
 }
 
-@media (max-width: 600px) {
+@container (max-width: 600px) {
   .labels :global(.office-pill small),
   .labels :global(.office-room),
   .wide {

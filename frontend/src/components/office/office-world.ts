@@ -775,8 +775,40 @@ export function createOfficeWorld(
   const v = new THREE.Vector3();
   const put = (el: HTMLElement, x: number, y: number, z: number) => {
     v.set(x, y, z).project(cam);
-    el.style.left = `${((v.x + 1) / 2) * host.clientWidth}px`;
-    el.style.top = `${((1 - v.y) / 2) * host.clientHeight}px`;
+    const left = ((v.x + 1) / 2) * host.clientWidth;
+    const top = ((1 - v.y) / 2) * host.clientHeight;
+    el.style.left = `${left}px`;
+    el.style.top = `${top}px`;
+    return { el, left, top };
+  };
+  /**
+   * Lifts a pill that would cover another one above it, so agents sitting
+   * side by side in the lounge keep readable names. Pills nearer the bottom
+   * of the screen keep their place; the ones behind them stack upwards.
+   */
+  const declutter = (pills: { el: HTMLElement; left: number; top: number }[]) => {
+    const boxes = pills
+      .map((b) => ({ ...b, w: b.el.offsetWidth, h: b.el.offsetHeight }))
+      .sort((a, b) => b.top - a.top);
+    const done: typeof boxes = [];
+    for (const box of boxes) {
+      let moved = true;
+      while (moved) {
+        moved = false;
+        for (const o of done) {
+          const apart =
+            Math.abs(box.left - o.left) >= (box.w + o.w) / 2 + 2 ||
+            box.top <= o.top - o.h - 2 ||
+            box.top - box.h >= o.top + 2;
+          if (!apart) {
+            box.top = o.top - o.h - 3;
+            moved = true;
+          }
+        }
+      }
+      box.el.style.top = `${box.top}px`;
+      done.push(box);
+    }
   };
   const C = (h: number) => new THREE.Color(h);
   const G3 = (r: number, g: number, b: number) => new THREE.Color(r, g, b);
@@ -837,6 +869,7 @@ export function createOfficeWorld(
       paint();
     }
     let busy = false;
+    const pills: ReturnType<typeof put>[] = [];
     for (const { desk, to, screen } of placed) {
       const p = people.get(desk.id);
       if (!p) continue;
@@ -883,8 +916,9 @@ export function createOfficeWorld(
         p.html = html;
       }
       p.pill.classList.toggle("office-selected", desk.id === selected);
-      put(p.pill, p.at.x, seated ? 2.15 : 2.45, p.at.z);
+      pills.push(put(p.pill, p.at.x, seated ? 2.15 : 2.45, p.at.z));
     }
+    declutter(pills);
     ledM.forEach((m, i) =>
       m.color.setRGB(
         ...((busy && Math.sin(clk * (5 + i * 2.3)) > 0

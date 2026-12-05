@@ -1552,8 +1552,8 @@ Five properties worth knowing:
   web chat or over the API continues the run in its chat, as them, and the answer
   is posted there; a key's decision is recorded and continues nothing. A
   continuation can be lost or refused, and then the run waits in
-  `awaiting_approval` with nothing pending. The hourly safety net ends such a
-  channel run `STRANDED_AFTER` (one hour) after its last decision, and tells the
+  `awaiting_approval` with nothing pending. The safety net, every five minutes, ends
+  such a channel run `STRANDED_AFTER` (one hour) after its last decision, and tells the
   chat once - not when the decision is more than 7 days old, and not when the chat
   was already told. See
   [Decided outside the chat](channels.md#decided-outside-the-chat).
@@ -1724,8 +1724,8 @@ reaches the audit trail like any other.
 
 An approval waits on a person, and some of them wait for ever: the reviewer left,
 the tool was asked for on a Friday, nobody knew it was theirs to decide. Nothing in
-a request path can end one — the whole premise is that no request is coming — so an
-hourly sweep denies by timeout anything still pending past `APPROVAL_EXPIRY_HOURS`
+a request path can end one — the whole premise is that no request is coming — so a
+sweep every five minutes denies by timeout anything still pending past `APPROVAL_EXPIRY_HOURS`
 (three days by default, which spans a weekend).
 
 !!! warning "It is the run that matters, not the row"

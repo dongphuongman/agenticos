@@ -1,5 +1,5 @@
 ---
-source_sha: "e5b1c8d27e10"
+source_sha: "9c00eb05ef58"
 ---
 
 # Governance { #governance }
@@ -1648,7 +1648,7 @@ Pięć właściwości, które warto znać:
   albo przez API kontynuuje run na jego czacie, jako ona, i odpowiedź trafia tam;
   decyzja klucza jest zapisywana i niczego nie kontynuuje. Kontynuacja może zginąć
   albo zostać odrzucona, wtedy run czeka w `awaiting_approval` bez niczego
-  oczekującego. Cogodzinna siatka bezpieczeństwa kończy taki run kanałowy
+  oczekującego. Siatka bezpieczeństwa, co pięć minut, kończy taki run kanałowy
   `STRANDED_AFTER` (godzinę) po ostatniej decyzji i raz mówi o tym czatowi - nie,
   gdy decyzja jest starsza niż 7 dni, ani gdy czat już o tym usłyszał. Zob.
   [Rozstrzygnięte poza czatem](channels.md#decided-outside-the-chat).
@@ -1829,7 +1829,7 @@ decyzja trafia do śladu audytowego jak każda inna.
 Zatwierdzenie czeka na człowieka, a niektóre czekają wiecznie: recenzent odszedł,
 o narzędzie poproszono w piątek, nikt nie wiedział, że to on ma rozstrzygnąć. Nic
 w ścieżce żądania nie może takiego zatwierdzenia zakończyć — całe założenie jest
-takie, że żadne żądanie nie nadchodzi — więc godzinne przemiatanie odrzuca przez
+takie, że żadne żądanie nie nadchodzi — więc przemiatanie co pięć minut odrzuca przez
 upływ czasu wszystko, co dalej jest oczekujące po `APPROVAL_EXPIRY_HOURS`
 (domyślnie trzy dni, co obejmuje weekend).
 

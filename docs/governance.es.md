@@ -1,5 +1,5 @@
 ---
-source_sha: "e5b1c8d27e10"
+source_sha: "9c00eb05ef58"
 ---
 
 # Governance { #governance }
@@ -1660,7 +1660,7 @@ Cinco propiedades que conviene conocer:
   consola, en el chat web o por la API continúa el run en su chat, como ella, y la
   respuesta se publica allí; la decisión de una clave se registra y no continúa
   nada. Una continuación puede perderse o ser rechazada, y entonces el run espera en
-  `awaiting_approval` sin nada pendiente. La red de seguridad horaria termina un run
+  `awaiting_approval` sin nada pendiente. La red de seguridad, cada cinco minutos, termina un run
   de canal así `STRANDED_AFTER` (una hora) después de su última decisión y se lo dice
   al chat una vez - no cuando la decisión tiene más de 7 días, ni cuando el chat ya
   lo supo. Véase
@@ -1845,7 +1845,7 @@ decisión llega al registro de auditoría como cualquier otra.
 Una aprobación espera a una persona, y algunas esperan para siempre: quien revisaba se
 fue, la herramienta se pidió un viernes, nadie sabía que le tocaba decidir. Nada en un
 camino de petición puede terminar una — la premisa entera es que no viene ninguna
-petición — así que un barrido cada hora deniega por tiempo todo lo que siga pendiente
+petición — así que un barrido cada cinco minutos deniega por tiempo todo lo que siga pendiente
 pasadas `APPROVAL_EXPIRY_HOURS` (tres días por defecto, que cubren un fin de semana).
 
 !!! warning "Lo que importa es el run, no la fila"
