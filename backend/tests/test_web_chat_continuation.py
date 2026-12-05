@@ -61,6 +61,10 @@ class _Patched:
         self.own_call = False
         self.past_own_call = False
         self.resume = AsyncMock()
+        self.after: Any | None = None
+        """The run as `get_run` reads it once `resume` returned or raised."""
+        self.told = AsyncMock()
+        self.agent: Any | None = MagicMock(name="agent")
         self.decider_for = AsyncMock(side_effect=lambda db, **kw: self.decider)
         self.sessions = 0
 
@@ -71,9 +75,23 @@ class _Patched:
 
         runner = MagicMock()
         runner.return_value.resume = self.resume
+        notifications = MagicMock()
+        notifications.return_value.answered_while_away = self.told
         self.patches = [
             patch(f"{_MODULE}.get_db_context", new=db_context),
-            patch(f"{_MODULE}.agent_run_repo.get_run", new=AsyncMock(return_value=self.run)),
+            patch(
+                f"{_MODULE}.agent_run_repo.get_run",
+                new=AsyncMock(
+                    side_effect=lambda *a, **k: (
+                        self.after if self.resume.await_count and self.after else self.run
+                    )
+                ),
+            ),
+            patch(
+                f"{_MODULE}.agent_repo.get",
+                new=AsyncMock(side_effect=lambda *a, **k: self.agent),
+            ),
+            patch(f"{_MODULE}.NotificationService", new=notifications),
             patch(
                 f"{_MODULE}.agent_run_repo.claim_parked_run",
                 new=AsyncMock(side_effect=lambda *a, **k: self.claimed),
@@ -220,3 +238,55 @@ async def test_nothing_the_task_meets_is_raised(caplog: pytest.LogCaptureFixture
         p.resume.side_effect = BadRequestError(message="The run cannot be rebuilt")
         await _continue()
     assert "web_chat_continuation_failed" in caplog.text
+
+
+def _ended(status: str, *, error: str | None = None) -> Any:
+    run = _run(status=status)
+    run.error = error
+    run.conversation_id = uuid.uuid4()
+    return run
+
+
+async def test_a_continued_run_that_answered_tells_the_person_who_left() -> None:
+    """The decision was made hours ago and the tab is closed: the inbox is told."""
+    with _Patched() as p:
+        p.after = _ended(RunStatus.COMPLETED.value)
+        await _continue()
+    p.told.assert_awaited_once()
+    assert p.told.await_args.kwargs["error"] is None
+    assert p.told.await_args.kwargs["conversation_id"] == p.after.conversation_id
+
+
+async def test_a_continued_run_that_failed_tells_the_person_why() -> None:
+    with _Patched() as p:
+        p.resume.side_effect = RunExecutionError(message="The model failed")
+        p.after = _ended(RunStatus.FAILED.value, error="Provider timed out")
+        await _continue()
+    assert p.told.await_args.kwargs["error"] == "Provider timed out"
+
+
+async def test_a_run_ended_without_an_error_names_its_ending() -> None:
+    with _Patched() as p:
+        p.after = _ended(RunStatus.CANCELLED.value)
+        await _continue()
+    assert p.told.await_args.kwargs["error"] == "The run ended cancelled"
+
+
+async def test_a_run_that_parked_again_is_told_by_its_approval_request_instead() -> None:
+    with _Patched() as p:
+        p.after = _ended(RunStatus.AWAITING_APPROVAL.value)
+        await _continue()
+    p.told.assert_not_awaited()
+
+
+async def test_a_run_outside_a_conversation_or_without_its_agent_tells_nobody() -> None:
+    with _Patched() as p:
+        p.after = _ended(RunStatus.COMPLETED.value)
+        p.after.conversation_id = None
+        await _continue()
+    p.told.assert_not_awaited()
+    with _Patched() as p:
+        p.after = _ended(RunStatus.COMPLETED.value)
+        p.agent = None
+        await _continue()
+    p.told.assert_not_awaited()

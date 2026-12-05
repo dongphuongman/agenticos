@@ -3,7 +3,7 @@
 A run asked in a chat is the chat's. When a person settles its last pending call
 somewhere else, this service queues the continuation for after the decision
 commits, as them, and the answer is posted to the chat. A run asked in the web
-chat is continued the same way (`app.services.web_chat_continuation`), so the
+chat is continued by a queued job (`app.services.web_chat_continuation`), so the
 browser never waits inside one request for the rest of a run. HTTP resume and answer
 requests run inline and post to the chat once they commit. The socket uses the
 same result builder while retaining its live question channels.
@@ -40,11 +40,12 @@ from app.repositories.channel_prompt import SettledBy
 from app.schemas.agent import AgentRunResult, RunStep, SettledCall, SettledDelegation
 from app.services.agent_runner import AgentRunnerService, RunSegment
 from app.services.approvals import ApprovalService, past_own_platform_call
+from app.services.background_jobs import enqueue
 from app.services.channels.continuation import continue_in_chat
 from app.services.channels.handback import chat_destination, continues_in_chat, decided_by_a_person
 from app.services.channels.handback_jobs import queue_segment
 from app.services.channels.prompts import ChannelPrompts
-from app.services.web_chat_continuation import continue_in_web_chat
+from app.worker.jobs import CONTINUE_WEB_CHAT, ContinueWebChat
 
 
 @dataclass(frozen=True)
@@ -204,16 +205,21 @@ class ParkedRunService:
                     "chat_continuation_approval_id": str(approval_id),
                 },
             )
-            spawn_after_commit(
+            # A job rather than a task spawned after the commit: a spawned task died
+            # with its process - a deploy, or the watchdog ending a worker whose loop
+            # stalled - and left the run waiting on a decision already made, with
+            # nothing to continue it and nothing telling the chat.
+            await enqueue(
                 self.db,
-                continue_in_web_chat(
+                CONTINUE_WEB_CHAT,
+                ContinueWebChat(
                     organization_id=run.organization_id,
                     run_id=run.id,
                     decider_user_id=ctx.subject_id,
                     impersonator_id=current_impersonator(),
                     approval_id=approval_id,
                 ),
-                name=f"web-chat-continuation:{run.id}",
+                organization_id=run.organization_id,
             )
         return await self._decided(ctx, decided, continues=person)
 

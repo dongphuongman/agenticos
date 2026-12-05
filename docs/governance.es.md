@@ -1,5 +1,5 @@
 ---
-source_sha: "4d5ef418038d"
+source_sha: "e5b1c8d27e10"
 ---
 
 # Governance { #governance }
@@ -1653,9 +1653,9 @@ Cinco propiedades que conviene conocer:
   modelo eliminado, una capability caída en un despliegue, una conexión MCP dejada de
   compartir. El spec se ensambla antes de que el run salga de la cola de aprobaciones,
   así que un rechazo ahí rechaza el _intento_: la decisión se mantiene y reanudar
-  vuelve a funcionar en cuanto el spec funcione. Un run planteado en un chat que nadie
+  vuelve a funcionar en cuanto el spec funcione. Un run planteado en un canal que nadie
   continuó lo termina la red de seguridad aproximadamente una hora después de su
-  última decisión.
+  última decisión, y un run del chat web 15 minutos después.
 - **Quién continúa un run planteado en un chat.** La decisión de una persona en la
   consola, en el chat web o por la API continúa el run en su chat, como ella, y la
   respuesta se publica allí; la decisión de una clave se registra y no continúa
@@ -1663,8 +1663,18 @@ Cinco propiedades que conviene conocer:
   `awaiting_approval` sin nada pendiente. La red de seguridad horaria termina un run
   de canal así `STRANDED_AFTER` (una hora) después de su última decisión y se lo dice
   al chat una vez - no cuando la decisión tiene más de 7 días, ni cuando el chat ya
-  lo supo. Solo mira runs de canal. Véase
+  lo supo. Véase
   [Decidido fuera del chat](channels.md#decided-outside-the-chat).
+- **Un run del chat web lo continúa un trabajo en cola.** La decisión encola un
+  trabajo `continue-web-chat` en su propia transacción, con un segundo intento para
+  un worker que se detiene durante el primero, como en un despliegue. El segundo
+  intento solo sigue si el run aún espera esa decisión. Un run del chat web que sigue
+  esperando `STRANDED_WEB_AFTER` (15 minutos) después de su última decisión se
+  termina, y la conversación recibe "A decision was recorded, but the run could not
+  continue." como respuesta del run. Cuando termina un run continuado, la persona que
+  preguntó recibe el aviso en su bandeja de entrada y en los canales que activó para
+  runs terminados y fallidos, porque la pestaña donde decidió suele estar cerrada
+  para entonces.
 - **Una aprobación resuelta no se puede decidir dos veces.** La segunda decisión se
   rechaza — incluida una decisión que llegue un segundo después de que el barrido de
   caducidad se llevara la llamada.

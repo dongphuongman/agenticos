@@ -20,6 +20,7 @@ from app.db.models.agent_run import AgentRun, ApprovalStatus, RunSurface
 from app.services.agent_runner import PausedRunState
 from app.services.approvals import ApprovalService
 from app.services.parked_runs import Continued, DecidedApproval, ParkedRunService
+from app.worker.jobs import ContinueWebChat
 
 pytestmark = pytest.mark.anyio
 
@@ -112,6 +113,11 @@ class _Patched:
             self.spawned.append((name, coro))
             _close(coro)
 
+        self.enqueued: list[tuple[str, Any]] = []
+
+        async def enqueue(db: Any, task: Any, payload: Any, **kwargs: Any) -> None:
+            self.enqueued.append((task.kind, payload))
+
         self.patches = [
             patch(f"{_MODULE}.agent_run_repo.get_approval", new=self.get_approval),
             patch(f"{_MODULE}.agent_run_repo.get_run", new=self.get_run),
@@ -123,6 +129,7 @@ class _Patched:
             ),
             patch(f"{_MODULE}.channel_prompt_repo.settle_open", new=self.settle_open),
             patch(f"{_MODULE}.spawn_after_commit", new=spawn_after_commit),
+            patch(f"{_MODULE}.enqueue", new=enqueue),
         ]
         self.service = ParkedRunService(self.db, runner=self.runner, approvals=self.approvals)
 
@@ -376,21 +383,26 @@ def _web_run(*, conversation: bool = True) -> Any:
 class TestDecidingInTheWebChat:
     """A web chat run is continued on the server, never inside the browser's request."""
 
-    async def test_the_last_decision_queues_one_continuation_as_the_decider_after_commit(
+    async def test_the_last_decision_queues_one_continuation_job_as_the_decider(
         self,
     ) -> None:
-        with _Patched(_web_run()) as p, patch(f"{_MODULE}.continue_in_web_chat") as continuation:
-            continuation.side_effect = lambda **kw: AsyncMock()()
+        """A job, not a spawned task: the task died with its process and stranded the run."""
+        with _Patched(_web_run()) as p:
             decided = await p.service.decide(_person(), APPROVAL, approved=True, note="ok")
         assert p.events == ["claim run", "decide"]
-        assert p.names() == [f"web-chat-continuation:{RUN}"]
-        assert continuation.call_args.kwargs == {
-            "organization_id": ORG,
-            "run_id": RUN,
-            "decider_user_id": USER,
-            "impersonator_id": None,
-            "approval_id": APPROVAL,
-        }
+        assert p.spawned == []
+        assert p.enqueued == [
+            (
+                "continue-web-chat",
+                ContinueWebChat(
+                    organization_id=ORG,
+                    run_id=RUN,
+                    decider_user_id=USER,
+                    impersonator_id=None,
+                    approval_id=APPROVAL,
+                ),
+            )
+        ]
         assert p.run.paused_state["chat_continuation_approval_id"] == str(APPROVAL)
         assert decided.continues_in_chat is True
         p.settle_open.assert_not_awaited()
@@ -402,6 +414,7 @@ class TestDecidingInTheWebChat:
             p.pending = [MagicMock(status=ApprovalStatus.PENDING.value)]
             decided = await p.service.decide(_person(), APPROVAL, approved=True, note=None)
         assert p.spawned == []
+        assert p.enqueued == []
         assert decided.continues_in_chat is True
 
     @pytest.mark.security
@@ -410,6 +423,7 @@ class TestDecidingInTheWebChat:
             decided = await p.service.decide(_key(), APPROVAL, approved=True, note=None)
         p.approvals.decide.assert_awaited_once()
         assert p.spawned == []
+        assert p.enqueued == []
         assert decided.continues_in_chat is False
 
     async def test_a_web_run_in_no_conversation_is_left_to_its_caller(self) -> None:
@@ -417,6 +431,7 @@ class TestDecidingInTheWebChat:
             decided = await p.service.decide(_person(), APPROVAL, approved=True, note=None)
         assert p.events == ["decide"]
         assert p.spawned == []
+        assert p.enqueued == []
         assert decided.continues_in_chat is False
 
     async def test_a_call_an_mcp_app_asked_for_is_left_to_the_app(self) -> None:
@@ -425,6 +440,7 @@ class TestDecidingInTheWebChat:
             decided = await p.service.decide(_person(), APPROVAL, approved=True, note=None)
         assert p.events == ["decide"]
         assert p.spawned == []
+        assert p.enqueued == []
         assert decided.continues_in_chat is False
 
     async def test_a_run_no_longer_parked_at_the_claim_is_left_to_the_approval_service(
@@ -435,6 +451,7 @@ class TestDecidingInTheWebChat:
             p.claim.return_value = None
             decided = await p.service.decide(_person(), APPROVAL, approved=True, note=None)
         assert p.spawned == []
+        assert p.enqueued == []
         assert decided.continues_in_chat is False
 
     async def test_a_conflict_says_whether_the_server_already_continues_the_run(self) -> None:
@@ -448,6 +465,7 @@ class TestDecidingInTheWebChat:
                 await p.service.decide(_person(), APPROVAL, approved=True, note=None)
         assert caught.value.details == {"status": "approved", "continues_in_chat": True}
         assert p.spawned == []
+        assert p.enqueued == []
 
     async def test_a_refusal_without_a_status_is_raised_untouched(self) -> None:
         with _Patched(_web_run()) as p:

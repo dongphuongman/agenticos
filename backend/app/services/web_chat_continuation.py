@@ -7,13 +7,15 @@ answers 524 after 100 seconds) cut the browser off while the run went on with no
 socket that could stop it, its delegations uncommitted and unreadable until it
 ended, and the conversation's workspace held against the person's next message.
 
-So the decision queues this instead, the way a channel run's is queued
-(`app.services.channels.continuation`). It takes ids, opens a session of its own
-and continues the run as the person who decided. `AgentRunnerService.resume`
+So the decision queues this instead, as a `continue-web-chat` job in the
+decision's own transaction: a worker that dies before the run moves on leaves the
+job to run again, where a task spawned after the commit died with it. It takes
+ids, opens a session of its own and continues the run as the person who decided. `AgentRunnerService.resume`
 publishes a web run's progress to the conversation's room, so the tab that
 decided, and any other one open on the conversation, follows it as a live turn.
 """
 
+import contextlib
 import logging
 from uuid import UUID
 
@@ -24,12 +26,21 @@ from app.core.exceptions import RunExecutionError
 from app.core.permissions import Perm
 from app.db.models.agent_run import AgentRun, ApprovalStatus, RunStatus
 from app.db.session import get_db_context
-from app.repositories import agent_run_repo
+from app.repositories import agent_repo, agent_run_repo
 from app.services.access import decider_context
 from app.services.agent_runner import AgentRunnerService
 from app.services.approvals import holds_approved_own_call, past_own_platform_call
+from app.services.notifications import NotificationService
 
 logger = logging.getLogger(__name__)
+
+_STILL_WAITING = frozenset(
+    {
+        RunStatus.RUNNING.value,
+        RunStatus.AWAITING_APPROVAL.value,
+        RunStatus.AWAITING_ANSWER.value,
+    }
+)
 
 
 def _waits_on_decision(run: AgentRun | None, approval_id: UUID) -> bool:
@@ -107,8 +118,31 @@ async def _attempt(
     )
     if any(approval.status == ApprovalStatus.PENDING.value for approval in pending):
         return
-    try:
+    # A failed run is recorded terminal and committed already; the chat reads it there.
+    with contextlib.suppress(RunExecutionError):
         await AgentRunnerService(db).resume(decider, run_id)
-    except RunExecutionError:
-        # The run is recorded terminal and committed already; the chat reads it there.
+    await _tell_the_person(db, organization_id=organization_id, run_id=run_id)
+
+
+async def _tell_the_person(db: AsyncSession, *, organization_id: UUID, run_id: UUID) -> None:
+    """Tell whoever asked that the run ended, in the inbox and on their channels.
+
+    A continuation runs long after the decision, often with the tab closed: the
+    person approved a push and went to bed. `_notify` leaves web runs out because
+    someone watching the chat sees the end on screen; this one nobody is watching
+    for. A run that parked again is told by its approval request instead.
+    """
+    run = await agent_run_repo.get_run(db, run_id, organization_id=organization_id)
+    if run is None or run.conversation_id is None or run.status in _STILL_WAITING:
         return
+    agent = await agent_repo.get(db, run.agent_id, organization_id=organization_id)
+    if agent is None:
+        return
+    await NotificationService(db).answered_while_away(
+        run,
+        agent=agent,
+        conversation_id=run.conversation_id,
+        error=None
+        if run.status == RunStatus.COMPLETED.value
+        else run.error or f"The run ended {run.status}",
+    )

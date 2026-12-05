@@ -1,5 +1,5 @@
 ---
-source_sha: "4d5ef418038d"
+source_sha: "e5b1c8d27e10"
 ---
 
 # Governance { #governance }
@@ -1641,17 +1641,26 @@ Pięć właściwości, które warto znać:
   profil modelu, capability wyrzucona przy wdrożeniu, cofnięte współdzielenie
   połączenia MCP. Spec jest składany, zanim run opuści kolejkę zatwierdzeń, więc
   odmowa w tym miejscu odrzuca _próbę_: decyzja pozostaje w mocy, a wznawianie
-  znów działa, gdy zadziała spec. Run zadany na czacie, którego nikt nie kontynuował,
-  kończy siatka bezpieczeństwa około godziny po ostatniej decyzji.
+  znów działa, gdy zadziała spec. Run zadany na kanale, którego nikt nie kontynuował,
+  kończy siatka bezpieczeństwa około godziny po ostatniej decyzji, a run z czatu
+  webowego 15 minut po niej.
 - **Kto kontynuuje run zadany na czacie.** Decyzja osoby w konsoli, w czacie webowym
   albo przez API kontynuuje run na jego czacie, jako ona, i odpowiedź trafia tam;
   decyzja klucza jest zapisywana i niczego nie kontynuuje. Kontynuacja może zginąć
   albo zostać odrzucona, wtedy run czeka w `awaiting_approval` bez niczego
   oczekującego. Cogodzinna siatka bezpieczeństwa kończy taki run kanałowy
   `STRANDED_AFTER` (godzinę) po ostatniej decyzji i raz mówi o tym czatowi - nie,
-  gdy decyzja jest starsza niż 7 dni, ani gdy czat już o tym usłyszał. Obejmuje
-  tylko runy kanałowe. Zob.
+  gdy decyzja jest starsza niż 7 dni, ani gdy czat już o tym usłyszał. Zob.
   [Rozstrzygnięte poza czatem](channels.md#decided-outside-the-chat).
+- **Run z czatu webowego kontynuuje zadanie w kolejce.** Decyzja kolejkuje zadanie
+  `continue-web-chat` we własnej transakcji, z drugą próbą na wypadek, gdyby worker
+  zatrzymał się pod pierwszą, na przykład przy wdrożeniu. Druga próba rusza tylko
+  wtedy, gdy run nadal czeka na tę decyzję. Run z czatu webowego, który wciąż czeka
+  `STRANDED_WEB_AFTER` (15 minut) po ostatniej decyzji, zostaje zakończony, a
+  rozmowa dostaje jako odpowiedź runu "A decision was recorded, but the run could
+  not continue.". Gdy kontynuowany run się kończy, osoba, która pytała, dostaje
+  powiadomienie w skrzynce i na kanałach włączonych dla ukończonych i nieudanych
+  runów, bo karta, w której podjęła decyzję, jest wtedy często zamknięta.
 - **Rozstrzygniętego zatwierdzenia nie da się rozstrzygnąć drugi raz.** Druga
   decyzja zostaje odrzucona — łącznie z decyzją przychodzącą sekundę po tym, jak
   wywołanie zabrało przemiatanie wygasających.

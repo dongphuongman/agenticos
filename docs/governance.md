@@ -1545,9 +1545,9 @@ Five properties worth knowing:
   a binding names deleted, a model profile removed, a capability dropped in a
   deploy, an MCP connection unshared. The spec is assembled before the run leaves
   the approval queue, so a refusal there refuses the _attempt_: the decision
-  stands and resuming works again once the spec does. A run asked in a chat that
-  nobody continued is ended by the safety net about an hour after its last
-  decision.
+  stands and resuming works again once the spec does. A run asked in a channel
+  that nobody continued is ended by the safety net about an hour after its last
+  decision, and a web chat run 15 minutes after it.
 - **Who continues a run asked in a chat.** A person's decision in the console, the
   web chat or over the API continues the run in its chat, as them, and the answer
   is posted there; a key's decision is recorded and continues nothing. A
@@ -1555,8 +1555,17 @@ Five properties worth knowing:
   `awaiting_approval` with nothing pending. The hourly safety net ends such a
   channel run `STRANDED_AFTER` (one hour) after its last decision, and tells the
   chat once - not when the decision is more than 7 days old, and not when the chat
-  was already told. It looks at channel runs only. See
+  was already told. See
   [Decided outside the chat](channels.md#decided-outside-the-chat).
+- **A web chat run is continued by a queued job.** The decision queues a
+  `continue-web-chat` job in its own transaction, with a second attempt for a
+  worker that stops under the first, such as a deploy. The second attempt goes
+  ahead only if the run still waits on that decision. A web chat run still waiting
+  `STRANDED_WEB_AFTER` (15 minutes) after its last decision is ended, and the
+  conversation gets "A decision was recorded, but the run could not continue." as
+  the run's answer. When a continued run ends, the person who asked is told in
+  their inbox and on the channels they turned on for finished and failed runs,
+  because the tab they decided in is often closed by then.
 - **A decided approval cannot be decided twice.** The second decision is refused —
   including a decision arriving a second after the expiry sweep took the call.
 - **A parked call is denied by timeout once it passes `APPROVAL_EXPIRY_HOURS`**, and
