@@ -150,6 +150,7 @@ WIDGET_IDS: frozenset[str] = frozenset(
         "datasets",
         "knowledge-gaps",
         "needs-attention",
+        "run-states",
         "improvements-waiting",
         "review-queue",
         "eval-runs",

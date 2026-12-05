@@ -59,6 +59,7 @@ export const ROUTES = {
   WORKFLOW_LOGS: (id: string) => `/workflows/${id}/logs`,
   WORKFLOW_RUN_DETAIL: (id: string, runId: string) => `/workflows/${id}/runs/${runId}`,
   RUNS: "/runs",
+  OFFICE: "/office",
   ROUTINES: "/routines",
   EVENT_SOURCES: "/event-sources",
   VAULT: "/vault",

@@ -166,7 +166,8 @@
     "backgroundWork": "Praca w tle",
     "developerAccess": "API i MCP",
     "subscriptions": "Subskrypcje",
-    "eventSources": "Źródła zdarzeń"
+    "eventSources": "Źródła zdarzeń",
+    "office": "Biuro"
   },
   "auth": {
     "mfa": {
@@ -6090,6 +6091,14 @@
       "background-tasks": {
         "title": "Tematy w tle",
         "description": "Twoje delegowane zadania i ich wyniki"
+      },
+      "run-states": {
+        "title": "Stan runów",
+        "description": "Ile runów pracuje, czeka na człowieka, utknęło lub nie powiodło się dziś, i te, które najpierw potrzebują ciebie.",
+        "empty": {
+          "title": "Nic na ciebie nie czeka",
+          "description": "Żaden run nie czeka na człowieka, nie utknął ani nie zakończył się dziś błędem."
+        }
       }
     },
     "edit": {
@@ -8447,6 +8456,10 @@
       "chat-environments": {
         "title": "Otwórz środowisko",
         "body": "W menu workspace wybierz Przeglądarkę lub Pulpit, a następnie otwórz środowisko. Możesz go używać przed wysłaniem wiadomości do agenta. Zamknięcie panelu zachowuje sesję; zakończenie środowiska ją zwalnia."
+      },
+      "office-floor": {
+        "title": "Biuro",
+        "body": "Wszystkie agenty w jednym widoku: kto pracuje, kto czeka na człowieka, co utknęło, a co się nie udało. Wybierz agenta, aby zobaczyć runy, które na ciebie czekają."
       }
     },
     "chooseLanguage": "Język",
@@ -22887,5 +22900,61 @@
     "revoked": "{count, plural, =0 {Nie było czego odciąć} one {Odcięto 1 poświadczenie} few {Odcięto # poświadczenia} many {Odcięto # poświadczeń} other {Odcięto # poświadczenia}}",
     "failedRevoke": "Nie udało się ich odciąć. Spróbuj ponownie.",
     "failedLoad": "Nie udało się wczytać tego, co działa w Twoim imieniu."
+  },
+  "office": {
+    "title": "Biuro",
+    "description": "Twoje agenty przy pracy: kto ma run w toku, kto czeka na człowieka, co utknęło, a co się nie udało.",
+    "retry": "Spróbuj ponownie",
+    "someAgent": "Agent",
+    "fallback": "Ta przeglądarka nie potrafi narysować biura 3D. Panel obok nadal pokazuje wszystkie agenty i runy.",
+    "noAccess": {
+      "title": "Nie widzisz runów",
+      "description": "Biuro powstaje z runów organizacji. Poproś administratora o dostęp do Aktywności."
+    },
+    "states": {
+      "working": "Pracuje",
+      "waiting": "Czeka na człowieka",
+      "stuck": "Utknął",
+      "failed": "Nieudany",
+      "done": "Właśnie skończył",
+      "idle": "Wolny"
+    },
+    "counts": {
+      "working": "Pracuje",
+      "waiting": "Czeka",
+      "stuck": "Utknęło",
+      "failed": "Nieudane dziś"
+    },
+    "attention": {
+      "title": "Czeka na ciebie",
+      "empty": "Nic nie czeka na człowieka, nic nie utknęło i wszystko się powiodło.",
+      "stuck": "Każde wywołanie zostało rozstrzygnięte, ale run się nie wznowił."
+    },
+    "agents": {
+      "title": "Agenty"
+    },
+    "rooms": {
+      "kitchen": "Kuchnia",
+      "meeting": "Sala spotkań",
+      "lounge": "Strefa wypoczynku",
+      "desks": "Biurka"
+    },
+    "sandbox": {
+      "name": "Sandbox",
+      "busy": "wykonuje polecenia",
+      "idle": "wolny"
+    },
+    "toolbar": {
+      "label": "Widok biura",
+      "home": "Całe biuro",
+      "desks": "Biurka",
+      "lead": "Szklany pokój",
+      "sandbox": "Sandbox",
+      "zoomIn": "Przybliż",
+      "zoomOut": "Oddal",
+      "day": "Dzień",
+      "night": "Noc",
+      "labels": "Pokaż lub ukryj etykiety"
+    }
   }
 }

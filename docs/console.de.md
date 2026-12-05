@@ -1,5 +1,5 @@
 ---
-source_sha: "c0d3d9d8c200"
+source_sha: "ed7a3342ecbf"
 ---
 
 **Refresh models** im Anbieterkatalog lädt die Liste erneut und behält Suche und Auswahl bei. Bei gespeicherten Organisationsmodellen werden stattdessen die gespeicherten Profile neu geladen. Aktualisieren speichert kein Modell und startet keinen Agenten. Endpoint, Vault-Schlüssel, API-Typ und Region erscheinen entsprechend den Fähigkeiten des Anbieters; persönliche Abonnements verwenden die Einstellungen ihres verbundenen Kontos.
@@ -1156,6 +1156,35 @@ Der Filter **Herkunft** grenzt die Liste auf **Unterhaltungen**, **Improve und
 Evals** oder **System-Agents** ein. Er beginnt bei jeder Herkunft, damit ein
 Link aus einem Entwurf oder einer Sitzung zu ihrem Run auf einer Zeile landet,
 die die Liste zeigt.
+
+## Büro { #office }
+
+**Büro** zeichnet die Agents der Organisation auf einer Etage, für Inhaber von
+`runs:view`. Ein Agent mit Arbeit sitzt am Schreibtisch, ein freier wartet in
+der Lounge. Das Licht am Schreibtisch und die Beschriftung über jeder Person
+zeigen den Zustand des Agents:
+
+| Zustand | Wann |
+| --- | --- |
+| Arbeitet | Ein Run läuft |
+| Wartet auf eine Person | Ein Run wartet auf eine Freigabe oder eine Antwort |
+| Hängt | Ein Run wartet auf Freigabe, aber jeder Aufruf wurde vor mehr als einer Minute entschieden und nichts hat ihn fortgesetzt |
+| Fehlgeschlagen | Der letzte Run des Agents am letzten Tag ist fehlgeschlagen, hat das Budget überschritten oder wurde wegen einer Schleife gestoppt |
+| Gerade fertig | Der letzte Run des Agents endete in den letzten 30 Minuten |
+
+**Hängt** sieht nur, wer `approvals:decide` hat, und nur solange die ganze
+Freigabe-Queue auf eine Seite passt. Alle anderen sehen einen solchen Run als
+wartend.
+
+Das Panel neben der Etage zählt Runs, die arbeiten, warten, hängen oder heute
+fehlgeschlagen sind. Es listet die Runs, die jemanden brauchen, jeweils mit Link
+zum Run, und jeden Agent, auch die, für die die Etage keinen Platz hat. Wähle
+einen Agent auf der Etage oder in der Liste, um die Runs auf seine zu
+beschränken. Die Werkzeugleiste bewegt die Ansicht, zoomt und wechselt zwischen
+Tag und Nacht. Die Seite liest laufende Runs alle zehn Sekunden.
+
+Die Dashboard-Karte **Run-Status** zeigt dieselben vier Zahlen und die drei Runs,
+die zuerst jemanden brauchen.
 
 ## Wofür jeder Bereich da ist { #what-each-area-is-for }
 

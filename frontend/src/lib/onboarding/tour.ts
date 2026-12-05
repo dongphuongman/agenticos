@@ -427,6 +427,13 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
 
   { id: "workspace-background", page: ROUTES.WORK, target: "workspace-background" },
+  {
+    id: "office-floor",
+    page: ROUTES.OFFICE,
+    target: "office-floor",
+    permission: Perm.runsView,
+    optional: true,
+  },
   { id: "chat-start", page: ROUTES.CHAT, target: "chat-start", inTour: true },
   { id: "chat-agent-picker", page: ROUTES.CHAT, target: "chat-agent-picker", inTour: true },
   { id: "chat-composer", page: ROUTES.CHAT, target: "chat-composer" },

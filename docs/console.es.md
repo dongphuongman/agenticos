@@ -1,5 +1,5 @@
 ---
-source_sha: "c0d3d9d8c200"
+source_sha: "ed7a3342ecbf"
 ---
 
 **Refresh models** en el catálogo del proveedor vuelve a obtener la lista y conserva la búsqueda y la selección. Junto a los modelos guardados de la organización, vuelve a cargar los perfiles guardados. Actualizar no guarda un modelo ni inicia un agente. Endpoint, clave de Vault, tipo de API y región aparecen según las capacidades del proveedor; las suscripciones personales utilizan los ajustes de su cuenta conectada.
@@ -1113,6 +1113,34 @@ sesión de Improve, el eval run, el tema de la carencia o el dataset.
 El filtro **Source** reduce la lista a **Conversations**, **Improve and evals**
 o **System agents**. Empieza en todas las fuentes, así que un enlace desde un
 borrador o una sesión a su run llega a una fila que la lista muestra.
+
+## Oficina { #office }
+
+**Oficina** dibuja los agentes de la organización en una sola planta, para quien
+tenga `runs:view`. Un agente con trabajo se sienta en un escritorio, y uno libre
+espera en la sala de descanso. La luz de cada escritorio y la etiqueta sobre cada
+persona muestran el estado del agente:
+
+| Estado | Cuándo |
+| --- | --- |
+| Trabajando | Un run está en curso |
+| Esperando a una persona | Un run espera una aprobación o una respuesta |
+| Atascado | Un run espera aprobación, pero cada llamada se decidió hace más de un minuto y nada lo continuó |
+| Fallido | El último run del agente en el último día falló, agotó el budget o se detuvo por bucle |
+| Recién terminado | El último run del agente terminó en los últimos 30 minutos |
+
+Solo quien tiene `approvals:decide` ve **Atascado**, y solo mientras toda la cola
+de aprobaciones cabe en una página. Los demás ven ese run como en espera.
+
+El panel junto a la planta cuenta los runs en curso, en espera, atascados y
+fallidos hoy. Lista los runs que necesitan a alguien, cada uno enlazado a su run,
+y todos los agentes, incluidos los que no tienen sitio en la planta. Elige un
+agente en la planta o en la lista para limitar los runs a los suyos. La barra de
+herramientas mueve la vista, hace zoom y cambia entre día y noche. La página lee
+los runs en curso cada diez segundos.
+
+La tarjeta del panel **Estado de los runs** muestra los mismos cuatro números y
+los tres runs que primero necesitan a alguien.
 
 ## Para qué sirve cada área { #what-each-area-is-for }
 

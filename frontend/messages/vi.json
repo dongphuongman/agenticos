@@ -3893,6 +3893,14 @@
         "empty": "Chưa có nguồn sự kiện",
         "active": "Đang hoạt động",
         "paused": "Đã tạm dừng"
+      },
+      "run-states": {
+        "title": "Trạng thái run",
+        "description": "Số run đang làm, chờ người duyệt, bị kẹt hoặc lỗi hôm nay, kèm các run cần bạn xử lý trước.",
+        "empty": {
+          "title": "Không có gì cần bạn",
+          "description": "Hôm nay không run nào chờ người duyệt, bị kẹt hay lỗi."
+        }
       }
     },
     "edit": {
@@ -5285,7 +5293,8 @@
     "backgroundWork": "Công việc nền",
     "developerAccess": "API & MCP",
     "subscriptions": "Thuê bao",
-    "eventSources": "Nguồn sự kiện"
+    "eventSources": "Nguồn sự kiện",
+    "office": "Văn phòng"
   },
   "navigation": {
     "dashboard": "Bảng điều khiển",
@@ -6749,6 +6758,10 @@
       "chat-environments": {
         "title": "Mở môi trường trực tiếp",
         "body": "Mở Trình duyệt hoặc Máy tính từ menu workspace rồi chọn Mở môi trường. Bạn có thể sử dụng trước khi yêu cầu agent. Đóng bảng vẫn giữ phiên; Kết thúc môi trường sẽ giải phóng phiên."
+      },
+      "office-floor": {
+        "title": "Văn phòng",
+        "body": "Mọi agent trong một màn hình: ai đang làm, ai chờ người duyệt, cái gì bị kẹt hay lỗi. Chọn một agent để xem các run cần bạn xử lý."
       }
     },
     "chooseLanguage": "Ngôn ngữ",
@@ -23114,5 +23127,61 @@
     "desktopPageAlt": "Màn hình hiện tại của agent",
     "desktopWatching": "Màn hình của agent",
     "desktopHolding": "Màn hình của agent — bạn đang điều khiển: nhấp, nhập và cuộn tại đây"
+  },
+  "office": {
+    "title": "Văn phòng",
+    "description": "Các agent đang làm việc: ai đang chạy, ai chờ người duyệt, cái gì bị kẹt hay lỗi.",
+    "retry": "Thử lại",
+    "someAgent": "Một agent",
+    "fallback": "Trình duyệt này không vẽ được văn phòng 3D. Bảng bên cạnh vẫn liệt kê mọi agent và run.",
+    "noAccess": {
+      "title": "Bạn không xem được run",
+      "description": "Văn phòng được vẽ từ các run của tổ chức. Hãy nhờ quản trị viên cấp quyền xem Hoạt động."
+    },
+    "states": {
+      "working": "Đang làm",
+      "waiting": "Chờ người duyệt",
+      "stuck": "Bị kẹt",
+      "failed": "Lỗi",
+      "done": "Vừa xong",
+      "idle": "Rảnh"
+    },
+    "counts": {
+      "working": "Đang làm",
+      "waiting": "Đang chờ",
+      "stuck": "Bị kẹt",
+      "failed": "Lỗi hôm nay"
+    },
+    "attention": {
+      "title": "Cần bạn xử lý",
+      "empty": "Không có gì chờ người duyệt, bị kẹt hay lỗi.",
+      "stuck": "Mọi lệnh đã được duyệt nhưng run không chạy tiếp."
+    },
+    "agents": {
+      "title": "Agent"
+    },
+    "rooms": {
+      "kitchen": "Bếp",
+      "meeting": "Phòng họp",
+      "lounge": "Khu nghỉ",
+      "desks": "Khu làm việc"
+    },
+    "sandbox": {
+      "name": "Sandbox",
+      "busy": "đang chạy lệnh",
+      "idle": "rảnh"
+    },
+    "toolbar": {
+      "label": "Điều khiển văn phòng",
+      "home": "Toàn cảnh",
+      "desks": "Khu làm việc",
+      "lead": "Phòng kính",
+      "sandbox": "Sandbox",
+      "zoomIn": "Phóng to",
+      "zoomOut": "Thu nhỏ",
+      "day": "Ban ngày",
+      "night": "Ban đêm",
+      "labels": "Bật hoặc tắt nhãn"
+    }
   }
 }

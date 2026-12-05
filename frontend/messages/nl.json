@@ -3932,6 +3932,14 @@
         "empty": "Nog geen gebeurtenisbronnen",
         "active": "Actief",
         "paused": "Gepauzeerd"
+      },
+      "run-states": {
+        "title": "Runstatus",
+        "description": "Hoeveel runs werken, op een persoon wachten, vastzitten of vandaag mislukt zijn, en welke jou het eerst nodig hebben.",
+        "empty": {
+          "title": "Niets heeft je nodig",
+          "description": "Geen run wacht op een persoon, zit vast of is vandaag mislukt."
+        }
       }
     },
     "edit": {
@@ -5208,7 +5216,8 @@
     "backgroundWork": "Achtergrondwerk",
     "developerAccess": "API en MCP",
     "subscriptions": "Abonnementen",
-    "eventSources": "Gebeurtenisbronnen"
+    "eventSources": "Gebeurtenisbronnen",
+    "office": "Kantoor"
   },
   "navigation": {
     "dashboard": "Dashboard",
@@ -6672,6 +6681,10 @@
       "chat-environments": {
         "title": "Liveomgeving openen",
         "body": "Kies Browser of Desktop in het workspace-menu en open de omgeving. Je kunt haar gebruiken voordat je de agent iets vraagt. Het paneel sluiten bewaart de sessie; de omgeving beëindigen geeft haar vrij."
+      },
+      "office-floor": {
+        "title": "Het kantoor",
+        "body": "Alle agents in één oogopslag: wie werkt, wie op een persoon wacht, wat vastzit of mislukt is. Kies een agent om de runs te zien die jou nodig hebben."
       }
     },
     "chooseLanguage": "Taal",
@@ -22998,5 +23011,61 @@
     "revoked": "{count, plural, =0 {Niets in te trekken} =1 {1 referentie ingetrokken} other {# referenties ingetrokken}}",
     "failedRevoke": "Intrekken mislukt. Probeer het opnieuw.",
     "failedLoad": "Kon niet laden wat namens jou handelt."
+  },
+  "office": {
+    "title": "Kantoor",
+    "description": "Je agents aan het werk: wie loopt er, wie wacht op een persoon, en wat zit vast of is mislukt.",
+    "retry": "Opnieuw proberen",
+    "someAgent": "Een agent",
+    "fallback": "Deze browser kan het 3D-kantoor niet tekenen. Het paneel ernaast toont nog steeds elke agent en run.",
+    "noAccess": {
+      "title": "Je kunt geen runs zien",
+      "description": "Het kantoor wordt getekend uit de runs van de organisatie. Vraag een beheerder om toegang tot Activiteit."
+    },
+    "states": {
+      "working": "Werkt",
+      "waiting": "Wacht op een persoon",
+      "stuck": "Zit vast",
+      "failed": "Mislukt",
+      "done": "Net klaar",
+      "idle": "Vrij"
+    },
+    "counts": {
+      "working": "Werkt",
+      "waiting": "Wacht",
+      "stuck": "Zit vast",
+      "failed": "Vandaag mislukt"
+    },
+    "attention": {
+      "title": "Heeft jou nodig",
+      "empty": "Niets wacht op een persoon, zit vast of is mislukt.",
+      "stuck": "Elke aanroep is beslist, maar de run ging niet verder."
+    },
+    "agents": {
+      "title": "Agents"
+    },
+    "rooms": {
+      "kitchen": "Keuken",
+      "meeting": "Vergaderruimte",
+      "lounge": "Lounge",
+      "desks": "Werkplekken"
+    },
+    "sandbox": {
+      "name": "Sandbox",
+      "busy": "voert opdrachten uit",
+      "idle": "vrij"
+    },
+    "toolbar": {
+      "label": "Kantoorweergave",
+      "home": "Heel kantoor",
+      "desks": "Werkplekken",
+      "lead": "Glazen kamer",
+      "sandbox": "Sandbox",
+      "zoomIn": "Inzoomen",
+      "zoomOut": "Uitzoomen",
+      "day": "Dag",
+      "night": "Nacht",
+      "labels": "Labels tonen of verbergen"
+    }
   }
 }

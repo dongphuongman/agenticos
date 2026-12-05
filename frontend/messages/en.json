@@ -3932,6 +3932,14 @@
       "background-tasks": {
         "title": "Background topics",
         "description": "Your delegated work and its results"
+      },
+      "run-states": {
+        "title": "Run status",
+        "description": "How many runs are working, waiting on a person, stuck or failed today, and the ones that need you first.",
+        "empty": {
+          "title": "Nothing needs you",
+          "description": "No run is waiting on a person, stuck or failed today."
+        }
       }
     },
     "edit": {
@@ -5324,7 +5332,8 @@
     "backgroundWork": "Background work",
     "developerAccess": "API & MCP",
     "subscriptions": "Subscriptions",
-    "eventSources": "Event sources"
+    "eventSources": "Event sources",
+    "office": "Office"
   },
   "navigation": {
     "dashboard": "Dashboard",
@@ -6788,6 +6797,10 @@
       "chat-environments": {
         "title": "Open a live environment",
         "body": "Open Browser or Desktop from the workspace menu, then choose Open environment. You can use it before asking the agent. Closing the panel keeps the session; End environment releases it."
+      },
+      "office-floor": {
+        "title": "The office",
+        "body": "Every agent at a glance: who is working, waiting on a person, stuck or failed. Pick an agent to see the runs that need you."
       }
     },
     "chooseLanguage": "Language",
@@ -23114,5 +23127,61 @@
     "revoked": "{count, plural, =0 {Nothing to revoke} =1 {Revoked 1 credential} other {Revoked # credentials}}",
     "failedRevoke": "Couldn't revoke them. Try again.",
     "failedLoad": "Couldn't load what acts as you."
+  },
+  "office": {
+    "title": "Office",
+    "description": "Your agents at work: who is running, who waits on a person, and what is stuck or failed.",
+    "retry": "Try again",
+    "someAgent": "An agent",
+    "fallback": "This browser cannot draw the 3D office. The panel beside it still lists every agent and run.",
+    "noAccess": {
+      "title": "You cannot see runs",
+      "description": "The office is drawn from the organization's runs. Ask an administrator for access to Activity."
+    },
+    "states": {
+      "working": "Working",
+      "waiting": "Waiting on a person",
+      "stuck": "Stuck",
+      "failed": "Failed",
+      "done": "Just finished",
+      "idle": "Idle"
+    },
+    "counts": {
+      "working": "Working",
+      "waiting": "Waiting",
+      "stuck": "Stuck",
+      "failed": "Failed today"
+    },
+    "attention": {
+      "title": "Needs you",
+      "empty": "Nothing is waiting on a person, stuck or failed.",
+      "stuck": "Every call was decided, but the run did not continue."
+    },
+    "agents": {
+      "title": "Agents"
+    },
+    "rooms": {
+      "kitchen": "Kitchen",
+      "meeting": "Meeting room",
+      "lounge": "Lounge",
+      "desks": "Desks"
+    },
+    "sandbox": {
+      "name": "Sandbox",
+      "busy": "running commands",
+      "idle": "free"
+    },
+    "toolbar": {
+      "label": "Office view",
+      "home": "Whole office",
+      "desks": "Desks",
+      "lead": "Glass room",
+      "sandbox": "Sandbox",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "day": "Day",
+      "night": "Night",
+      "labels": "Show or hide labels"
+    }
   }
 }

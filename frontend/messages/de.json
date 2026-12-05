@@ -3932,6 +3932,14 @@
       "background-tasks": {
         "title": "Hintergrundthemen",
         "description": "Deine delegierten Aufgaben und Ergebnisse"
+      },
+      "run-states": {
+        "title": "Run-Status",
+        "description": "Wie viele Runs arbeiten, auf eine Person warten, hängen oder heute fehlgeschlagen sind, und die, die dich zuerst brauchen.",
+        "empty": {
+          "title": "Nichts braucht dich",
+          "description": "Kein Run wartet auf eine Person, hängt oder ist heute fehlgeschlagen."
+        }
       }
     },
     "edit": {
@@ -5203,7 +5211,8 @@
     "desktopApp": "Desktop-App",
     "developerAccess": "API & MCP",
     "subscriptions": "Abonnements",
-    "eventSources": "Ereignisquellen"
+    "eventSources": "Ereignisquellen",
+    "office": "Büro"
   },
   "navigation": {
     "dashboard": "Dashboard",
@@ -6667,6 +6676,10 @@
       "chat-environments": {
         "title": "Live-Umgebung öffnen",
         "body": "Browser oder Desktop im Workspace-Menü auswählen und die Umgebung öffnen. Du kannst sie vor einer Anfrage an den Agent nutzen. Das Schließen des Panels behält die Sitzung; Umgebung beenden gibt sie frei."
+      },
+      "office-floor": {
+        "title": "Das Büro",
+        "body": "Alle Agents auf einen Blick: wer arbeitet, wer auf eine Person wartet, was hängt oder fehlgeschlagen ist. Wähle einen Agent, um die Runs zu sehen, die dich brauchen."
       }
     },
     "chooseLanguage": "Sprache",
@@ -22800,5 +22813,61 @@
     "revoked": "{count, plural, =0 {Nichts zu widerrufen} =1 {1 Zugangsdaten widerrufen} other {# Zugangsdaten widerrufen}}",
     "failedRevoke": "Widerrufen fehlgeschlagen. Versuchen Sie es erneut.",
     "failedLoad": "Konnte nicht laden, was in Ihrem Namen handelt."
+  },
+  "office": {
+    "title": "Büro",
+    "description": "Deine Agents bei der Arbeit: wer läuft, wer auf eine Person wartet und was hängt oder fehlgeschlagen ist.",
+    "retry": "Erneut versuchen",
+    "someAgent": "Ein Agent",
+    "fallback": "Dieser Browser kann das 3D-Büro nicht zeichnen. Das Panel daneben listet weiterhin alle Agents und Runs.",
+    "noAccess": {
+      "title": "Du kannst keine Runs sehen",
+      "description": "Das Büro wird aus den Runs der Organisation gezeichnet. Bitte eine Administratorin oder einen Administrator um Zugriff auf Aktivität."
+    },
+    "states": {
+      "working": "Arbeitet",
+      "waiting": "Wartet auf eine Person",
+      "stuck": "Hängt",
+      "failed": "Fehlgeschlagen",
+      "done": "Gerade fertig",
+      "idle": "Frei"
+    },
+    "counts": {
+      "working": "Arbeitet",
+      "waiting": "Wartet",
+      "stuck": "Hängt",
+      "failed": "Heute fehlgeschlagen"
+    },
+    "attention": {
+      "title": "Braucht dich",
+      "empty": "Nichts wartet auf eine Person, hängt oder ist fehlgeschlagen.",
+      "stuck": "Jeder Aufruf wurde entschieden, aber der Run wurde nicht fortgesetzt."
+    },
+    "agents": {
+      "title": "Agents"
+    },
+    "rooms": {
+      "kitchen": "Küche",
+      "meeting": "Besprechungsraum",
+      "lounge": "Lounge",
+      "desks": "Arbeitsplätze"
+    },
+    "sandbox": {
+      "name": "Sandbox",
+      "busy": "führt Befehle aus",
+      "idle": "frei"
+    },
+    "toolbar": {
+      "label": "Büroansicht",
+      "home": "Ganzes Büro",
+      "desks": "Arbeitsplätze",
+      "lead": "Glasraum",
+      "sandbox": "Sandbox",
+      "zoomIn": "Vergrößern",
+      "zoomOut": "Verkleinern",
+      "day": "Tag",
+      "night": "Nacht",
+      "labels": "Beschriftungen ein- oder ausblenden"
+    }
   }
 }

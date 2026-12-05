@@ -1057,6 +1057,33 @@ The **Source** filter narrows the list to **Conversations**, **Improve and
 evals** or **System agents**. It starts on every source, so a link from a draft
 or a session to its run lands on a row the list shows.
 
+## Office { #office }
+
+**Office** draws the organization's agents on one floor, for a holder of
+`runs:view`. An agent with work sits at a desk, and an idle one waits in the
+lounge. The light on each desk and the label above each person show the agent's
+state:
+
+| State | When |
+| --- | --- |
+| Working | A run is running |
+| Waiting on a person | A run waits on an approval or an answer |
+| Stuck | A run waits on approval, but every call was decided more than a minute ago and nothing continued it |
+| Failed | The agent's latest run in the last day failed, ran out of budget or stopped for looping |
+| Just finished | The agent's latest run ended in the last 30 minutes |
+
+Only a holder of `approvals:decide` sees **Stuck**, and only while the whole
+approvals queue fits on one page. Anybody else sees such a run as waiting.
+
+The panel beside the floor counts runs working, waiting, stuck and failed today.
+It lists the runs that need somebody, each linked to its run, and every agent,
+including those the floor has no seat for. Pick an agent, on the floor or in the
+list, to narrow the runs to theirs. The toolbar moves the view, zooms, and
+switches between day and night. The page reads live runs every ten seconds.
+
+The **Run status** dashboard card shows the same four counts and the three runs
+that need somebody first.
+
 ## What each area is for
 
 **Overview** (Dashboard), **Chat** and **Inbox** lead the sidebar. **Build & manage**

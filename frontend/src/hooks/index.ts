@@ -46,6 +46,7 @@ export { useMcpToolServers } from "./use-mcp-tool-servers";
 export { useMyMemory } from "./use-my-memory";
 export { useMyClaims } from "./use-my-claims";
 export { usePermissions, useRoleCatalog, useAssignableRoles } from "./use-permissions";
+export { useOffice } from "./use-office";
 export { useRetention } from "./use-retention";
 export {
   useAddDepartments,

@@ -101,6 +101,7 @@ export default defineConfig({
         "src/components/dashboard/widgets/authoring-suggestions.tsx",
         "src/components/dashboard/widgets/recent-visuals.tsx",
         "src/components/dashboard/widgets/recent-failures.tsx",
+        "src/components/dashboard/widgets/run-states.tsx",
         // The notifications card (#1598).
         "src/components/dashboard/widgets/notifications.tsx",
         // The tables card (#1783).

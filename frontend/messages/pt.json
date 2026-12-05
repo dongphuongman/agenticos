@@ -3932,6 +3932,14 @@
         "empty": "Ainda não há fontes de eventos",
         "active": "Ativas",
         "paused": "Pausadas"
+      },
+      "run-states": {
+        "title": "Estado dos runs",
+        "description": "Quantos runs estão a trabalhar, à espera de uma pessoa, bloqueados ou falhados hoje, e os que precisam de si primeiro.",
+        "empty": {
+          "title": "Nada precisa de si",
+          "description": "Nenhum run está à espera de uma pessoa, bloqueado ou falhou hoje."
+        }
       }
     },
     "edit": {
@@ -5208,7 +5216,8 @@
     "backgroundWork": "Trabalho em segundo plano",
     "developerAccess": "API e MCP",
     "subscriptions": "Assinaturas",
-    "eventSources": "Fontes de eventos"
+    "eventSources": "Fontes de eventos",
+    "office": "Escritório"
   },
   "navigation": {
     "dashboard": "Painel",
@@ -6672,6 +6681,10 @@
       "chat-environments": {
         "title": "Abrir ambiente",
         "body": "Escolha Navegador ou Desktop no menu workspace e abra o ambiente. Você pode usá-lo antes de solicitar algo ao agente. Fechar o painel mantém a sessão; encerrar o ambiente a libera."
+      },
+      "office-floor": {
+        "title": "O escritório",
+        "body": "Todos os agents num relance: quem está a trabalhar, quem espera por uma pessoa, o que está bloqueado ou falhou. Escolha um agent para ver os runs que precisam de si."
       }
     },
     "chooseLanguage": "Idioma",
@@ -22998,5 +23011,61 @@
     "revoked": "{count, plural, =0 {Nada para revogar} =1 {1 credencial revogada} other {# credenciais revogadas}}",
     "failedRevoke": "Não foi possível revogá-las. Tente novamente.",
     "failedLoad": "Não foi possível carregar o que age em seu nome."
+  },
+  "office": {
+    "title": "Escritório",
+    "description": "Os seus agents a trabalhar: quem está em execução, quem espera por uma pessoa e o que está bloqueado ou falhou.",
+    "retry": "Tentar novamente",
+    "someAgent": "Um agent",
+    "fallback": "Este navegador não consegue desenhar o escritório 3D. O painel ao lado continua a listar todos os agents e runs.",
+    "noAccess": {
+      "title": "Não pode ver runs",
+      "description": "O escritório é desenhado a partir dos runs da organização. Peça a um administrador acesso à Atividade."
+    },
+    "states": {
+      "working": "A trabalhar",
+      "waiting": "À espera de uma pessoa",
+      "stuck": "Bloqueado",
+      "failed": "Falhou",
+      "done": "Acabou agora",
+      "idle": "Livre"
+    },
+    "counts": {
+      "working": "A trabalhar",
+      "waiting": "À espera",
+      "stuck": "Bloqueados",
+      "failed": "Falhados hoje"
+    },
+    "attention": {
+      "title": "Precisa de si",
+      "empty": "Nada está à espera de uma pessoa, bloqueado ou falhado.",
+      "stuck": "Todas as chamadas foram decididas, mas o run não continuou."
+    },
+    "agents": {
+      "title": "Agents"
+    },
+    "rooms": {
+      "kitchen": "Cozinha",
+      "meeting": "Sala de reuniões",
+      "lounge": "Sala de descanso",
+      "desks": "Secretárias"
+    },
+    "sandbox": {
+      "name": "Sandbox",
+      "busy": "a executar comandos",
+      "idle": "livre"
+    },
+    "toolbar": {
+      "label": "Vista do escritório",
+      "home": "Escritório inteiro",
+      "desks": "Secretárias",
+      "lead": "Sala de vidro",
+      "sandbox": "Sandbox",
+      "zoomIn": "Aproximar",
+      "zoomOut": "Afastar",
+      "day": "Dia",
+      "night": "Noite",
+      "labels": "Mostrar ou ocultar etiquetas"
+    }
   }
 }
