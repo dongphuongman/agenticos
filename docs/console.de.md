@@ -1,5 +1,5 @@
 ---
-source_sha: "ed7a3342ecbf"
+source_sha: "dd71388ac2c5"
 ---
 
 **Refresh models** im Anbieterkatalog lädt die Liste erneut und behält Suche und Auswahl bei. Bei gespeicherten Organisationsmodellen werden stattdessen die gespeicherten Profile neu geladen. Aktualisieren speichert kein Modell und startet keinen Agenten. Endpoint, Vault-Schlüssel, API-Typ und Region erscheinen entsprechend den Fähigkeiten des Anbieters; persönliche Abonnements verwenden die Einstellungen ihres verbundenen Kontos.
@@ -1166,7 +1166,7 @@ zeigen den Zustand des Agents:
 
 | Zustand | Wann |
 | --- | --- |
-| Arbeitet | Ein Run läuft |
+| Arbeitet | Ein Run läuft, oder ein laufender Run hat dem Agent Arbeit übertragen |
 | Wartet auf eine Person | Ein Run wartet auf eine Freigabe oder eine Antwort |
 | Hängt | Ein Run wartet auf Freigabe, aber jeder Aufruf wurde vor mehr als einer Minute entschieden und nichts hat ihn fortgesetzt |
 | Fehlgeschlagen | Der letzte Run des Agents am letzten Tag ist fehlgeschlagen, hat das Budget überschritten oder wurde wegen einer Schleife gestoppt |
@@ -1182,6 +1182,12 @@ zum Run, und jeden Agent, auch die, für die die Etage keinen Platz hat. Wähle
 einen Agent auf der Etage oder in der Liste, um die Runs auf seine zu
 beschränken. Die Werkzeugleiste bewegt die Ansicht, zoomt und wechselt zwischen
 Tag und Nacht. Die Seite liest laufende Runs alle zehn Sekunden.
+
+Der eigene Run eines Delegierten wird erst gespeichert, wenn der delegierende Run
+endet. Bis dahin schreibt der Heartbeat des laufenden Runs, welche Agents für ihn
+arbeiten, sodass Architekt und Backend-Entwickler eines Teamleiters am
+Schreibtisch sitzen, während sie arbeiten. Der Heartbeat schlägt alle 15
+Sekunden, also kann es so lange dauern, bis sich ein Delegierter setzt.
 
 Die Dashboard-Karte **Run-Status** zeigt dieselben vier Zahlen und die drei Runs,
 die zuerst jemanden brauchen.

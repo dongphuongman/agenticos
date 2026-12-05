@@ -76,6 +76,7 @@ from subagents_pydantic_ai import (
 )
 from subagents_pydantic_ai.registry import DynamicAgentRegistry
 
+from app.agents import live_delegations
 from app.agents.capabilities.budget import BudgetExceeded, SpendShare, booked_to
 from app.agents.capabilities.subagents._events import FrameLabels, frame_for
 from app.agents.deps import AgentDeps
@@ -587,7 +588,7 @@ class DelegationJournal:
         self._running += 1
         enclosing = _CURRENT.get()
         resumed = None if tool_call_id is None else self.runtime.stash.resuming.get(tool_call_id)
-        return Delegation(
+        delegation = Delegation(
             name=name,
             prompt=prompt,
             mode=self._mode_for(delegate, tool_args),
@@ -602,6 +603,8 @@ class DelegationJournal:
             agent_id=delegate.agent_id if delegate is not None else None,
             agent_version_id=delegate.agent_version_id if delegate is not None else None,
         )
+        live_delegations.opened(delegation.ledger_key, name=name, agent_id=delegation.agent_id)
+        return delegation
 
     def park(self, delegation: Delegation) -> None:
         """Keep a suspended delegate's place, so the resume continues it.
@@ -821,10 +824,13 @@ class DelegationJournal:
         self._running -= 1
         task_id = delegation.task_id
         if task_id is None:
+            live_delegations.closed(delegation.ledger_key)
             return
         if await self.settle(task_id, delegation, sink):
             return
         if self._parked(delegation, task_id):
+            # Waiting for a person is not working; the continuation reopens it.
+            live_delegations.closed(delegation.ledger_key)
             await self._narrate_parked(delegation, task_id, sink)
         else:
             self._background[task_id] = delegation
@@ -960,10 +966,12 @@ class DelegationJournal:
             # The library refused this delegation after resolving its handler but
             # before starting a task - a `chat_trace_id` it does not know. There
             # is no run to attribute anything to, and nothing to keep watching.
+            live_delegations.closed(delegation.ledger_key)
             return True
         status = _terminal_status(handle, delegation.mode)
         if status is None:
             return False
+        live_delegations.closed(delegation.ledger_key)
         error = _recorded_error(handle, delegation.name, task_id)
 
         # The id the delegation is *named* by, which is the one it streamed under

@@ -1,5 +1,5 @@
 ---
-source_sha: "ed7a3342ecbf"
+source_sha: "dd71388ac2c5"
 ---
 
 Selektor modeli utrzymuje nagłówek, karty dostawcy i wyszukiwarkę na miejscu, a listy modeli i dostawców przewijają się niezależnie. Zmiana karty dashboardu zachowuje krótkie przejście; wejście na dashboard ani przywrócenie historii przeglądarki nie animuje całego panelu. Karuzela avatarów w onboardingu pozostaje dostępna także obok wgranego zdjęcia, z wyjaśnieniem, że wybór koloru dotyczy avatara pokazywanego, gdy zdjęcie jest niedostępne.
@@ -1091,7 +1091,7 @@ wypoczynku. Światło na biurku i etykieta nad postacią pokazują stan agenta:
 
 | Stan | Kiedy |
 | --- | --- |
-| Pracuje | Run jest w toku |
+| Pracuje | Run jest w toku albo run w toku przekazał agentowi pracę |
 | Czeka na człowieka | Run czeka na zatwierdzenie lub odpowiedź |
 | Utknął | Run czeka na zatwierdzenie, ale każde wywołanie rozstrzygnięto ponad minutę temu i nic go nie wznowiło |
 | Nieudany | Ostatni run agenta z ostatniej doby się nie powiódł, wyczerpał budget lub został zatrzymany za zapętlenie |
@@ -1107,6 +1107,12 @@ oraz każdego agenta, także tych, dla których na piętrze zabrakło miejsca. W
 agenta na piętrze lub na liście, aby zawęzić runy do jego runów. Pasek narzędzi
 przesuwa widok, przybliża i przełącza między dniem a nocą. Strona odczytuje
 bieżące runy co dziesięć sekund.
+
+Własny run delegata jest zapisywany dopiero wtedy, gdy kończy się run, który
+przekazał mu pracę. Do tego czasu heartbeat runu w toku zapisuje, którzy agenci
+dla niego pracują, więc architekt i backend developer lidera zespołu siedzą przy
+biurkach, gdy pracują. Heartbeat działa co 15 sekund, więc delegat może tyle
+czekać, zanim usiądzie.
 
 Karta pulpitu **Stan runów** pokazuje te same cztery liczby i trzy runy, które
 najpierw kogoś potrzebują.

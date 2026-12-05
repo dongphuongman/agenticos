@@ -165,6 +165,11 @@ export interface AgentRun {
    * than sending one that reaches nothing.
    */
   subagent_task_id: string | null;
+  /**
+   * The delegations a running run had open at its last heartbeat: the agents
+   * working for it right now, whose own rows are written when it ends.
+   */
+  delegating?: RunDelegate[] | null;
 }
 
 export interface AgentRunList {
@@ -765,3 +770,11 @@ export type RunAnswerResult =
         details: Record<string, unknown> | null;
       };
     };
+
+/** One delegation a running run has open. */
+export interface RunDelegate {
+  name: string;
+  /** Null for an inline specialist, which is no published agent. */
+  agent_id: string | null;
+  since: string | null;
+}

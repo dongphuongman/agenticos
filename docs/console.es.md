@@ -1,5 +1,5 @@
 ---
-source_sha: "ed7a3342ecbf"
+source_sha: "dd71388ac2c5"
 ---
 
 **Refresh models** en el catálogo del proveedor vuelve a obtener la lista y conserva la búsqueda y la selección. Junto a los modelos guardados de la organización, vuelve a cargar los perfiles guardados. Actualizar no guarda un modelo ni inicia un agente. Endpoint, clave de Vault, tipo de API y región aparecen según las capacidades del proveedor; las suscripciones personales utilizan los ajustes de su cuenta conectada.
@@ -1123,7 +1123,7 @@ persona muestran el estado del agente:
 
 | Estado | Cuándo |
 | --- | --- |
-| Trabajando | Un run está en curso |
+| Trabajando | Un run está en curso, o un run en curso ha delegado trabajo en el agente |
 | Esperando a una persona | Un run espera una aprobación o una respuesta |
 | Atascado | Un run espera aprobación, pero cada llamada se decidió hace más de un minuto y nada lo continuó |
 | Fallido | El último run del agente en el último día falló, agotó el budget o se detuvo por bucle |
@@ -1138,6 +1138,12 @@ y todos los agentes, incluidos los que no tienen sitio en la planta. Elige un
 agente en la planta o en la lista para limitar los runs a los suyos. La barra de
 herramientas mueve la vista, hace zoom y cambia entre día y noche. La página lee
 los runs en curso cada diez segundos.
+
+El run propio de un delegado se guarda solo cuando termina el run que delegó.
+Hasta entonces, el heartbeat del run en curso registra qué agentes trabajan para
+él, así que el arquitecto y el desarrollador backend de un jefe de equipo se
+sientan en sus escritorios mientras trabajan. El heartbeat late cada 15 segundos,
+así que un delegado puede tardar eso en sentarse.
 
 La tarjeta del panel **Estado de los runs** muestra los mismos cuatro números y
 los tres runs que primero necesitan a alguien.

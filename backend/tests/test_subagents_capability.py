@@ -66,6 +66,7 @@ from pydantic_ai_backends import StateBackend
 from pydantic_ai_backends.workspaces import StateWorkspaceBackend
 from subagents_pydantic_ai import SubAgentConfig, TaskHandle, TaskManager, TaskStatus
 
+from app.agents import live_delegations
 from app.agents.capabilities import CapabilityBinding, CapabilityBuildContext, build, get
 from app.agents.capabilities.approval import (
     ApprovalGate,
@@ -2853,3 +2854,35 @@ async def test_delegate_inheriting_an_absent_workspace_receives_none() -> None:
     assert proxy._own_workspace(arguments) is arguments
     await delegate_to(a_capability(a_runtime(delegate)), a_context())
     assert seen == [True]
+
+
+class TestLiveDelegations:
+    """What the run's heartbeat reports as working, while the delegate's row does not exist."""
+
+    async def test_a_delegate_is_open_while_it_works_and_closed_once_it_answers(self):
+        agent_id = uuid4()
+        during: list[list[str | None]] = []
+
+        def look(_ctx: RunContext[AgentDeps]) -> str:
+            during.append([entry["agent_id"] for entry in live.snapshot()])
+            return "looked"
+
+        capability = a_capability(
+            a_runtime(a_delegate(model=one_tool_call(), on_call=look, agent_id=agent_id))
+        )
+        with live_delegations.tracking() as live:
+            await delegate_to(capability, a_context())
+
+            assert during == [[str(agent_id)]]
+            assert live.snapshot() == []
+
+    async def test_a_delegate_waiting_for_a_person_is_not_working(self):
+        def defer(_ctx: RunContext[AgentDeps]) -> str:
+            raise ApprovalRequired
+
+        capability = a_capability(a_runtime(a_delegate(model=one_tool_call(), on_call=defer)))
+        with live_delegations.tracking() as live:
+            with pytest.raises(ApprovalRequired):
+                await delegate_to(capability, a_context())
+
+            assert live.snapshot() == []

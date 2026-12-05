@@ -77,6 +77,17 @@ class RunSkillUseRead(BaseSchema):
     loaded: bool = Field(description="The run opened it, rather than only reading one of its files")
 
 
+class RunDelegateRead(BaseSchema):
+    """One delegation a running run has open."""
+
+    name: str = Field(description="The delegate's name as the delegating agent addresses it")
+    agent_id: UUID | None = Field(
+        default=None,
+        description="The published agent doing the work; null for an inline specialist",
+    )
+    since: datetime | None = Field(default=None, description="When the delegation began")
+
+
 class AgentRunRead(BaseSchema):
     """One execution, as run history lists it."""
 
@@ -279,6 +290,16 @@ class AgentRunRead(BaseSchema):
             "chat and a row in run history can be shown to be the same thing. "
             "Null whenever `parent_run_id` is, because a handle with no "
             "delegation left to reach is worse than no handle."
+        ),
+    )
+
+    delegating: list[RunDelegateRead] | None = Field(
+        default=None,
+        description=(
+            "The delegations this run had open at its last heartbeat, oldest first: "
+            "which agents are working for it right now. A delegate's own run row is "
+            "written only when this run ends, so this is the one place it shows. "
+            "Meaningful only while `status` is `running`; null when nothing is open."
         ),
     )
 

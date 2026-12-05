@@ -20,6 +20,8 @@ from collections.abc import AsyncGenerator
 from datetime import UTC, datetime
 from uuid import UUID
 
+from app.agents import live_delegations
+from app.agents.live_delegations import LiveDelegations
 from app.core.config import settings
 from app.db.session import get_db_context
 from app.repositories import agent_run_repo
@@ -27,7 +29,7 @@ from app.repositories import agent_run_repo
 logger = logging.getLogger(__name__)
 
 
-async def _beat(run_id: UUID, every: float) -> None:
+async def _beat(run_id: UUID, every: float, live: LiveDelegations) -> None:
     while True:
         await asyncio.sleep(every)
         # A beat that fails is logged and the next one tried: the run itself is
@@ -35,7 +37,9 @@ async def _beat(run_id: UUID, every: float) -> None:
         # mistake made early. Missing beats long enough is what the sweep is for.
         try:
             async with get_db_context() as db:
-                await agent_run_repo.beat_run(db, run_id=run_id, at=datetime.now(UTC))
+                await agent_run_repo.beat_run(
+                    db, run_id=run_id, at=datetime.now(UTC), delegating=live.snapshot()
+                )
         except Exception:
             logger.exception("run_heartbeat_failed", extra={"run_id": str(run_id)})
 
@@ -47,13 +51,19 @@ async def run_heartbeat(run_id: UUID) -> AsyncGenerator[None]:
     Its own session per beat, never the run's: the run holds no connection
     while its model works (#12), and a beat must not open a transaction on the
     session the run's terminal write commits.
+
+    Each beat also writes which delegations the run has open
+    (`app.agents.live_delegations`), so a delegate shows as working while its
+    own row does not exist yet. The registry is opened here because this block
+    encloses the whole of the run's model work, delegations included.
     """
-    beating = asyncio.create_task(
-        _beat(run_id, settings.RUN_HEARTBEAT_SECONDS), name=f"run-heartbeat:{run_id}"
-    )
-    try:
-        yield
-    finally:
-        beating.cancel()
-        with contextlib.suppress(asyncio.CancelledError):
-            await beating
+    with live_delegations.tracking() as live:
+        beating = asyncio.create_task(
+            _beat(run_id, settings.RUN_HEARTBEAT_SECONDS, live), name=f"run-heartbeat:{run_id}"
+        )
+        try:
+            yield
+        finally:
+            beating.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await beating

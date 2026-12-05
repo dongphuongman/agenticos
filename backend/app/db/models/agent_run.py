@@ -484,6 +484,11 @@ class AgentRun(Base, TimestampMixin):
     # from a slow one in minutes rather than hours. A raw UPDATE, not the ORM,
     # so it leaves `updated_at` - the run's last transition - alone.
     heartbeat_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # The delegations open at the last heartbeat, `[{name, agent_id, since}]`
+    # (`app.agents.live_delegations`): a delegate's own row is written when this
+    # run ends, so until then this is the only record that it is working. Read
+    # only while the run is `running`; a later status leaves the last value.
+    delegating: Mapped[list[dict[str, str | None]] | None] = mapped_column(JSONB, nullable=True)
 
     # Set when the chat was told this park could not continue, so the safety net
     # does not tell it a second time; cleared when the run leaves the queue. A

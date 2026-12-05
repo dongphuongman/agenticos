@@ -32,6 +32,8 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Changed
 
+- Office seats the agents a running run has delegated to at their desks while they work. A delegate's own run is recorded only when the delegating run ends, so a running run's heartbeat now records the delegations it has open. Previously a team lead's architect and backend developer sat idle in the lounge while they worked.
+
 - The approvals sweep runs every five minutes instead of hourly, so a web chat run whose continuation was lost ends about 15 minutes after its decision rather than up to 75. Office keeps the toolbar on one row on a narrow floor and lifts agent labels that would cover each other in the lounge.
 
 - The console offers English and Vietnamese only. The language pickers, onboarding and the sitemap list those two; the other catalogs stay in the repository and a locale returns by adding it to `offeredLocales` in `frontend/src/lib/locales.ts`. Existing links to another locale still open.
@@ -60,6 +62,8 @@ Two things are versioned separately from this file and worth knowing about:
 - Store a custom endpoint's key only once its endpoint is typed when adding a model. A key stored first was saved for no address, so loading models was always refused with "The catalog could not be refreshed"; that refusal now says the key is not stored for the endpoint and how to fix it. A key already stored without its address needs its value replaced in the Vault with the address added.
 
 ### Upgrading
+
+- Migration `0402_run_delegating` adds the nullable `agent_runs.delegating` column. It needs no backfill.
 
 - Migration `backend/alembic/versions/0400_embedding_endpoint_price.py` adds `service_connections.price_per_million_tokens`, null on every existing row, which keeps the published price.
 - Migration `backend/alembic/versions/0401_google_chat_channel.py` widens `channel_bots.token_encrypted` to text, so a Google Chat service account key fits, and lets `agent_exposures.surface` be `google_chat`. Downgrading deletes Google Chat bots and their bindings.

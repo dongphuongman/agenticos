@@ -14,6 +14,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
+from app.agents import live_delegations
 from app.repositories import agent_run_repo
 from app.services import run_heartbeat as heartbeat_module
 from app.services.run_heartbeat import run_heartbeat
@@ -96,3 +97,14 @@ async def test_the_beat_stops_when_the_run_raises(beats: AsyncMock) -> None:
     await asyncio.sleep(0.05)
 
     assert beats.await_count == stamped
+
+
+async def test_each_beat_writes_the_delegations_the_run_has_open(beats: AsyncMock) -> None:
+    """A delegate's own row is written when the run ends; until then the beat says it works."""
+    observed = observe_beats(beats, 1)
+    async with run_heartbeat(RUN):
+        live_delegations.opened("k1", name="Architect", agent_id=RUN)
+        await asyncio.wait_for(observed.wait(), timeout=2)
+
+    written = beats.await_args_list[-1].kwargs["delegating"]
+    assert [(entry["name"], entry["agent_id"]) for entry in written] == [("Architect", str(RUN))]

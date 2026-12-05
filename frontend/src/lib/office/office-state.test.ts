@@ -80,6 +80,37 @@ describe("readOffice", () => {
     ]);
   });
 
+  it("seats the agents a running run delegated to at their desks, while their rows do not exist", () => {
+    const lead = run("running", {
+      agent_id: "a1",
+      delegating: [
+        { name: "Backend", agent_id: "a2", since: ago(1000) },
+        { name: "Archivist", agent_id: null, since: ago(1000) },
+        { name: "Somebody invented", agent_id: "gone", since: ago(1000) },
+      ],
+    });
+    const earlierFailure = run("failed", { agent_id: "a2" });
+    const reading = readOffice(agents, [lead, earlierFailure], new Set(), NOW);
+
+    expect(reading.desks.map((d) => [d.agent.name, d.state])).toEqual([
+      ["Archivist", "working"],
+      ["Backend", "working"],
+      ["Lead", "working"],
+    ]);
+    expect(reading.desks[1]?.run?.id).toBe(lead.id);
+    // One run is working, however many agents it keeps busy.
+    expect(reading.counts.working).toBe(1);
+  });
+
+  it("does not seat a delegate of a run that is no longer running", () => {
+    const parked = run("awaiting_approval", {
+      agent_id: "a1",
+      delegating: [{ name: "Backend", agent_id: "a2", since: ago(1000) }],
+    });
+    const reading = readOffice(agents, [parked], null, NOW);
+    expect(reading.desks.find((d) => d.agent.id === "a2")?.state).toBe("idle");
+  });
+
   it("lets only an agent's newest finished run speak for it", () => {
     const answered = run("completed", { agent_id: "a2", started_at: ago(1000) });
     const olderFailure = run("failed", { agent_id: "a2", started_at: ago(60 * 60 * 1000) });

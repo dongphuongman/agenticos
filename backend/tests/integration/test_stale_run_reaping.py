@@ -190,8 +190,9 @@ async def test_a_beat_stamps_a_running_run_and_leaves_its_transition_alone(db: A
     await db.commit()
 
     at = datetime.now(UTC)
-    await agent_run_repo.beat_run(db, run_id=running.id, at=at)
-    await agent_run_repo.beat_run(db, run_id=settled.id, at=at)
+    delegate = {"name": "Architect", "agent_id": str(agent.id), "since": at.isoformat()}
+    await agent_run_repo.beat_run(db, run_id=running.id, at=at, delegating=[delegate])
+    await agent_run_repo.beat_run(db, run_id=settled.id, at=at, delegating=[delegate])
     await db.commit()
     await db.refresh(running)
     await db.refresh(settled)
@@ -199,3 +200,10 @@ async def test_a_beat_stamps_a_running_run_and_leaves_its_transition_alone(db: A
     assert running.heartbeat_at == at
     assert running.updated_at == transition
     assert settled.heartbeat_at is None
+    assert running.delegating == [delegate]
+    assert settled.delegating is None
+
+    await agent_run_repo.beat_run(db, run_id=running.id, at=at, delegating=[])
+    await db.commit()
+    await db.refresh(running)
+    assert running.delegating is None

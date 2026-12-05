@@ -1066,7 +1066,7 @@ state:
 
 | State | When |
 | --- | --- |
-| Working | A run is running |
+| Working | A run is running, or a running run has delegated work to the agent |
 | Waiting on a person | A run waits on an approval or an answer |
 | Stuck | A run waits on approval, but every call was decided more than a minute ago and nothing continued it |
 | Failed | The agent's latest run in the last day failed, ran out of budget or stopped for looping |
@@ -1080,6 +1080,12 @@ It lists the runs that need somebody, each linked to its run, and every agent,
 including those the floor has no seat for. Pick an agent, on the floor or in the
 list, to narrow the runs to theirs. The toolbar moves the view, zooms, and
 switches between day and night. The page reads live runs every ten seconds.
+
+A delegate's own run is recorded only when the run that delegated ends. Until
+then, the running run's heartbeat records which agents are working for it, so a
+team lead's architect and backend developer sit at their desks while they work.
+The heartbeat runs every 15 seconds, so a delegate can take that long to sit
+down.
 
 The **Run status** dashboard card shows the same four counts and the three runs
 that need somebody first.

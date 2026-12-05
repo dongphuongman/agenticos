@@ -3134,16 +3134,19 @@ async def list_stranded_runs(
     return [(run, decided_at) for run, decided_at in result.all() if decided_at is not None]
 
 
-async def beat_run(db: AsyncSession, *, run_id: UUID, at: datetime) -> None:
-    """Say a run is still being executed, while it is `running`.
+async def beat_run(
+    db: AsyncSession, *, run_id: UUID, at: datetime, delegating: list[dict[str, str | None]]
+) -> None:
+    """Say a run is still being executed, while it is `running`, and who it waits on.
 
     `updated_at` is set to itself so the column's `onupdate` does not fire: it
-    is the run's last *transition*, which a sign of life is not.
+    is the run's last *transition*, which a sign of life is not. `delegating`
+    is stored as null rather than an empty list when nothing is open.
     """
     await db.execute(
         sql_update(AgentRun)
         .where(AgentRun.id == run_id, AgentRun.status == RunStatus.RUNNING.value)
-        .values(heartbeat_at=at, updated_at=AgentRun.updated_at)
+        .values(heartbeat_at=at, delegating=delegating or None, updated_at=AgentRun.updated_at)
     )
 
 

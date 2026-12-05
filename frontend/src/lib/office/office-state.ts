@@ -98,6 +98,7 @@ export function readOffice(
   for (const run of runs) byId.set(run.id, run);
   const unique = [...byId.values()].sort((a, b) => startedAt(b) - startedAt(a));
   const names = new Map(agents.map((agent) => [agent.id, agent.name]));
+  const byName = new Map(agents.map((agent) => [agent.name, agent.id]));
 
   const counts = { working: 0, waiting: 0, stuck: 0, failed: 0 };
   const attention: Attention[] = [];
@@ -118,9 +119,24 @@ export function readOffice(
       if (finished.has(run.agent_id)) continue;
       finished.add(run.agent_id);
     }
-    const held = best.get(run.agent_id);
-    if (!held || PRIORITY.indexOf(state) < PRIORITY.indexOf(held.state)) {
-      best.set(run.agent_id, { state, run });
+    const hold = (agentId: string, held: AgentState) => {
+      const current = best.get(agentId);
+      if (!current || PRIORITY.indexOf(held) < PRIORITY.indexOf(current.state)) {
+        best.set(agentId, { state: held, run });
+      }
+    };
+    hold(run.agent_id, state);
+    // A delegate's own row is written when the run that delegated ends, so a
+    // running run names the agents working for it. Matched by name when the
+    // delegate is an inline specialist that shares a published agent's name.
+    if (state === "working") {
+      for (const delegate of run.delegating ?? []) {
+        const id =
+          delegate.agent_id && names.has(delegate.agent_id)
+            ? delegate.agent_id
+            : byName.get(delegate.name);
+        if (id) hold(id, "working");
+      }
     }
   }
 
