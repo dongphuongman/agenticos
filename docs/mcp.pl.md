@@ -1,5 +1,5 @@
 ---
-source_sha: "7f0a33ba781b"
+source_sha: "7228008c9623"
 ---
 
 # MCP — narzędzia, których nikt tutaj nie musi pisać { #mcp-the-tools-nobody-here-has-to-write }
@@ -244,7 +244,12 @@ go jako `writes`. Spec zapisany w wersji 15 lub wcześniejszej zachowuje `none` 
 powiązania, które niczego nie określało, więc zapisany agent działa tak jak dotąd.
 W Builderze karta serwera pokazuje **Zmiany bez pytania**, gdy jego powiązanie ma
 `none`, a dozwolone narzędzie zmienia coś bez pytania. Przejrzyj takie powiązania
-i wybierz **Najpierw zapytaj** tam, gdzie zmiana powinna czekać na człowieka.
+i wybierz **Najpierw zapytaj** tam, gdzie zmiana powinna czekać na człowieka, albo
+przełącz je wszystkie poleceniem
+[`agenticos cmd mcp-approvals`](commands.md#moving-mcp-bindings-to-ask-before-writes).
+
+Wersje, które publikuje, są zapisane jako opublikowane przez pierwszego Ownera
+organizacji, z notatką, że utworzyła je komenda operatora.
 
 Powiązanie platformy wymusza co najmniej `writes`. Zaufane wartości domyślne pozwalają
 bez potwierdzenia wykonywać autoryzowane odczyty, przygotowywać wersje robocze,
@@ -891,9 +896,13 @@ kolizji prefiksów. Zmień nazwę połączenia albo zawęź jego narzędzia.
 
 ### Stan, użycie i wywołania { #health-users-and-calls }
 
-Karta serwera na stronie MCP servers mówi, kiedy któreś z jego kont nie
-odpowiedziało przy ostatnim sprawdzeniu, a lista jego kont mówi, które i co
-zwróciło; kto zarządza serwerami MCP, może sprawdzić go tam ponownie.
+Karta serwera na stronie MCP servers pokazuje jego stan obwódką wokół logo:
+zieloną, gdy jego konta odpowiadają, bursztynową, gdy któreś nie odpowiedziało
+przy ostatnim sprawdzeniu albo wymaga autoryzacji, przerywaną, gdy wszystkie są
+wyłączone, i żadną dla serwera, którego nikt nie połączył. Czytnik ekranu
+odczytuje stan słowami. **Zarządzaj** na karcie otwiera listę jego kont, która
+mówi, które konto i co zwróciło; kto zarządza serwerami MCP, może sprawdzić go
+tam ponownie.
 Konto OAuth, którego logowania nie udało się odnowić, jest pokazywane jako
 wymagające autoryzacji, a nie nieosiągalne, z przyciskiem **Autoryzuj**, by
 zalogować się ponownie.

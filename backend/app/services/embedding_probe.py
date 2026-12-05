@@ -141,6 +141,8 @@ class EmbeddingProbeService:
                 model=model,
                 text=text,
                 pricing=target.identity.pricing,
+                provider=target.identity.provider,
+                aws_credentials=target.aws_credentials,
             )
 
         return await run_probe_call(

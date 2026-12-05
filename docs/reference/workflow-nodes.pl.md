@@ -1,5 +1,5 @@
 ---
-source_sha: "bd8c2f68cde3"
+source_sha: "d0431cbb9261"
 ---
 
 # Węzły workflow { #workflow-nodes }
@@ -1405,7 +1405,9 @@ record = workflow__table_record_get(
 record["found"]
 ```
 
-Zapisane powiązania funkcji nadal działają. W edytorze możesz zmieniać ich stałe ustawienia lub usuwać powiązania. Przekaż pola wejściowe i pola danych, które można wiązać, np. nazwę pliku lub adres URL, jako argumenty nazwane. Funkcja zwraca taki sam obiekt wyjściowy jak krok na kanwie.
+Wybierz **Powiąż funkcję**, aby wybrać akcję i nadać jej nazwę w Pythonie. Po dodaniu powiązania użyj tych samych pól wyboru co na kanwie, aby ustawić stałe opcje, np. tabelę lub osoby i grupy, które mogą zatwierdzić wywołanie MCP. Powiązania możesz edytować lub usuwać w edytorze.
+
+Wywołaj powiązaną funkcję, przekazując jako argumenty nazwane pola wejściowe akcji i pola danych, które można wiązać, np. nazwę pliku lub adres URL. Funkcja zwraca taki sam obiekt wyjściowy jak krok na kanwie.
 
 Jeśli porównywanie tekstów zapisano pod nazwą `compare`, wyrażenie `compare(a=args["expected"], b=args["actual"])["score"]` przekaże do następnego kroku tylko wynik podobieństwa jako `result`.
 

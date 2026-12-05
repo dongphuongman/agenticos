@@ -47,10 +47,19 @@ from the phone; `localhost` on a phone refers to the phone, not your development
 computer. The [browser/home-screen version](#installing-the-console-instead)
 remains an option without building the native app.
 
-Public mobile distribution is disabled by default in the release workflow.
-Enabling it later requires `AGENTICOS_MOBILE_RELEASES_ENABLED=true`; iOS also
-requires `AGENTICOS_TESTFLIGHT_ENABLED=true` and the signing configuration in
-[app releases](desktop.md#installers-and-updates). The regular CI builds remain enabled.
+The welcome screen offers **Scan a code** and **Enter the address**, and below
+them **I don't have a server**. That screen explains that AgenticOS runs on a
+server the phone connects to, that a company may already run one, and that the
+desktop app runs AgenticOS on a computer. **Get the desktop app** opens the
+[GitHub release](https://github.com/vstorm-co/agenticos/releases/latest) in the
+system browser. A desktop app's local workspace answers on that computer's
+loopback only, so the screen says plainly that the phone needs a server it can
+reach; the phone cannot connect to the local workspace.
+
+The release workflow opts in to each platform separately. Android uses
+`AGENTICOS_MOBILE_RELEASES_ENABLED=true`. iOS uses
+`AGENTICOS_TESTFLIGHT_ENABLED=true` and the signing configuration in
+[app releases](desktop.md#installers-and-updates). Regular CI builds remain enabled.
 
 ## Signing in
 
@@ -64,7 +73,7 @@ is opened only after confirmation, under the phone's own name. Typing the server
 address and signing in works too. The session survives restarts, and the app
 locks behind Face ID, Touch ID or the fingerprint after five minutes away.
 
-**Active sessions**, under Settings → Profile, lists every signed-in device:
+**Active sessions**, under Settings → Account & security, lists every signed-in device:
 "AgenticOS for iOS 0.2.0" for the app, the browser otherwise, and which of them
 receive push. Revoking one there signs that app out at once.
 
@@ -180,12 +189,27 @@ while the app is locked.
 - **A chat like a messenger.** The composer's `+` opens Camera, Photos and Files,
   then voice input and commands, the call, the model and approvals. Opening the
   chat offers a photo taken a moment ago; only the photos you tap reach the
-  message.
+  message. Tap an attached photo in the composer to open its preview before
+  sending.
 - **Gestures.** Swipe a waiting approval right to approve it or left to reject it,
   and pull a page down to read it again, with a haptic tap when letting go would
   act.
 - **Pages move like the phone's own.** A page opened slides in from the trailing
   edge and one gone back to from the leading edge. Reduced motion turns it off.
+- **The phone's own chrome.** On iPhone the status bar, the keyboard and the
+  system's sheets follow the console's theme rather than only the phone's. Tap
+  the status bar to scroll back to the top. The keyboard opens without the
+  browser's previous, next and Done bar; drag the page to put it away.
+- **A title that stays in view.** Once a page's title scrolls up under the top
+  bar, the bar shows it. A switch ticks under the finger as it flips.
+- **Swipe for the menu.** Swipe in from the left edge to open the navigation,
+  and swipe it back to close it. The workflow canvas and anything scrolled
+  sideways keep their own drag.
+- **Round buttons and sheets.** The top bar's buttons are round and float over
+  the page, and its edge shows only once the page runs under it. A sheet has its
+  close button on the left and its title centred. Tap the line above an answer,
+  such as "Worked for 12s · 3 steps", to open its steps in a sheet, on a
+  timeline.
 
 The sign-in form and chat fit the visible area above the keyboard, including
 the status bar and home indicator. Touch controls keep a full tap target even

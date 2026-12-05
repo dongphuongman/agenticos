@@ -1,5 +1,5 @@
 ---
-source_sha: "7f5b36a32e11"
+source_sha: "50ca82856765"
 ---
 
 # La app del móvil { #the-phone-app }
@@ -52,9 +52,19 @@ teléfono; `localhost` en un teléfono se refiere al propio teléfono, no al ord
 de desarrollo. La [versión del navegador/pantalla de inicio](#installing-the-console-instead)
 permite usar la consola sin compilar la app nativa.
 
-La distribución móvil pública está desactivada por defecto en el workflow de versiones.
-Activarla más adelante requiere `AGENTICOS_MOBILE_RELEASES_ENABLED=true`; iOS también
-requiere `AGENTICOS_TESTFLIGHT_ENABLED=true` y la configuración de firma descrita en
+La pantalla de bienvenida ofrece **Scan a code** y **Enter the address**, y debajo
+**I don't have a server**. Esa pantalla explica que AgenticOS se ejecuta en un
+servidor al que se conecta el teléfono, que una empresa puede tener ya uno y que la
+app de escritorio ejecuta AgenticOS en un ordenador. **Get the desktop app** abre
+la [versión de GitHub](https://github.com/vstorm-co/agenticos/releases/latest) en
+el navegador del sistema. El workspace local de la app de escritorio solo responde
+en el loopback de ese ordenador, así que la pantalla dice claramente que el
+teléfono necesita un servidor al que pueda llegar; el teléfono no puede conectarse
+al workspace local.
+
+El workflow de versiones activa la distribución por separado para cada plataforma.
+Android usa `AGENTICOS_MOBILE_RELEASES_ENABLED=true`. iOS usa
+`AGENTICOS_TESTFLIGHT_ENABLED=true` y la configuración de firma descrita en
 [versiones de aplicaciones](desktop.md#installers-and-updates). Los builds normales de CI siguen activos.
 
 ## Iniciar sesión { #signing-in }
@@ -70,7 +80,7 @@ También funciona escribir la dirección del servidor e iniciar sesión. La sesi
 sobrevive a los reinicios, y la app se bloquea tras Face ID, Touch ID o la huella
 después de cinco minutos fuera.
 
-**Sesiones activas**, en Ajustes → Perfil, lista cada dispositivo con sesión
+**Sesiones activas**, en Ajustes → Cuenta y seguridad, lista cada dispositivo con sesión
 iniciada: «AgenticOS for iOS 0.2.0» para la app, el navegador en otro caso, y
 cuáles reciben push. Revocar una allí cierra la sesión de esa app al instante.
 
@@ -190,13 +200,30 @@ mensaje nuevo. Con la app bloqueada no se adjunta nada.
 - **Un chat como una app de mensajería.** El `+` del campo de mensaje abre Cámara,
   Fotos y Archivos, luego la entrada de voz y los comandos, la llamada, el modelo y
   las aprobaciones. Al abrir el chat se ofrece una foto hecha hace un momento; solo
-  llegan al mensaje las fotos que tocas.
+  llegan al mensaje las fotos que tocas. Toca una foto adjunta en el campo del
+  mensaje para ver su vista previa antes de enviarla.
 - **Gestos.** Desliza una aprobación pendiente a la derecha para aprobarla o a la
   izquierda para rechazarla, y tira de una página hacia abajo para volver a leerla,
   con una vibración cuando soltar va a actuar.
 - **Las páginas se mueven como las del móvil.** Una página abierta entra desde el
   borde final y una a la que se vuelve, desde el inicial. Reducir el movimiento lo
   desactiva.
+- **Los elementos del propio móvil.** En el iPhone, la barra de estado, el
+  teclado y las hojas del sistema siguen el tema de la consola y no solo el del
+  móvil. Toca la barra de estado para volver arriba. El teclado se abre sin la
+  barra del navegador con anterior, siguiente y OK; arrastra la página para
+  ocultarlo.
+- **Un título que sigue a la vista.** Cuando el título de una página sube por
+  debajo de la barra superior, la barra lo muestra. Un interruptor da una vibración
+  bajo el dedo al cambiar.
+- **Menú deslizando.** Desliza desde el borde izquierdo para abrir la
+  navegación y de vuelta para cerrarla. El lienzo de workflows y todo lo que está
+  desplazado hacia un lado conservan su propio arrastre.
+- **Botones redondos y hojas.** Los botones de la barra superior son redondos y
+  flotan sobre la página, y su borde aparece solo cuando la página pasa por
+  debajo. Una hoja tiene el botón de cerrar a la izquierda y el título centrado.
+  Toca la línea sobre una respuesta, como «Worked for 12s · 3 steps», para abrir
+  sus pasos en una hoja, sobre una línea de tiempo.
 
 El formulario de acceso y el chat se ajustan al área visible sobre el teclado,
 incluidas la barra de estado y la zona de gestos. Los controles táctiles mantienen
