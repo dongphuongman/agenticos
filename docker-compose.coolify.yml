@@ -370,6 +370,10 @@ services:
       SANDBOXD_FILESYSTEM_GATEWAY_URL: ${API_URL:?API_URL is required}/api/v1/project-filesystem
       SANDBOXD_FILESYSTEM_EXPORT_IMAGE: ghcr.io/vstorm-co/sandboxd:0.3.0
       SANDBOXD_CONTAINER_TTL: "86400"
+      # An idle session keeps its slot under the per-tenant cap below until this
+      # closes it. 10 minutes rather than sandboxd's 30 frees slots sooner on a
+      # small host; the files stay and the next command reopens the session.
+      SANDBOXD_IDLE_TIMEOUT: ${SANDBOX_IDLE_TIMEOUT:-600}
       # Each session may take 2G; a small host runs out well before ten.
       SANDBOXD_MAX_SESSIONS_PER_TENANT: ${SANDBOX_MAX_SESSIONS:-2}
       SANDBOXD_NETWORK_MODE: none
