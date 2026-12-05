@@ -1,5 +1,5 @@
 ---
-source_sha: "dd71388ac2c5"
+source_sha: "f5440398632a"
 ---
 
 **Refresh models** im Anbieterkatalog lädt die Liste erneut und behält Suche und Auswahl bei. Bei gespeicherten Organisationsmodellen werden stattdessen die gespeicherten Profile neu geladen. Aktualisieren speichert kein Modell und startet keinen Agenten. Endpoint, Vault-Schlüssel, API-Typ und Region erscheinen entsprechend den Fähigkeiten des Anbieters; persönliche Abonnements verwenden die Einstellungen ihres verbundenen Kontos.
@@ -1159,9 +1159,10 @@ die die Liste zeigt.
 
 ## Büro { #office }
 
-**Büro** zeichnet die Agents der Organisation auf einer Etage, für Inhaber von
-`runs:view`. Ein Agent mit Arbeit sitzt am Schreibtisch, ein freier wartet in
-der Lounge. Das Licht am Schreibtisch und die Beschriftung über jeder Person
+**Büro** zeichnet die Agents der Organisation in einem zur Straße hin
+aufgeschnittenen Bürogebäude, für Inhaber von `runs:view`. Ein Agent mit Arbeit
+sitzt im ersten Stock am Schreibtisch, eine Teamleitung am Eckschreibtisch, ein
+freier wartet in der Lounge oder der Küche auf dem Zwischengeschoss. Das Licht am Schreibtisch und die Beschriftung über jeder Person
 zeigen den Zustand des Agents:
 
 | Zustand | Wann |

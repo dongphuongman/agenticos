@@ -1059,9 +1059,10 @@ or a session to its run lands on a row the list shows.
 
 ## Office { #office }
 
-**Office** draws the organization's agents on one floor, for a holder of
-`runs:view`. An agent with work sits at a desk, and an idle one waits in the
-lounge. The light on each desk and the label above each person show the agent's
+**Office** draws the organization's agents in an office building cut open
+from the street, for a holder of `runs:view`. An agent with work sits at a desk
+on the first floor, with a team lead at the corner desk, and an idle one waits
+in the lounge or the kitchen on the mezzanine. The light on each desk and the label above each person show the agent's
 state:
 
 | State | When |

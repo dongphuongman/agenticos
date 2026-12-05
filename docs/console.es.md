@@ -1,5 +1,5 @@
 ---
-source_sha: "dd71388ac2c5"
+source_sha: "f5440398632a"
 ---
 
 **Refresh models** en el catálogo del proveedor vuelve a obtener la lista y conserva la búsqueda y la selección. Junto a los modelos guardados de la organización, vuelve a cargar los perfiles guardados. Actualizar no guarda un modelo ni inicia un agente. Endpoint, clave de Vault, tipo de API y región aparecen según las capacidades del proveedor; las suscripciones personales utilizan los ajustes de su cuenta conectada.
@@ -1116,9 +1116,11 @@ borrador o una sesión a su run llega a una fila que la lista muestra.
 
 ## Oficina { #office }
 
-**Oficina** dibuja los agentes de la organización en una sola planta, para quien
-tenga `runs:view`. Un agente con trabajo se sienta en un escritorio, y uno libre
-espera en la sala de descanso. La luz de cada escritorio y la etiqueta sobre cada
+**Oficina** dibuja los agentes de la organización en un edificio de oficinas
+abierto en corte hacia la calle, para quien tenga `runs:view`. Un agente con
+trabajo se sienta en un escritorio de la primera planta, un líder de equipo en
+el escritorio de la esquina, y uno libre espera en la sala de descanso o en la
+cocina del entresuelo. La luz de cada escritorio y la etiqueta sobre cada
 persona muestran el estado del agente:
 
 | Estado | Cuándo |

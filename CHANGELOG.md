@@ -33,6 +33,7 @@ Two things are versioned separately from this file and worth knowing about:
 ### Changed
 
 - Office seats the agents a running run has delegated to at their desks while they work. A delegate's own run is recorded only when the delegating run ends, so a running run's heartbeat now records the delegations it has open. Previously a team lead's architect and backend developer sat idle in the lounge while they worked. The glass room's seat goes to the agent delegating on its own run, then to agents on their own runs, and only then to delegates; it used to go to whichever working agent's name sorted first, so a delegate could take the lead's seat.
+- Office draws a two-storey building cut open from the street instead of one flat floor: open-plan desks with a team lead's corner desk and a meeting room on the first floor, the lounge, kitchen and sandbox on a mezzanine, a glass lobby, and the street with its lamps. Screens show code in the colour of the agent's state, and the scene is lit with tone mapping and reflections, by day and by night.
 
 - The approvals sweep runs every five minutes instead of hourly, so a web chat run whose continuation was lost ends about 15 minutes after its decision rather than up to 75. Office keeps the toolbar on one row on a narrow floor and lifts agent labels that would cover each other in the lounge.
 

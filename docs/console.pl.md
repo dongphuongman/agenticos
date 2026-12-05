@@ -1,5 +1,5 @@
 ---
-source_sha: "dd71388ac2c5"
+source_sha: "f5440398632a"
 ---
 
 Selektor modeli utrzymuje nagłówek, karty dostawcy i wyszukiwarkę na miejscu, a listy modeli i dostawców przewijają się niezależnie. Zmiana karty dashboardu zachowuje krótkie przejście; wejście na dashboard ani przywrócenie historii przeglądarki nie animuje całego panelu. Karuzela avatarów w onboardingu pozostaje dostępna także obok wgranego zdjęcia, z wyjaśnieniem, że wybór koloru dotyczy avatara pokazywanego, gdy zdjęcie jest niedostępne.
@@ -1085,9 +1085,10 @@ szkicu albo z sesji do jej runa trafia na wiersz, który lista pokazuje.
 
 ## Biuro { #office }
 
-**Biuro** rysuje agenty organizacji na jednym piętrze, dla posiadacza
-`runs:view`. Agent, który ma pracę, siedzi przy biurku, a wolny czeka w strefie
-wypoczynku. Światło na biurku i etykieta nad postacią pokazują stan agenta:
+**Biuro** rysuje agenty organizacji w budynku biurowym przeciętym od strony
+ulicy, dla posiadacza `runs:view`. Agent, który ma pracę, siedzi przy biurku na
+pierwszym piętrze, lider zespołu przy biurku narożnym, a wolny czeka w strefie
+wypoczynku lub w kuchni na antresoli. Światło na biurku i etykieta nad postacią pokazują stan agenta:
 
 | Stan | Kiedy |
 | --- | --- |
