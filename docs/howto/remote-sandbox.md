@@ -1,3 +1,8 @@
+---
+title: "Run sandboxes on their own machine"
+description: "Move agents' code execution to a separate sandboxd host behind TLS and an IP allowlist, and register it as a docker connection beside the local one."
+---
+
 # Run sandboxes on their own machine
 
 Agents' commands run in containers that `sandboxd` starts. By default it runs on
@@ -38,10 +43,12 @@ well: each agent chooses its connection.
     - `SANDBOXD_TOKEN`: a new value from `openssl rand -hex 32`. Do not reuse
       the token of another sandbox.
     - `DOCKER_GID`: the output of `stat -c %g /var/run/docker.sock`.
-    - `SANDBOX_MAX_SESSIONS`: about one session for each 2 GB of free memory.
+    - `SANDBOX_MAX_SESSIONS`: the maximum running sessions across the host,
+      shared by all organizations. Allow up to 2 GiB each after leaving room
+      for the host and its services. The default is three.
 4. Keep sessions away from the cloud's metadata service. On a cloud VM, a
    session can otherwise ask `169.254.169.254` for the VM's own credentials.
-   Drop that traffic from containers before Docker forwards it:
+   For Docker using iptables, drop that traffic before Docker forwards it:
 
     ```bash
     sudo iptables -I DOCKER-USER -d 169.254.0.0/16 -j DROP
@@ -50,6 +57,12 @@ well: each agent chooses its connection.
     The rule is lost on reboot. Persist it with your distribution's tool, for
     example `iptables-persistent` on Debian and Ubuntu. On AWS, also require
     IMDSv2 with a hop limit of 1.
+
+    Docker using nftables has no `DOCKER-USER` chain. Follow
+    [Docker’s nftables firewall guide](https://docs.docker.com/engine/network/firewall-nftables/)
+    to block the same destination in a host forwarding chain. Disable the
+    metadata endpoint if the VM does not need it. Verify the block from a
+    network-enabled sandbox before running agents.
 5. Start it:
 
     ```bash
@@ -71,8 +84,9 @@ obtains the certificate for `SANDBOX_DOMAIN` and refuses every address outside
 1. In the console, open **Connections → Sandboxes** and add a connection.
 2. Choose `docker`, enter `https://` followed by `SANDBOX_DOMAIN`, and store
    `SANDBOXD_TOKEN` as its credential.
-3. The form checks the host before it saves. It reports an unreachable host, a
-   refused token or a host that allows no runtime.
+3. The form checks the host before it saves. It reports a host that does not
+   answer or a refused token, and offers the runtimes the host allows under
+   **Default runtime**.
 
 ## Choose where each agent runs
 
@@ -105,7 +119,8 @@ docker compose -f docker-compose.sandbox-host.yml up -d
 ```
 
 A host left on the old files keeps the old `sandboxd` and runtimes. The
-connection check then reports missing endpoints, or its sessions fail.
+connection check then reports missing endpoints, or its sessions fail. See
+[The service and the backend move together](../sandbox.md#the-service-and-the-backend-move-together).
 
 ## See also
 

@@ -1,5 +1,7 @@
 ---
-source_sha: "89cee546c709"
+source_sha: "ef29180cf46d"
+title: "Ejecutar los sandboxes en una máquina propia"
+description: "Lleva la ejecución de código de los agentes a un host sandboxd propio, tras TLS y una lista de IP permitidas, y regístralo como conexión docker."
 ---
 
 # Ejecutar los sandboxes en una máquina propia { #run-sandboxes-on-their-own-machine }
@@ -43,12 +45,13 @@ sandbox local: cada agente elige su conexión.
     - `SANDBOXD_TOKEN`: un valor nuevo de `openssl rand -hex 32`. No reutilices el
       token de otro sandbox.
     - `DOCKER_GID`: la salida de `stat -c %g /var/run/docker.sock`.
-    - `SANDBOX_MAX_SESSIONS`: aproximadamente una sesión por cada 2 GB de memoria
-      libre.
+    - `SANDBOX_MAX_SESSIONS`: el máximo de sesiones activas en el host, entre
+      todas las organizaciones. Reserva espacio para el host y sus servicios y
+      calcula hasta 2 GiB por sesión. El valor predeterminado es tres.
 4. Aleja las sesiones del servicio de metadatos de la nube. En una VM en la
    nube, una sesión podría pedir a `169.254.169.254` las credenciales de la
-   propia VM. Descarta ese tráfico de los contenedores antes de que Docker lo
-   reenvíe:
+   propia VM. Si Docker usa iptables, descarta ese tráfico antes de que Docker
+   lo reenvíe:
 
     ```bash
     sudo iptables -I DOCKER-USER -d 169.254.0.0/16 -j DROP
@@ -57,6 +60,12 @@ sandbox local: cada agente elige su conexión.
     La regla se pierde al reiniciar. Hazla persistente con la herramienta de tu
     distribución, por ejemplo `iptables-persistent` en Debian y Ubuntu. En AWS,
     exige además IMDSv2 con un límite de saltos de 1.
+
+    Con nftables, Docker carece de la cadena `DOCKER-USER`. Bloquea el mismo
+    destino en una cadena de reenvío del host según la
+    [guía de nftables de Docker](https://docs.docker.com/engine/network/firewall-nftables/).
+    Deshabilita el endpoint de metadatos si la VM puede prescindir de él. Verifica
+    el bloqueo desde un sandbox con red antes de ejecutar agentes.
 5. Inícialo:
 
     ```bash
@@ -78,8 +87,9 @@ dirección fuera de `SANDBOX_ALLOWED_IPS`.
 1. En la consola, abre **Connections → Sandboxes** y añade una conexión.
 2. Elige `docker`, escribe `https://` seguido de `SANDBOX_DOMAIN` y guarda
    `SANDBOXD_TOKEN` como su credencial.
-3. El formulario comprueba el host antes de guardar. Informa de un host
-   inaccesible, un token rechazado o un host que no permite ningún entorno.
+3. El formulario comprueba el host antes de guardar. Informa de un host que no
+   responde o de un token rechazado, y ofrece en **Default runtime** los
+   entornos que el host permite.
 
 ## Elegir dónde se ejecuta cada agente { #choose-where-each-agent-runs }
 
@@ -115,7 +125,8 @@ docker compose -f docker-compose.sandbox-host.yml up -d
 
 Un host que se queda con los archivos antiguos mantiene el `sandboxd` y los
 entornos antiguos. La comprobación de la conexión informa entonces de endpoints
-que faltan, o sus sesiones fallan.
+que faltan, o sus sesiones fallan. Consulta
+[El servicio y el backend van juntos](../sandbox.md#the-service-and-the-backend-move-together).
 
 ## Ver también { #see-also }
 

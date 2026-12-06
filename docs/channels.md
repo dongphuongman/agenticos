@@ -1600,9 +1600,8 @@ trigger's name. A personal chat is never offered — it is somebody's own.
 
 ## Google Chat { #google-chat }
 
-A Google Chat bot is a **Chat app** in a Google Cloud project, reached over HTTP
-and the Chat REST API rather than an SDK. It needs a Google Workspace account:
-Chat apps are not available to personal Gmail accounts.
+Register a standalone Chat app in a Google Cloud project with a Google Workspace
+account. Choose the setup for Chat apps that are not Google Workspace add-ons.
 
 1. In the Google Cloud console, pick or create a project, enable the **Google
    Chat API**, and create a **service account** in it. Add a **JSON key** to the
@@ -1614,7 +1613,9 @@ Chat apps are not available to personal Gmail accounts.
    **HTTP endpoint URL** as the connection, and paste the **HTTP endpoint URL**
    the bot's settings show. Set **Authentication Audience** to **HTTP endpoint
    URL** as well. Under *Visibility*, choose who in your domain may add the app.
-4. Add the app to a space, or message it directly.
+4. Publish the agent and bind it to the bot under **Channels → Bind agent** or
+   the agent's **Availability** tab. Add the Chat app to a space or open a direct
+   message with it.
 
 **Every event is verified before it is read.** Google signs each one with an
 OpenID Connect ID token: its signature is checked against the keys Google
@@ -1625,9 +1626,13 @@ any of these is a 401, before a field of the body is used. The *Project number*
 audience signs differently and is not accepted, so the audience must be the
 endpoint URL.
 
-The event is answered at once and the reply is posted through the Chat API as
-the service account: a run takes longer than the thirty seconds Chat waits for a
-synchronous answer.
+Use the public HTTPS endpoint shown in the bot settings. Its origin comes from
+`PUBLIC_BASE_URL`. Keep that endpoint dedicated to this app. If it changes,
+update the URL in Google Cloud so the webhook and token audience still agree.
+
+Ordinary messages are queued for the agent, and the reply is posted through the
+Chat API as the service account. Runs can continue past Chat's 30-second
+synchronous response window.
 
 | Where | When it answers |
 |---|---|
@@ -1635,11 +1640,12 @@ synchronous answer.
 | A space with threads | When it is @mentioned or its slash command is used, in the thread it was asked in — each thread its own conversation |
 | A space without threads | When it is @mentioned or its slash command is used. The space is one conversation |
 
-**Who is speaking** is the sender's Chat user ID, the same in every space. Where
-this deployment signs people in with Google — Google sign-in, or an OIDC issuer
-that is `https://accounts.google.com` — an unlinked Chat account is linked to the
-member who signs in with the address Google gives it, with no link to click;
-anywhere else the link flow applies as on every platform.
+Topics in an older grouped space also have separate conversations. A reply for
+a thread that is no longer available stays in the console.
+
+**Who is speaking** is the sender's Chat user ID. To use the bot as an
+AgenticOS member, send `/link` in a direct message and confirm in the console
+using your own account. This also applies when you sign in to AgenticOS with Google.
 
 **Approvals and questions are cards.** A press is decided as the member who
 pressed it, and the card is replaced with what was chosen. Answers are streamed
@@ -2147,13 +2153,14 @@ settings:
   thumbs-down. A press is the presser's rating of that run's answer, the same
   rating the console records, and pressing again changes it. A thumbs-down then
   asks **what was wrong?** in a Slack modal or a Mattermost dialog; the reply is
-  kept as the rating's comment. Telegram takes the thumbs without the question.
+  kept as the rating's comment. Telegram and Teams accept votes without opening
+  a comment form.
 
 **Mattermost does not require an AgenticOS account to rate.** The server-signed
 participant identity owns the vote. Each participant can change their vote;
 buttons stay available to everybody, and confirmation is private. A thumbs-down
-comment belongs to the same participant. Slack and Telegram retain their
-linked-member requirement; approving a tool call still requires membership.
+comment belongs to the same participant. Slack, Telegram and Teams require a
+linked member to rate. Approving a tool call still requires membership.
 Channel-authored ratings have a null `user_id` in API responses, rather than
 being attributed to the bot owner. Upgrade the database before enabling this
 version. A downgrade removes channel-authored ratings and keeps account votes.
@@ -2804,7 +2811,7 @@ every one of them.
 
 **Every word on any of these screens comes from `frontend/messages/en.json`.** English
 is the source language; `pl.json` and `de.json` hold only what has actually been
-translated - `src/i18n-request.ts` merges English underneath every locale, so a missing
+translated - `src/i18n.ts` merges English underneath every locale, so a missing
 translation renders English rather than the key. `make lint` runs `frontend/scripts/check-i18n.ts`, which
 fails both ways: on copy left in a component, and on a key a component reads that the
 catalog does not hold.

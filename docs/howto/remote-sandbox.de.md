@@ -1,5 +1,7 @@
 ---
-source_sha: "89cee546c709"
+source_sha: "ef29180cf46d"
+title: "Sandboxes auf einer eigenen Maschine betreiben"
+description: "Verlagern Sie die Codeausführung der Agents auf einen eigenen sandboxd-Host hinter TLS und einer IP-Allowlist und registrieren Sie ihn als docker-Verbindung."
 ---
 
 # Sandboxes auf einer eigenen Maschine betreiben { #run-sandboxes-on-their-own-machine }
@@ -44,11 +46,13 @@ kann bleiben: Jeder Agent wählt seine Verbindung.
     - `SANDBOXD_TOKEN`: ein neuer Wert aus `openssl rand -hex 32`. Verwenden Sie
       nicht den Token einer anderen Sandbox.
     - `DOCKER_GID`: die Ausgabe von `stat -c %g /var/run/docker.sock`.
-    - `SANDBOX_MAX_SESSIONS`: etwa eine Session je 2 GB freiem Speicher.
+    - `SANDBOX_MAX_SESSIONS`: die Höchstzahl laufender Sessions auf dem Host
+      über alle Organisationen hinweg. Rechnen Sie mit bis zu 2 GiB pro Session
+      und reservieren Sie Speicher für den Host und seine Dienste. Standard sind drei.
 4. Halten Sie Sessions vom Metadatendienst der Cloud fern. Auf einer Cloud-VM
    könnte eine Session sonst `169.254.169.254` nach den Zugangsdaten der VM
-   fragen. Verwerfen Sie diesen Verkehr aus Containern, bevor Docker ihn
-   weiterleitet:
+   fragen. Bei Docker mit iptables verwerfen Sie diesen Verkehr, bevor Docker
+   ihn weiterleitet:
 
     ```bash
     sudo iptables -I DOCKER-USER -d 169.254.0.0/16 -j DROP
@@ -57,6 +61,12 @@ kann bleiben: Jeder Agent wählt seine Verbindung.
     Die Regel geht beim Neustart verloren. Machen Sie sie mit dem Werkzeug Ihrer
     Distribution dauerhaft, zum Beispiel `iptables-persistent` unter Debian und
     Ubuntu. Verlangen Sie auf AWS zusätzlich IMDSv2 mit einem Hop-Limit von 1.
+
+    Docker mit nftables hat keine `DOCKER-USER`-Kette. Sperren Sie dasselbe Ziel
+    in einer Weiterleitungskette des Hosts nach der
+    [nftables-Anleitung von Docker](https://docs.docker.com/engine/network/firewall-nftables/).
+    Deaktivieren Sie den Metadatendienst, wenn die VM ihn nicht benötigt. Prüfen
+    Sie die Sperre aus einer Sandbox mit Netzwerkzugang, bevor Sie Agenten starten.
 5. Starten Sie sie:
 
     ```bash
@@ -79,8 +89,9 @@ von `SANDBOX_ALLOWED_IPS` mit 403 ab.
    Verbindung hinzu.
 2. Wählen Sie `docker`, geben Sie `https://` gefolgt von `SANDBOX_DOMAIN` ein und
    speichern Sie `SANDBOXD_TOKEN` als Zugangsdaten.
-3. Das Formular prüft den Host vor dem Speichern. Es meldet einen unerreichbaren
-   Host, einen abgelehnten Token oder einen Host, der keine Umgebung erlaubt.
+3. Das Formular prüft den Host vor dem Speichern. Es meldet einen Host, der nicht
+   antwortet, oder einen abgelehnten Token und bietet unter **Default runtime**
+   die Umgebungen an, die der Host erlaubt.
 
 ## Festlegen, wo jeder Agent läuft { #choose-where-each-agent-runs }
 
@@ -115,7 +126,8 @@ docker compose -f docker-compose.sandbox-host.yml up -d
 
 Ein Host mit den alten Dateien behält den alten `sandboxd` und die alten
 Umgebungen. Die Verbindungsprüfung meldet dann fehlende Endpunkte, oder seine
-Sessions schlagen fehl.
+Sessions schlagen fehl. Siehe
+[Dienst und Backend bewegen sich gemeinsam](../sandbox.md#the-service-and-the-backend-move-together).
 
 ## Siehe auch { #see-also }
 

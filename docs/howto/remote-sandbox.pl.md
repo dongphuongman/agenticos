@@ -1,5 +1,7 @@
 ---
-source_sha: "89cee546c709"
+source_sha: "ef29180cf46d"
+title: "Uruchamianie sandboxów na osobnej maszynie"
+description: "Przenieś wykonywanie kodu agentów na osobny host sandboxd za TLS i listą dozwolonych adresów IP, a potem zarejestruj go jako połączenie docker."
 ---
 
 # Uruchamianie sandboxów na osobnej maszynie { #run-sandboxes-on-their-own-machine }
@@ -42,10 +44,12 @@ wybiera swoje połączenie.
     - `SANDBOXD_TOKEN`: nowa wartość z `openssl rand -hex 32`. Nie używaj tokenu
       innego sandboxa.
     - `DOCKER_GID`: wynik `stat -c %g /var/run/docker.sock`.
-    - `SANDBOX_MAX_SESSIONS`: mniej więcej jedna sesja na każde 2 GB wolnej pamięci.
+    - `SANDBOX_MAX_SESSIONS`: maksymalna liczba działających sesji na hoście dla
+      wszystkich organizacji łącznie. Zostaw pamięć dla hosta i jego usług oraz do
+      2 GiB na sesję. Domyślna wartość to trzy.
 4. Odetnij sesje od usługi metadanych chmury. Na maszynie wirtualnej w chmurze
    sesja mogłaby inaczej poprosić `169.254.169.254` o poświadczenia samej
-   maszyny. Odrzucaj ten ruch z kontenerów, zanim Docker go przekaże:
+   maszyny. Gdy Docker używa iptables, odrzucaj ten ruch przed przekazaniem:
 
     ```bash
     sudo iptables -I DOCKER-USER -d 169.254.0.0/16 -j DROP
@@ -54,6 +58,12 @@ wybiera swoje połączenie.
     Reguła znika po restarcie. Utrwal ją narzędziem swojej dystrybucji, na
     przykład `iptables-persistent` w Debianie i Ubuntu. Na AWS wymagaj też
     IMDSv2 z limitem przeskoków 1.
+
+    Docker z nftables nie tworzy łańcucha `DOCKER-USER`. Zablokuj ten sam adres
+    w łańcuchu przekazywania ruchu na hoście zgodnie z
+    [instrukcją Dockera dla nftables](https://docs.docker.com/engine/network/firewall-nftables/).
+    Wyłącz usługę metadanych, jeśli maszyna może działać bez niej. Przed
+    uruchomieniem agentów zweryfikuj blokadę z sandboxa z dostępem do sieci.
 5. Uruchom:
 
     ```bash
@@ -75,8 +85,9 @@ spoza `SANDBOX_ALLOWED_IPS`.
 1. W konsoli otwórz **Connections → Sandboxes** i dodaj połączenie.
 2. Wybierz `docker`, wpisz `https://` i `SANDBOX_DOMAIN`, a jako poświadczenie
    zapisz `SANDBOXD_TOKEN`.
-3. Formularz sprawdza host przed zapisaniem. Zgłasza host nieosiągalny, odrzucony
-   token albo host, który nie dopuszcza żadnego środowiska.
+3. Formularz sprawdza host przed zapisaniem. Zgłasza host, który nie odpowiada,
+   albo odrzucony token, a w **Default runtime** proponuje środowiska, na które
+   host pozwala.
 
 ## Gdzie działa każdy agent { #choose-where-each-agent-runs }
 
@@ -109,7 +120,8 @@ docker compose -f docker-compose.sandbox-host.yml up -d
 
 Host ze starymi plikami zostaje przy starym `sandboxd` i starych środowiskach.
 Sprawdzenie połączenia zgłasza wtedy brakujące endpointy albo jego sesje
-kończą się błędem.
+kończą się błędem. Zobacz
+[Usługa i backend zmieniają się razem](../sandbox.md#the-service-and-the-backend-move-together).
 
 ## Zobacz też { #see-also }
 
