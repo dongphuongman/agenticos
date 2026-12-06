@@ -1497,6 +1497,7 @@
       "escToClose": "esc para fechar",
       "howMuchToBeAsked": "Quanto você quer ser consultado antes de uma ferramenta ser executada?",
       "label": "Controles do chat",
+      "moreActions": "Mais ações",
       "mode": {
         "follow_agent": "Seguir o agente",
         "approve_all": "Aprovar tudo",
@@ -1950,6 +1951,7 @@
       "forkOf": "Bifurcação de {title}",
       "hideApi": "Ocultar chats abertos pela API",
       "filters": "Filtrar e ordenar",
+      "listOptions": "Opções da lista de conversas",
       "show": "Mostrar",
       "backToActive": "Voltar para ativas",
       "age": {
@@ -4801,7 +4803,9 @@
     "endpointPrice": "Preço (USD por 1 milhão de tokens)",
     "endpointPriceHint": "Quanto este endpoint cobra pelo modelo, quando ninguém publica um preço para ele - um modelo auto-hospedado ou o nome próprio de um gateway. 0 se for gratuito. Sem preço, uma organização com orçamento mensal em dólares não pode gerar embeddings por um modelo sem preço publicado.",
     "editDetails": "Editar detalhes",
-    "editDetailsBody": "Mude o nome da base de conhecimento ou a sua descrição. Nada do que já está indexado é alterado."
+    "editDetailsBody": "Mude o nome da base de conhecimento ou a sua descrição. Nada do que já está indexado é alterado.",
+    "endpointPrice": "Preço (USD por 1 milhão de tokens)",
+    "endpointPriceHint": "Quanto este endpoint cobra pelo modelo, quando ninguém publica um preço para ele - um modelo auto-hospedado ou o nome próprio de um gateway. 0 se for gratuito. Sem preço, uma organização com orçamento mensal em dólares não pode gerar embeddings por um modelo sem preço publicado."
   },
   "knowledgeBases": {
     "active": "Ativa",
@@ -8823,7 +8827,7 @@
       "revokesEveryActiveSession": "Isso revoga todas as sessões ativas e também desconecta você deste dispositivo.",
       "saveChanges": "Salvar alterações",
       "saving2": "Salvando…",
-      "selfDeleteNotEnabled": "Autoexclusão não habilitada. Entre em contato com o suporte.",
+
       "sentInvitation": "Convite para organização",
       "sentInvitationTrigger": "Quando um membro convida um endereço de e-mail para uma organização.",
       "sentPasswordReset": "Redefinição de senha",
@@ -8843,7 +8847,7 @@
       "useStrongUniquePassword": "Use uma senha forte e exclusiva - 8+ caracteres, com letras maiúsculas e minúsculas e números.",
       "visibleTeammatesSharedOrganizations": "Visível para colegas de equipe em organizações compartilhadas.",
       "yesDeleteMyAccount": "Sim, excluir minha conta",
-      "yourConversationsKnowledgeBase": "Suas conversas, o conteúdo da base de conhecimento, as chaves de API e todos os dados pessoais serão excluídos permanentemente. As assinaturas ativas serão canceladas. Isso não pode ser desfeito.",
+      "yourConversationsKnowledgeBase": "Sua conta e sua organização pessoal serão excluídas permanentemente. Os registros das organizações compartilhadas são preservados. As credenciais privadas que você deixar no cofre de uma organização compartilhada ficarão disponíveis de acordo com as permissões desse cofre. Remova essas credenciais antes de excluir sua conta para mantê-las privadas.",
       "prefArtifactVersionPublished": "App atualizado",
       "prefArtifactVersionPublishedTrigger": "Um app que você acompanha recebe uma nova versão - republicada pelo seu agente ou restaurada por uma pessoa.",
       "prefResourceShared": "Compartilhado com você ou com seu grupo",
@@ -11851,7 +11855,7 @@
       "loading": "Verificando a conta escaneada"
     },
     "activity": {
-      "approvalTitle": "{agent} quer executar {tool}",
+      "approvalTitle": "{agent} aguarda sua aprovação",
       "anAgent": "Um agente",
       "approve": "Aprovar",
       "reject": "Rejeitar",

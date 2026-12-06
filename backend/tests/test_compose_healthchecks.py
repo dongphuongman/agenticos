@@ -41,8 +41,8 @@ COMPOSE_FILES = (
     "docker-compose-prod.yml",
 )
 
-# Stacks with no API or browser service of their own, which only the grace
-# check below applies to.
+# The grace check also covers the sandbox-only host, which has no API or browser
+# service for the checks that read COMPOSE_FILES.
 AWAITING_FILES = (*COMPOSE_FILES, "docker-compose.sandbox-host.yml")
 
 
@@ -82,6 +82,12 @@ class TestEveryAwaitedHealthcheckHasAGrace:
                 f"{file_name}: {name} is waited on with condition: service_healthy "
                 "and declares no start_period"
             )
+
+
+def test_the_remote_sandbox_limit_caps_the_whole_host() -> None:
+    environment = _services("docker-compose.sandbox-host.yml")["sandboxd"]["environment"]
+    assert environment["SANDBOXD_MAX_SESSIONS"] == "${SANDBOX_MAX_SESSIONS:-3}"
+    assert environment["SANDBOXD_MAX_SESSIONS_PER_TENANT"] == environment["SANDBOXD_MAX_SESSIONS"]
 
 
 def _function(name: str) -> str:

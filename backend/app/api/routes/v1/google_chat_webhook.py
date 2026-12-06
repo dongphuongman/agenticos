@@ -48,10 +48,8 @@ async def google_chat_events(bot_id: UUID, request: Request, bot_service: Channe
             request.headers.get("authorization"),
             audience=inbound_webhook_url("google_chat", bot_id),
         )
-    except GoogleChatAuthError as refused:
-        logger.warning(
-            "google_chat_event_refused", extra={"bot_id": str(bot_id), "why": str(refused)}
-        )
+    except GoogleChatAuthError:
+        logger.warning("google_chat_event_refused")
         raise HTTPException(status_code=401, detail="Unauthorized") from None
 
     event: dict[str, Any] = await request.json()

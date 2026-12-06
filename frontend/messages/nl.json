@@ -1497,6 +1497,7 @@
       "escToClose": "esc om te sluiten",
       "howMuchToBeAsked": "Wanneer wil je dat de agent je om goedkeuring vraagt voor een toolaanroep?",
       "label": "Chatbediening",
+      "moreActions": "Meer acties",
       "mode": {
         "follow_agent": "De agent volgen",
         "approve_all": "Alles goedkeuren",
@@ -1950,6 +1951,7 @@
       "forkOf": "Fork van {title}",
       "hideApi": "Chats verbergen die via de API zijn geopend",
       "filters": "Filteren en sorteren",
+      "listOptions": "Opties voor de chatlijst",
       "show": "Tonen",
       "backToActive": "Terug naar actief",
       "age": {
@@ -4801,7 +4803,9 @@
     "endpointPrice": "Prijs (USD per 1 mln tokens)",
     "endpointPriceHint": "Wat dit endpoint voor het model rekent, als niemand er een prijs voor publiceert - een zelf gehost model of de eigen naam van een gateway. 0 als het gratis is. Zonder prijs kan een organisatie met een maandelijks dollarbudget niet embedden via een model zonder gepubliceerde prijs.",
     "editDetails": "Details bewerken",
-    "editDetailsBody": "Wijzig de naam of de beschrijving van de kennisbank. Wat al geïndexeerd is, blijft ongewijzigd."
+    "editDetailsBody": "Wijzig de naam of de beschrijving van de kennisbank. Wat al geïndexeerd is, blijft ongewijzigd.",
+    "endpointPrice": "Prijs (USD per 1 mln tokens)",
+    "endpointPriceHint": "Wat dit endpoint voor het model rekent, als niemand er een prijs voor publiceert - een zelf gehost model of de eigen naam van een gateway. 0 als het gratis is. Zonder prijs kan een organisatie met een maandelijks dollarbudget niet embedden via een model zonder gepubliceerde prijs."
   },
   "knowledgeBases": {
     "active": "Actief",
@@ -8823,7 +8827,7 @@
       "revokesEveryActiveSession": "Dit trekt elke actieve sessie in en logt je ook op dit apparaat uit.",
       "saveChanges": "Wijzigingen opslaan",
       "saving2": "Opslaan…",
-      "selfDeleteNotEnabled": "Zelf verwijderen is niet ingeschakeld. Neem contact op met support.",
+
       "sentInvitation": "Uitnodiging voor een organisatie",
       "sentInvitationTrigger": "Wanneer een lid een e-mailadres uitnodigt voor een organisatie.",
       "sentPasswordReset": "Wachtwoord resetten",
@@ -8843,7 +8847,7 @@
       "useStrongUniquePassword": "Gebruik een sterk, uniek wachtwoord - 8+ tekens, hoofdletters en kleine letters, cijfers.",
       "visibleTeammatesSharedOrganizations": "Zichtbaar voor teamgenoten in gedeelde organisaties.",
       "yesDeleteMyAccount": "Ja, verwijder mijn account",
-      "yourConversationsKnowledgeBase": "Je gesprekken, inhoud van kennisbanken, API-sleutels en alle persoonlijke gegevens worden definitief verwijderd. Actieve abonnementen worden opgezegd. Dit kan niet ongedaan worden gemaakt.",
+      "yourConversationsKnowledgeBase": "Je account en persoonlijke organisatie worden definitief verwijderd. Gegevens van gedeelde organisaties blijven bewaard. Privé-inloggegevens die je in de kluis van een gedeelde organisatie achterlaat, worden beschikbaar volgens de rechten van die kluis. Verwijder deze inloggegevens uit de kluis voordat je je account verwijdert om ze privé te houden.",
       "prefArtifactVersionPublished": "App bijgewerkt",
       "prefArtifactVersionPublishedTrigger": "Een app die je volgt, krijgt een nieuwe versie - opnieuw gepubliceerd door zijn agent of hersteld door een persoon.",
       "prefResourceShared": "Gedeeld met jou of je groep",
@@ -11851,7 +11855,7 @@
       "loading": "Het gescande account controleren"
     },
     "activity": {
-      "approvalTitle": "{agent} wil {tool} uitvoeren",
+      "approvalTitle": "{agent} wacht op je goedkeuring",
       "anAgent": "Een agent",
       "approve": "Goedkeuren",
       "reject": "Afwijzen",

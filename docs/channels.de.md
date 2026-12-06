@@ -1,5 +1,5 @@
 ---
-source_sha: "e1d7f63debd0"
+source_sha: "17cae7b4b5e7"
 ---
 
 # Einen Agent dorthin bringen, wo die Menschen schon sind { #putting-an-agent-where-people-already-are }
@@ -1759,9 +1759,9 @@ gehört jemandem.
 
 ## Google Chat { #google-chat }
 
-Ein Google-Chat-Bot ist eine **Chat-App** in einem Google-Cloud-Projekt, erreicht
-über HTTP und die Chat-REST-API statt über ein SDK. Er braucht ein Google-Workspace-Konto:
-Chat-Apps stehen privaten Gmail-Konten nicht zur Verfügung.
+Registrieren Sie eine eigenständige Chat-App in einem Google-Cloud-Projekt mit einem
+Google-Workspace-Konto. Wählen Sie die Konfiguration für Chat-Apps, die keine
+Google-Workspace-Add-ons sind.
 
 1. Wählen oder erstellen Sie in der Google Cloud Console ein Projekt, aktivieren
    Sie die **Google Chat API** und legen Sie darin ein **Dienstkonto** an. Fügen
@@ -1775,7 +1775,9 @@ Chat-Apps stehen privaten Gmail-Konten nicht zur Verfügung.
    **HTTP-Endpunkt-URL** ein, die die Einstellungen des Bots zeigen. Setzen Sie
    auch **Authentication Audience** auf **HTTP endpoint URL**. Wählen Sie unter
    *Visibility*, wer in Ihrer Domain die App hinzufügen darf.
-4. Fügen Sie die App einem Bereich hinzu oder schreiben Sie ihr direkt.
+4. Veröffentlichen Sie den Agenten und verknüpfen Sie ihn unter **Kanäle →
+   Agenten verknüpfen** oder im Tab **Verfügbarkeit** mit dem Bot. Fügen Sie die
+   Chat-App einem Bereich hinzu oder öffnen Sie eine Direktnachricht.
 
 **Jedes Ereignis wird geprüft, bevor es gelesen wird.** Google signiert jedes mit
 einem OpenID-Connect-ID-Token: Die Signatur wird gegen die Schlüssel geprüft,
@@ -1787,9 +1789,14 @@ dieser Prüfungen nicht besteht, erhält 401, bevor ein Feld des Inhalts verwend
 wird. Die Zielgruppe *Project number* signiert anders und wird nicht akzeptiert;
 die Zielgruppe muss daher die Endpunkt-URL sein.
 
-Das Ereignis wird sofort beantwortet, und die Antwort wird über die Chat API als
-Dienstkonto gepostet: Ein Run dauert länger als die dreißig Sekunden, die Chat
-auf eine synchrone Antwort wartet.
+Verwenden Sie den öffentlichen HTTPS-Endpunkt aus den Bot-Einstellungen.
+Sein Ursprung wird aus `PUBLIC_BASE_URL` gebildet. Verwenden Sie diesen Endpunkt
+nur für diese App. Ändern Sie den Endpunkt auch in Google Cloud, damit Webhook
+und Token-Audience weiterhin übereinstimmen.
+
+Nachrichten werden für den Agenten in eine Warteschlange gestellt. Die Antwort
+postet das Dienstkonto über die Chat API. Dadurch kann der Run länger als das
+30-Sekunden-Zeitfenster für synchrone Antworten dauern.
 
 | Wo | Wann er antwortet |
 |---|---|
@@ -1797,12 +1804,12 @@ auf eine synchrone Antwort wartet.
 | Ein Bereich mit Threads | Wenn er @erwähnt oder sein Slash-Befehl verwendet wird, im Thread, in dem gefragt wurde — jeder Thread eine eigene Unterhaltung |
 | Ein Bereich ohne Threads | Wenn er @erwähnt oder sein Slash-Befehl verwendet wird. Der Bereich ist eine Unterhaltung |
 
-**Wer spricht**, ist die Chat-Benutzer-ID des Absenders, in jedem Bereich
-dieselbe. Wo diese Bereitstellung Personen mit Google anmeldet — über die
-Google-Anmeldung oder einen OIDC-Aussteller `https://accounts.google.com` —,
-wird ein nicht verknüpftes Chat-Konto ohne Klick auf einen Link mit dem Mitglied
-verknüpft, das sich mit der von Google genannten Adresse anmeldet; überall sonst
-gilt der Verknüpfungsablauf wie auf jeder Plattform.
+Auch Themen in älteren gruppierten Bereichen haben getrennte Unterhaltungen.
+Die Antwort auf einen nicht mehr verfügbaren Thread bleibt in der Konsole.
+
+**Wer spricht**, ergibt sich aus der Chat-Benutzer-ID des Absenders. Senden
+Sie `/link` in einer Direktnachricht und bestätigen Sie die Verknüpfung in der
+Konsole mit Ihrem eigenen AgenticOS-Konto. Das gilt auch bei der Anmeldung mit Google.
 
 **Freigaben und Fragen sind Karten.** Ein Klick wird als das Mitglied
 entschieden, das geklickt hat, und die Karte wird durch die getroffene Wahl
@@ -2372,14 +2379,14 @@ Bots schaltbar:
   Person, dieselbe Bewertung, die die Konsole speichert, und erneutes Drücken
   ändert sie. Ein Daumen runter fragt dann **was war falsch?** in einem Slack-Modal
   oder Mattermost-Dialog; die Antwort wird als Kommentar der Bewertung gespeichert.
-  Telegram nimmt die Daumen ohne die Frage.
+  Telegram und Teams nehmen Bewertungen an, ohne ein Kommentarformular zu öffnen.
 
 **Bewertungen in Mattermost benötigen kein AgenticOS-Konto.** Die vom Server
 signierte Teilnehmeridentität ist der Autor. Jeder kann seine Stimme ändern;
 die Schaltflächen bleiben für andere verfügbar, die Bestätigung ist privat.
-Ein Kommentar zur negativen Bewertung gehört demselben Teilnehmer. Slack und
-Telegram verlangen weiterhin eine verknüpfte Mitgliedschaft; auch die Freigabe
-eines Werkzeugaufrufs erfordert sie. Kanalbewertungen liefern `user_id: null`
+Ein Kommentar zur negativen Bewertung gehört demselben Teilnehmer. In Slack,
+Telegram und Teams setzt die Bewertung ein verknüpftes Mitgliedskonto voraus.
+Auch die Freigabe eines Werkzeugaufrufs erfordert die Mitgliedschaft. Kanalbewertungen liefern `user_id: null`
 in der API statt einer Zuordnung zum Bot-Eigentümer. Aktualisiere die Datenbank
 vor dem Start dieser Version. Ein Downgrade entfernt Kanalbewertungen und
 behält Kontobewertungen.
@@ -3119,7 +3126,7 @@ abgerundete Füllung darum kämpft gegen jedes einzelne davon.
 
 **Jedes Wort auf jedem dieser Bildschirme kommt aus
 `frontend/messages/en.json`.** Englisch ist die Ausgangssprache; `pl.json`
-und `de.json` enthalten nur, was tatsächlich übersetzt wurde - `src/i18n-request.ts` legt
+und `de.json` enthalten nur, was tatsächlich übersetzt wurde - `src/i18n.ts` legt
 Englisch unter jedes Locale, sodass eine fehlende Übersetzung Englisch rendert
 statt des Schlüssels. `make lint` führt `frontend/scripts/check-i18n.ts` aus, das in beide
 Richtungen fehlschlägt: bei Text, der in einer Komponente stehen geblieben ist, und
