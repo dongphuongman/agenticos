@@ -563,6 +563,7 @@ if (prefs.vstyle === 'babble') prefs.vstyle = 'animal', prefs.vstyleChosen = tru
 if (prefs.vstyle === 'cartoon' && prefs.voiceOffer === 'no') delete prefs.voiceOffer;
 if (prefs.vstyle === 'sims' && prefs.vstyleChosen) prefs.vstyle = 'animal';
 if (prefs.vstyle !== 'animal' || !prefs.vstyleChosen) prefs.vstyle = 'kokoro';
+prefs.vstyle = 'browser';   /* Nexa: no voice server, and the style picker is hidden, so the lines are read by the browser's own voices (speechSynthesis); a language with no installed voice is murmured */
 if (!prefs.notifyChosen) prefs.notify = true;   // “tell me when the agents are done” is on unless the person chose otherwise
 let prefsTimer = null;
 let shareWas = prefs.shareUsage, updWas = prefs.updateNotice;   // the usage answer as last saved: when it changes, savePrefs dates it, and the server keeps the newest (another page may write older settings)
@@ -1183,6 +1184,7 @@ const RADIO = {   // live web radio through WebAudio (so it can be faded when ag
   },
 };
 const synth = window.speechSynthesis;
+if (synth) synth.getVoices();   // Chrome loads its voice list only once asked, and answers empty until then: asked here, it is ready by the first line
 const estMs = (text) => Math.min(9000, 900 + text.length * 42) / spd();
 
 const NOVELTY = /grandma|grandpa|rocko|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|albert|fred|junior|kathy|ralph|hysterical|deranged|pipe/i;
@@ -1234,7 +1236,7 @@ const TTS = {
     const end = () => { this.busy = false; this.pump(); }; this.buf(j.text, j.voice, j.rate, true).then(end, end);
   },
 };
-const babbles = () => prefs.vstyle !== 'kokoro' || TTS.engine !== 'kokoro';
+const babbles = () => prefs.vstyle !== 'browser' && (prefs.vstyle !== 'kokoro' || TTS.engine !== 'kokoro');
 const natOnly = (lo) => NATURAL.has(lo) && lo === CALL(), noNatural = (lo) => natOnly(lo) && !TTS.pool[lo].some((v) => TTS.kv.has(v));   // a call held in German, Danish, Japanese or Korean: its lines are said by the natural voices of that language or babbled, never by a system voice   // babble: by choice (Animal Crossing), or because the real voices are not there yet (not installed, downloading, loading, stopped). A system voice only reads a line of a language the model lacks
 // The lines to come are synthesized ahead of time, so that a voice starts with its line and not a second later. What is made must be what will be asked for: the same text (the lead-in, the part
 // that is read when the call is behind), the same voice and the same rate. So this follows what run() will do with the next events if nothing else arrives before then: how it groups them
@@ -1413,9 +1415,9 @@ async function speakLine(text, p, primary, token, lo = voiceLang(text), always =
   if (p.id === 'user' && S.live && !prefs.voiceYou) return sleep(estMs(text));
   if (AUD.calm() || !prefs.voice) { if (!AUD.calm() && prefs.office) AUD.murmur(0.5 + (p.vi % 5) / 10, estMs(text) / 1000); return sleep(estMs(text)); }
   if (S.hurry && !always) return sleep(estMs(text));
-  const bab = babbles() || noNatural(lo); if (bab && AUD.ctx) { try { await speakBabble(text, p, primary ? 1 : 0.5, token); return; } catch {} }
+  const bab = babbles() || (prefs.vstyle !== 'browser' && noNatural(lo)); if (bab && AUD.ctx) { try { await speakBabble(text, p, primary ? 1 : 0.5, token); return; } catch {} }
   if (!bab && TTS.server && AUD.ctx) { try { await speakServer(text, p, primary ? 1 : 0.5, token, lo); return; } catch {} }
-  if (!bab && primary && synth && !EMBED && !natOnly(lo) && (await speakBrowser(text, p, token, lo))) return;
+  if (!bab && primary && synth && (prefs.vstyle === 'browser' || (!EMBED && !natOnly(lo))) && (await speakBrowser(text, p, token, lo))) return;   // Nexa frames the page in the console's own origin, where the browser's voice works
   if (token !== S.token) return;   // paused while a voice was being tried: no mumble after the fact
   const ms = estMs(text), o = AUD.murmur(0.5 + (p.vi % 5) / 10, ms / 1000); captionRun(p.id, text, ms);
   return o ? new Promise((res) => { o.addEventListener('ended', res); setTimeout(res, ms + 500); }) : sleep(ms);   // the mumble that stands in for a voice: the line ends with it, also when Pause stops it
@@ -3958,7 +3960,7 @@ $('#eDemo').onclick = async () => { await setMode('demo'); if (S.demo && !S.play
 // The mute button and its M key are left to themselves: they turn the sound on too (toggleMute), instead of the click turning it on and the button turning it straight off again.
 function joinSound() {
   if (!S.hush) return; S.hush = false; $('#gate').classList.remove('on'); claimAudio(); AUD.init(); AUD.apply(); applyMute(); syncUI();
-  if (synth && !EMBED) { try { synth.speak(new SpeechSynthesisUtterance('')); } catch {} }   // unlock browser speech
+  if (synth && (!EMBED || prefs.vstyle === 'browser')) { try { synth.speak(new SpeechSynthesisUtterance('')); } catch {} }   // unlock browser speech
 }
 $('#gB').onclick = joinSound;
 addEventListener('pointerdown', (e) => { if (S.hush && !(e.target.closest && e.target.closest('#bMute'))) joinSound(); }, true);
