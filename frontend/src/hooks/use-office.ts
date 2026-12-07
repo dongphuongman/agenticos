@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   ACTIVE_STATUSES,
@@ -14,6 +14,8 @@ import { usePermissions } from "./use-permissions";
 import { useApprovals, useRuns } from "./use-runs";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+/** The API's largest page: the default 50 let a busy day's newer completions push failures out. */
+const PAGE = 100;
 
 /**
  * The office's reading of the organization: who is working, waiting, stuck or
@@ -32,8 +34,6 @@ export function useOffice(): {
   const { can } = usePermissions();
   const canRuns = can(Perm.runsView);
   const canDecide = can(Perm.approvalsDecide);
-  // Fixed for the page's life, so the query key does not change every render.
-  const [since] = useState(() => new Date(Date.now() - DAY_MS).toISOString());
   // The clock the states are read against: a parked run turns stuck, and a
   // finished one idle, with nothing new fetched.
   const [now, setNow] = useState(() => Date.now());
@@ -46,32 +46,57 @@ export function useOffice(): {
     statuses: ACTIVE_STATUSES,
     enabled: canRuns,
     refetchIntervalMs: 10_000,
+    limit: PAGE,
   });
-  const recent = useRuns(undefined, {
-    statuses: [...PROBLEM_STATUSES, "completed"],
-    startedFrom: since,
+  // Failures apart from completions, newest first: in one list, a day's newer
+  // completions pushed older failures off the page and out of the count.
+  const problems = useRuns(undefined, {
+    statuses: PROBLEM_STATUSES,
     enabled: canRuns,
     refetchIntervalMs: 30_000,
+    limit: PAGE,
+  });
+  const finished = useRuns(undefined, {
+    statuses: ["completed"],
+    enabled: canRuns,
+    refetchIntervalMs: 30_000,
+    limit: PAGE,
   });
   const queue = useApprovals({ enabled: canDecide });
   const { agents } = useAgents({ enabled: can(Perm.agentsView) });
 
   const wholeQueue =
     canDecide && !queue.isLoading && !queue.error && queue.total <= queue.approvals.length;
-  const pending = wholeQueue ? new Set(queue.approvals.map((a) => a.run_id)) : null;
+  const approvals = queue.approvals;
+  // Read once per change of what it is read from, not on every render: the
+  // scene resets its desks whenever the reading is a new object.
+  const reading = useMemo(
+    () =>
+      readOffice(
+        agents.map((agent) => ({ id: agent.id, name: agent.name })),
+        [
+          ...active.runs,
+          // The last day, read against the moving clock rather than a window
+          // fixed in the query, so a tab left open overnight still means today
+          // and the query key never changes under it.
+          ...[...problems.runs, ...finished.runs].filter(
+            (run) => run.started_at !== null && Date.parse(run.started_at) >= now - DAY_MS,
+          ),
+        ],
+        wholeQueue ? new Set(approvals.map((a) => a.run_id)) : null,
+        now,
+      ),
+    [agents, active.runs, problems.runs, finished.runs, wholeQueue, approvals, now],
+  );
 
   return {
-    reading: readOffice(
-      agents.map((agent) => ({ id: agent.id, name: agent.name })),
-      [...active.runs, ...recent.runs],
-      pending,
-      now,
-    ),
-    isLoading: active.isLoading || recent.isLoading,
-    error: active.error ?? recent.error,
+    reading,
+    isLoading: active.isLoading || problems.isLoading || finished.isLoading,
+    error: active.error ?? problems.error ?? finished.error,
     refetch: () => {
       void active.refetch();
-      void recent.refetch();
+      void problems.refetch();
+      void finished.refetch();
     },
   };
 }

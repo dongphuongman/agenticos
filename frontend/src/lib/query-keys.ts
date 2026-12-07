@@ -472,6 +472,7 @@ export const qk = {
         agentVersionId?: string;
         isTest?: boolean;
         skip?: number;
+        limit?: number;
       } = {},
     ) =>
       [
@@ -493,6 +494,7 @@ export const qk = {
         opts.agentVersionId ?? "any-version",
         opts.isTest ?? "tests-included",
         opts.skip ?? 0,
+        ...(opts.limit === undefined ? [] : ["limit", opts.limit]),
         ...(opts.triggerId ? ["trigger", opts.triggerId] : []),
       ] as const,
     detail: (id: string) => ["runs", id] as const,

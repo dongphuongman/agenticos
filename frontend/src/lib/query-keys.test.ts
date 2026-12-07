@@ -183,6 +183,9 @@ describe("the query key factory", () => {
     expect(qk.runs.list({ rated: "down" })).not.toEqual(qk.runs.list());
     // Test runs, the rest and both are three answers over one window (#2074).
     expect(qk.runs.list({ isTest: true })).not.toEqual(qk.runs.list({ isTest: false }));
+    // A 100-row page is not the default 50-row one, and an unset limit keeps the old key.
+    expect(qk.runs.list({ limit: 100 })).not.toEqual(qk.runs.list());
+    expect(qk.runs.list()).not.toContain("limit");
   });
 
   it("keys a run's transcript apart from the run row it belongs to", () => {

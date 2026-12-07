@@ -84,6 +84,8 @@ export function useRuns(
     isTest?: boolean;
     /** Rows to skip - the pager's, always a multiple of the page size. */
     skip?: number;
+    /** Page size; the API's default is 50 and its ceiling 100. */
+    limit?: number;
   },
 ) {
   const {
@@ -104,6 +106,7 @@ export function useRuns(
     agentVersionId,
     isTest,
     skip,
+    limit,
   } = options ?? {};
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: qk.runs.list({
@@ -125,6 +128,7 @@ export function useRuns(
       agentVersionId,
       isTest,
       skip,
+      limit,
     }),
     queryFn: () => {
       const params: Record<string, string> = {};
@@ -132,6 +136,7 @@ export function useRuns(
         params.agent_id = agentId;
         params.include_delegations = "true";
       }
+      if (limit !== undefined) params.limit = String(limit);
       if (startedFrom) params.started_from = startedFrom;
       if (startedTo) params.started_to = startedTo;
       if (orderBy && orderBy !== "started_at") params.order_by = orderBy;

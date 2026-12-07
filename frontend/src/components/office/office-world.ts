@@ -69,6 +69,8 @@ const STATE_COLOR: Record<AgentState, string> = {
 const SHIRTS = [0x2f4a7a, 0x9fb8d6, 0xe8e6e1, 0x5b6470, 0x3d5a80, 0x7a3b3b, 0x26262b, 0xc8b49a];
 const SKIN = [0xe6be9a, 0xd29c74, 0xb5835a, 0x8d5a3b, 0xf0cfb0];
 const HAIR = [0x2b1d14, 0x16120f, 0x3a2618, 0x5a3b22, 0x111111, 0x7a5a3a];
+/** The rate the idle animations are drawn at while nothing else moves. */
+const AMBIENT_FPS = 30;
 
 /** The first floor's surface, where the desks are. */
 const F1 = 3.75;
@@ -132,6 +134,8 @@ interface Person {
   at: THREE.Vector3;
   ry: number;
   html: string;
+  /** What this person alone uses: the shared body geometries outlive them. */
+  own: { dispose(): void }[];
 }
 
 export function createOfficeWorld(
@@ -901,6 +905,11 @@ export function createOfficeWorld(
     const skin = mat(SKIN[hash(name) % SKIN.length] ?? 0xe6be9a, { roughness: 0.6 });
     const hair = mat(HAIR[hash(name + id) % HAIR.length] ?? 0x111111, { roughness: 0.7 });
     const leg = pants[k % pants.length] ?? dark;
+    const own: { dispose(): void }[] = [shirt, skin, hair];
+    const mine = <T extends { dispose(): void }>(thing: T): T => {
+      own.push(thing);
+      return thing;
+    };
     const legs = [-0.11, 0.11].map((x) => {
       const p = new THREE.Group();
       p.position.set(x, 0, 0);
@@ -915,17 +924,17 @@ export function createOfficeWorld(
       const p = new THREE.Group();
       p.position.set(x, 0.6, 0);
       part(arm, shirt, 0, -0.26, 0, p);
-      part(new THREE.SphereGeometry(0.06, 8, 6), skin, 0, -0.55, 0, p);
+      part(mine(new THREE.SphereGeometry(0.06, 8, 6)), skin, 0, -0.55, 0, p);
       hip.add(p);
       return p;
     });
     const head = new THREE.Group();
     head.position.y = 0.84;
     hip.add(head);
-    part(new THREE.CylinderGeometry(0.06, 0.07, 0.12, 8), skin, 0, -0.12, 0, head);
+    part(mine(new THREE.CylinderGeometry(0.06, 0.07, 0.12, 8)), skin, 0, -0.12, 0, head);
     part(headGeo, skin, 0, 0.04, 0, head);
     const cap = part(
-      new THREE.SphereGeometry(0.17, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2),
+      mine(new THREE.SphereGeometry(0.17, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2)),
       hair,
       0,
       0.06,
@@ -952,6 +961,7 @@ export function createOfficeWorld(
       at: new THREE.Vector3(0, 0, 9),
       ry: 0,
       html: "",
+      own,
     };
   };
 
@@ -1003,7 +1013,13 @@ export function createOfficeWorld(
     renderer.setSize(w, h, false);
     composer.setSize(w, h);
   };
-  const ro = new ResizeObserver(size);
+  // Set by whatever changes the picture without moving anything, so the next
+  // frame is drawn even when the scene is otherwise still.
+  let dirty = true;
+  const ro = new ResizeObserver(() => {
+    size();
+    dirty = true;
+  });
   ro.observe(host);
   size();
 
@@ -1084,9 +1100,39 @@ export function createOfficeWorld(
   let last = performance.now();
   let clk = 0;
   let lastZoom = -1;
+  let lastDraw = 0;
+  let walkers = false;
   const reduce = options.reducedMotion;
   const target = new THREE.Vector3();
+  const onControls = () => {
+    dirty = true;
+  };
+  ctl.addEventListener("change", onControls);
+  /**
+   * Draws on demand. Bloom over the whole canvas is the page's main cost, so a
+   * frame is drawn at the display's rate only while something moves - a walk,
+   * the camera, the day turning - at AMBIENT_FPS while only the idle animations
+   * (the car, typing, a blinking rack) run, and with reduced motion not at all
+   * until something changes.
+   */
   const tick = (now: number) => {
+    raf = requestAnimationFrame(tick);
+    // The camera first, so the labels below are placed for the frame drawn.
+    if (aim) {
+      ctl.target.lerp(aim.target, 0.12);
+      cam.zoom += (aim.zoom - cam.zoom) * 0.12;
+      if (aim.pos) cam.position.lerp(aim.pos, 0.12);
+      cam.updateProjectionMatrix();
+      if (Math.abs(aim.zoom - cam.zoom) < 0.01 && ctl.target.distanceTo(aim.target) < 0.02)
+        aim = null;
+      dirty = true;
+    }
+    if (ctl.update()) dirty = true;
+    const moving = dirty || walkers || dn !== dnAim;
+    if (!moving && (reduce || now - lastDraw < 1000 / AMBIENT_FPS)) return;
+    dirty = false;
+    lastDraw = now;
+    walkers = false;
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     clk += dt;
@@ -1104,6 +1150,7 @@ export function createOfficeWorld(
       if (Math.abs(p.at.y - to.y) > 0.01) p.at.copy(target);
       const gap = p.at.distanceTo(target);
       const walking = gap > 0.05 && !reduce;
+      walkers ||= walking;
       if (walking) {
         const step = Math.min(gap, dt * 3.2);
         const dir = target.clone().sub(p.at).normalize();
@@ -1164,23 +1211,13 @@ export function createOfficeWorld(
       const lap = (clk * 0.03) % 1;
       car.position.set(-48 + lap * 96, -0.15, 16.2);
     }
-    if (aim) {
-      ctl.target.lerp(aim.target, 0.12);
-      cam.zoom += (aim.zoom - cam.zoom) * 0.12;
-      if (aim.pos) cam.position.lerp(aim.pos, 0.12);
-      cam.updateProjectionMatrix();
-      if (Math.abs(aim.zoom - cam.zoom) < 0.01 && ctl.target.distanceTo(aim.target) < 0.02)
-        aim = null;
-    }
     labels.classList.toggle("office-far", cam.zoom < 1.6);
     const percent = Math.round(cam.zoom * 100);
     if (percent !== lastZoom) {
       lastZoom = percent;
       options.onZoom(percent);
     }
-    ctl.update();
     composer.render();
-    raf = requestAnimationFrame(tick);
   };
   raf = requestAnimationFrame(tick);
 
@@ -1202,6 +1239,7 @@ export function createOfficeWorld(
       for (const [id, p] of people) {
         if (keep.has(id)) continue;
         scene.remove(p.g);
+        for (const thing of p.own) thing.dispose();
         p.pill.remove();
         people.delete(id);
       }
@@ -1214,12 +1252,14 @@ export function createOfficeWorld(
       }
       for (const set of deskScreens) for (const sc of set) sc.color.setRGB(...STATE_LIGHT.idle);
       placed = next;
+      dirty = true;
     },
     setMode(day, now = false) {
       dnAim = day ? 1 : 0;
       if (now || reduce) {
         dn = dnAim;
         paint();
+        dirty = true;
       }
     },
     focus(where) {
@@ -1236,16 +1276,21 @@ export function createOfficeWorld(
     },
     setLabelsVisible(visible) {
       labels.style.display = visible ? "" : "none";
+      dirty = true;
     },
     select(id) {
       selected = id;
+      dirty = true;
     },
     dispose() {
       cancelAnimationFrame(raf);
       ro.disconnect();
       renderer.domElement.removeEventListener("pointerdown", onDown);
       renderer.domElement.removeEventListener("pointerup", onUp);
+      ctl.removeEventListener("change", onControls);
       ctl.dispose();
+      // The composer frees only its own buffers; each pass holds targets too.
+      for (const pass of composer.passes) pass.dispose();
       composer.dispose();
       scene.traverse((o) => {
         if (o instanceof THREE.Mesh) {
@@ -1260,6 +1305,9 @@ export function createOfficeWorld(
       envMap.dispose();
       pmrem.dispose();
       renderer.dispose();
+      // dispose() keeps the GL context; browsers allow only a few at a time, and
+      // every visit to the office would otherwise hold one more until collected.
+      renderer.forceContextLoss();
       renderer.domElement.remove();
       labels.replaceChildren();
     },

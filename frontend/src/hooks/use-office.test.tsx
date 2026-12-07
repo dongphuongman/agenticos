@@ -18,12 +18,14 @@ vi.mock("./use-permissions", () => ({
   usePermissions: () => ({ can: (perm: string) => held.has(perm) }),
 }));
 
+const HOUR = 60 * 60 * 1000;
+const at = (ago: number) => new Date(Date.now() - ago).toISOString();
 const parked = {
   id: "r1",
   agent_id: "a1",
   status: "awaiting_approval",
-  started_at: "2026-01-05T10:00:00Z",
-  ended_at: "2026-01-05T10:05:00Z",
+  started_at: at(2 * HOUR),
+  ended_at: at(HOUR),
 };
 const failed = { ...parked, id: "r2", status: "failed" };
 
@@ -31,15 +33,25 @@ function queries({
   approvals = [] as { run_id: string }[],
   total = 0,
   error = null as unknown,
+  problems = [failed] as (typeof failed)[],
+  finished = [] as (typeof failed)[],
 } = {}) {
   const refetch = vi.fn();
+  // The same arrays every render, as react-query hands back unchanged data.
+  const active = { runs: [parked], isLoading: false, error: null, refetch };
+  const failures = { runs: problems, isLoading: false, error: null, refetch };
+  const completions = { runs: finished, isLoading: false, error: null, refetch };
   useRuns.mockImplementation((_agent: unknown, options: { statuses: string[] }) =>
     options.statuses.includes("running")
-      ? { runs: [parked], isLoading: false, error: null, refetch }
-      : { runs: [failed], isLoading: false, error: null, refetch },
+      ? active
+      : options.statuses.includes("completed")
+        ? completions
+        : failures,
   );
-  useApprovals.mockReturnValue({ approvals, total, isLoading: false, error });
-  useAgents.mockReturnValue({ agents: [{ id: "a1", name: "Lead", slug: "lead" }] });
+  const queue = { approvals, total, isLoading: false, error };
+  useApprovals.mockReturnValue(queue);
+  const agents = { agents: [{ id: "a1", name: "Lead", slug: "lead" }] };
+  useAgents.mockReturnValue(agents);
   return refetch;
 }
 
@@ -88,9 +100,39 @@ describe("useOffice", () => {
     vi.useRealTimers();
   });
 
-  it("refetches both run reads", () => {
+  it("refetches every run read", () => {
     const refetch = queries();
     renderHook(() => useOffice()).result.current.refetch();
-    expect(refetch).toHaveBeenCalledTimes(2);
+    expect(refetch).toHaveBeenCalledTimes(3);
+  });
+
+  it("reads failures apart from completions, a full page of each", () => {
+    queries();
+    renderHook(() => useOffice());
+    const reads = useRuns.mock.calls.map(
+      ([, options]) => options as { statuses: string[]; limit?: number; startedFrom?: string },
+    );
+    const failures = reads.find((o) => o.statuses.includes("failed"));
+    const completions = reads.find((o) => o.statuses.includes("completed"));
+    expect(failures?.statuses).not.toContain("completed");
+    expect(completions?.statuses).toEqual(["completed"]);
+    for (const read of reads) {
+      expect(read.limit).toBe(100);
+      // The window is applied to the moving clock, never fixed into the key.
+      expect(read.startedFrom).toBeUndefined();
+    }
+  });
+
+  it("leaves out failures and completions older than a day", () => {
+    queries({ problems: [{ ...failed, started_at: at(25 * HOUR) }] });
+    expect(renderHook(() => useOffice()).result.current.reading.counts.failed).toBe(0);
+  });
+
+  it("hands back the same reading while nothing it is read from changes", () => {
+    queries();
+    const { result, rerender } = renderHook(() => useOffice());
+    const before = result.current.reading;
+    rerender();
+    expect(result.current.reading).toBe(before);
   });
 });
