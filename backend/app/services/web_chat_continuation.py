@@ -63,25 +63,26 @@ async def continue_in_web_chat(
     impersonator_id: UUID | None,
     approval_id: UUID,
 ) -> None:
-    """Continue the run as the person who decided it. Never raises.
+    """Continue the run as the person who decided it.
 
     `approval_id` is the decision that queued this. Silent when the run has moved
     on: resumed by somebody else, or waiting on another call now. A refusal leaves
     the run parked, where the chat offers to continue it by hand.
+
+    Raises what it did not expect, so the job's second attempt continues the run:
+    the session rolls back, the run is still parked on this decision, and the
+    attempt claims it again. A run the runner ended is not raised; it is recorded.
     """
-    try:
-        # `spawn` clears the impersonator, so the continuation names it again.
-        set_impersonator(impersonator_id)
-        async with get_db_context() as db:
-            await _attempt(
-                db,
-                organization_id=organization_id,
-                run_id=run_id,
-                decider_user_id=decider_user_id,
-                approval_id=approval_id,
-            )
-    except Exception:
-        logger.exception("web_chat_continuation_failed run_id=%s", run_id)
+    # `spawn` clears the impersonator, so the continuation names it again.
+    set_impersonator(impersonator_id)
+    async with get_db_context() as db:
+        await _attempt(
+            db,
+            organization_id=organization_id,
+            run_id=run_id,
+            decider_user_id=decider_user_id,
+            approval_id=approval_id,
+        )
 
 
 async def _attempt(

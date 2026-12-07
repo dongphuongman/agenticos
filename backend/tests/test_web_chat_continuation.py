@@ -233,11 +233,11 @@ async def test_a_run_that_failed_while_continuing_is_left_as_the_runner_recorded
     assert "web_chat_continuation_failed" not in caplog.text
 
 
-async def test_nothing_the_task_meets_is_raised(caplog: pytest.LogCaptureFixture) -> None:
-    with _Patched() as p, caplog.at_level(logging.ERROR):
+async def test_an_unexpected_failure_is_raised_so_the_job_tries_again() -> None:
+    with _Patched() as p:
         p.resume.side_effect = BadRequestError(message="The run cannot be rebuilt")
-        await _continue()
-    assert "web_chat_continuation_failed" in caplog.text
+        with pytest.raises(BadRequestError):
+            await _continue()
 
 
 def _ended(status: str, *, error: str | None = None) -> Any:

@@ -748,6 +748,7 @@ RETURN_CONVERSATION_TASK = Task(
 # while it still waits on this decision. A worker that died before the run moved
 # on leaves it waiting, and the second attempt continues it; one that died after
 # leaves it `running`, for the stale-run sweep, and the second attempt does nothing.
+# An attempt that fails before the run moved on rolls back, so the same holds.
 CONTINUE_WEB_CHAT = Task(
     kind="continue-web-chat",
     payload_type=ContinueWebChat,

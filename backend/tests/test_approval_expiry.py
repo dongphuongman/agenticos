@@ -782,7 +782,9 @@ class TestStrandedRuns:
         # A web chat is ended sooner: its continuation is a job, and someone is watching.
         assert web["decided_before"] > channels["decided_before"]
 
-    async def _end_one(self, run: MagicMock, *, decided_ago: timedelta) -> tuple[int, dict]:
+    async def _end_one(
+        self, run: MagicMock, *, decided_ago: timedelta, continuation: bool | None = False
+    ) -> tuple[int, dict]:
         decided = datetime.now(UTC) - decided_ago
         approval = _approval(status=ApprovalStatus.APPROVED.value)
         approval.decided_at = decided
@@ -804,6 +806,10 @@ class TestStrandedRuns:
             patch("app.services.approvals.TranscriptService") as transcript,
             patch("app.services.approvals.record_audit"),
             patch("app.services.approvals.queue_notices", new=AsyncMock()) as post,
+            patch(
+                "app.services.approvals.job_repo.payload_job_active",
+                new=AsyncMock(return_value=continuation),
+            ) as job_active,
         ):
             transcript.return_value.record = AsyncMock()
             ended = await ApprovalService(_db()).end_stranded()
@@ -812,6 +818,7 @@ class TestStrandedRuns:
             "finish": finish,
             "record": transcript.return_value.record,
             "post": post,
+            "job_active": job_active,
         }
 
     async def test_a_web_chat_run_decided_and_never_continued_ends_and_tells_the_chat(self):
@@ -827,6 +834,27 @@ class TestStrandedRuns:
 
     async def test_a_web_chat_run_decided_moments_ago_is_left_to_its_continuation(self):
         ended, mocks = await self._end_one(_web_chat_run(), decided_ago=timedelta(minutes=5))
+        assert ended == 0
+        mocks["finish"].assert_not_called()
+
+    async def test_a_web_chat_run_whose_continuation_is_still_queued_is_left_to_it(self):
+        run = _web_chat_run()
+        ended, mocks = await self._end_one(
+            run, decided_ago=timedelta(minutes=40), continuation=True
+        )
+        assert ended == 0
+        mocks["finish"].assert_not_called()
+        assert mocks["job_active"].call_args.kwargs == {
+            "kind": "continue-web-chat",
+            "organization_id": run.organization_id,
+            "payload_key": "run_id",
+            "payload_value": run.id,
+        }
+
+    async def test_a_web_run_no_continuation_was_queued_for_is_left_to_its_caller(self):
+        ended, mocks = await self._end_one(
+            _web_chat_run(), decided_ago=timedelta(minutes=40), continuation=None
+        )
         assert ended == 0
         mocks["finish"].assert_not_called()
 

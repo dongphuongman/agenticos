@@ -46,6 +46,7 @@ from app.repositories import (
     organization_repo,
     voice_call_repo,
 )
+from app.repositories import background_job as job_repo
 from app.repositories import workflow_run as workflow_run_repo
 from app.repositories.agent_run import ApprovalFilters, ApprovalRow
 from app.schemas.agent_run import ToolConsentRead
@@ -60,6 +61,7 @@ from app.services.channels.handback_jobs import queue_notices
 from app.services.outcome import OutcomeService
 from app.services.transcript import TranscriptService
 from app.services.workflow_execution.approval_wake import wake_after_approval_decision
+from app.worker.jobs import CONTINUE_WEB_CHAT
 
 logger = logging.getLogger(__name__)
 
@@ -913,6 +915,23 @@ class ApprovalService:
             logger.info("Question sweep: ended %d unanswered run(s)", ended)
         return ended
 
+    async def _continuation_outstanding(self, run: AgentRun) -> bool:
+        """Whether a web run's continuation may still move it, so the sweep leaves it.
+
+        A web run is stranded only once the `continue-web-chat` job its decision
+        queued has finished and left it parked. One still queued may be waiting
+        behind long runs in the agent pool, and a run with no such job - decided
+        through the API, which resumes it itself - was never this sweep's to end.
+        """
+        active = await job_repo.payload_job_active(
+            self.db,
+            kind=CONTINUE_WEB_CHAT.kind,
+            organization_id=run.organization_id,
+            payload_key="run_id",
+            payload_value=run.id,
+        )
+        return active is not False
+
     async def end_stranded(self) -> int:
         """End the chat runs a decision was recorded on and nothing continued (#2656).
 
@@ -960,6 +979,8 @@ class ApprovalService:
                 self.db, run_id=run_id, organization_id=run.organization_id
             )
             if any(approval.status == ApprovalStatus.PENDING.value for approval in approvals):
+                continue
+            if run.surface == RunSurface.WEB.value and await self._continuation_outstanding(run):
                 continue
             last_decided = max(
                 (approval.decided_at for approval in approvals if approval.decided_at is not None),
