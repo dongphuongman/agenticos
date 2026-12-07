@@ -1,5 +1,5 @@
 ---
-source_sha: "3d34d7c68d4d"
+source_sha: "94c5b9d0cf99"
 ---
 
 # Configuración { #configuration }
@@ -1429,6 +1429,7 @@ API debería llevar un techo es una decisión aparte, no esta.
 | `RATE_LIMIT_ARTIFACT_ACTIONS_PER_MINUTE` | `10` | Runs que un miembro puede iniciar por minuto desde las [acciones](artifacts.md#actions) de una página, **por miembro, organización y página**. El miembro confirma antes cada run; esto acota a una página que pide en bucle. Pasado el límite, la llamada de la página se rechaza como `rate_limited` |
 | `RATE_LIMIT_TABLE_WRITES_PER_MINUTE` | `300` | Escrituras en [Virtual Tables](virtual-tables.md), **por miembro y organización**: un create, update, upsert o delete de registro, un create, renombrado, archivado o cambio de esquema de tabla, y guardar, cambiar o borrar una vista guardada. Se aplica a la consola igual que a un script. Las lecturas no se cuentan |
 | `RATE_LIMIT_TRUST_FORWARDED_FOR` | `false` | Si `X-Forwarded-For` nombra a quien llama |
+| `RATE_LIMIT_TRUSTED_PROXY_HOPS` | `1` | Cuántos proxies que controlas añaden a `X-Forwarded-For` |
 
 **Lo que recibe un llamante rechazado** es el sobre de error propio de esta API con
 `code: "RATE_LIMIT_EXCEEDED"`, el intervalo en
@@ -1512,6 +1513,15 @@ El salto **más a la derecha** se lee en vez del de más a la izquierda por la m
 razón: `X-Forwarded-For` es una lista que empieza el cliente y a la que añade cada
 proxy, así que la cabeza es lo que escribió el cliente y solo la cola es lo que escribió
 un proxy que tú controlas.
+
+**Detrás de una CDN, dos saltos.** Cuando una CDN como Cloudflare está delante de tu
+propio proxy inverso, ese proxy añade la dirección del borde de la CDN, y el visitante
+queda una entrada más a la izquierda. Pon `RATE_LIMIT_TRUSTED_PROXY_HOPS` en `2` y
+haz que el proxy inverso confíe en las cabeceras forwarded solo desde los rangos de
+direcciones de la CDN (en Traefik, `forwardedHeaders.trustedIPs`). Quien llega al
+proxy inverso sin pasar por la CDN no es de confianza, así que el proxy sustituye la
+cabecera por su dirección: una lista más corta que el número de saltos se lee desde
+su primera entrada, que es quien llama.
 
 **La superficie de auth también necesita esto, y el frontend ahora lo hace posible.**
 Las peticiones de auth llegan a la API del lado del servidor a través de las rutas

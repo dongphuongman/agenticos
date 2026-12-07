@@ -130,9 +130,12 @@ def caller_ip(connection: HTTPConnection) -> str:
     `$proxy_add_x_forwarded_for` and Cloudflare both *add* the peer address
     rather than replacing the list - so the leftmost entry is whatever the client
     typed, and counting it hands the limiter back to anyone willing to vary a
-    header. The last entry is the one the trusted proxy itself wrote, which is why
-    this setting is only safe with exactly one such proxy in front; a deployment
-    with two has to collapse the header to one hop at its edge.
+    header. The last entry is the one the trusted proxy itself wrote. With
+    `RATE_LIMIT_TRUSTED_PROXY_HOPS` at 2 - a CDN in front of a reverse proxy that
+    trusts only the CDN's addresses - the CDN's entry, one from the end, is read
+    instead. A list shorter than that came past the outer proxy without the CDN,
+    and the proxy, trusting nobody else, replaced it with the peer it saw: its
+    first entry is that peer.
 
     Works for a WebSocket as well as a request: both are `HTTPConnection`, and
     the socket handshake needs the same answer.
@@ -140,7 +143,13 @@ def caller_ip(connection: HTTPConnection) -> str:
     if settings.RATE_LIMIT_TRUST_FORWARDED_FOR:
         forwarded = connection.headers.get("x-forwarded-for")
         if forwarded:
-            return forwarded.split(",")[-1].strip() or "unknown"
+            hops = forwarded.split(",")
+            hop = (
+                hops[-settings.RATE_LIMIT_TRUSTED_PROXY_HOPS]
+                if len(hops) >= settings.RATE_LIMIT_TRUSTED_PROXY_HOPS
+                else hops[0]
+            )
+            return hop.strip() or "unknown"
     return connection.client.host if connection.client else "unknown"
 
 

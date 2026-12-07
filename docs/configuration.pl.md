@@ -1,5 +1,5 @@
 ---
-source_sha: "3d34d7c68d4d"
+source_sha: "94c5b9d0cf99"
 ---
 
 # Konfiguracja { #configuration }
@@ -1400,6 +1400,7 @@ API powinno nosić sufit, to osobna decyzja, nie ta.
 | `RATE_LIMIT_ARTIFACT_ACTIONS_PER_MINUTE` | `10` | Runy, które jeden członek może uruchomić z [akcji](artifacts.md#actions) jednej strony w ciągu minuty, **na członka, organizację i stronę**. Każdy run członek najpierw potwierdza; limit ogranicza stronę, która prosi w pętli. Po jego przekroczeniu wywołanie strony jest odrzucane jako `rate_limited` |
 | `RATE_LIMIT_TABLE_WRITES_PER_MINUTE` | `300` | Zapisy do [Virtual Tables](virtual-tables.md), **na członka i organizację**: create, update, upsert lub delete rekordu create, zmiana nazwy, archiwizacja lub zmiana schematu tabeli oraz zapisanie, zmiana lub usunięcie zapisanego widoku. Dotyczy konsoli tak samo jak skryptu. Odczyty nie są liczone |
 | `RATE_LIMIT_TRUST_FORWARDED_FOR` | `false` | Czy `X-Forwarded-For` nazywa wołającego |
+| `RATE_LIMIT_TRUSTED_PROXY_HOPS` | `1` | Ile kontrolowanych przez ciebie proxy dopisuje do `X-Forwarded-For` |
 
 **Co dostaje odrzucony wołający** to własna koperta błędu tego API z
 `code: "RATE_LIMIT_EXCEEDED"`, interwałem w `error.details.retry_after_seconds` i
@@ -1485,6 +1486,14 @@ ciąg znaków.
 powodu: `X-Forwarded-For` to lista, którą zaczyna klient i do której dopisuje każde
 proxy, więc głowa jest tym, co wpisał klient, a tylko ogon tym, co napisało
 kontrolowane przez ciebie proxy.
+
+**Za CDN-em dwa przeskoki.** Gdy CDN, na przykład Cloudflare, stoi przed twoim
+własnym reverse proxy, to proxy dopisuje adres krawędzi CDN-u, a odwiedzający jest
+o jeden wpis dalej w lewo. Ustaw `RATE_LIMIT_TRUSTED_PROXY_HOPS` na `2` i każ
+reverse proxy ufać nagłówkom forwarded tylko z zakresów adresów CDN-u (w Traefiku
+`forwardedHeaders.trustedIPs`). Wołający, który dociera do reverse proxy z pominięciem
+CDN-u, nie jest zaufany, więc proxy zastępuje nagłówek jego adresem: lista krótsza
+niż liczba przeskoków jest czytana od pierwszego wpisu, czyli tego wołającego.
 
 **Powierzchnia auth też tego potrzebuje, a frontend teraz to umożliwia.** Żądania
 auth docierają do API po stronie serwera, przez własne trasy frontendu

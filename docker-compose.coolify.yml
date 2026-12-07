@@ -72,6 +72,12 @@ x-backend-env: &backend-env
   # Behind Traefik the caller's address arrives in a header; without this every
   # login attempt counts against the proxy's address.
   RATE_LIMIT_TRUST_FORWARDED_FOR: "true"
+  # Cloudflare in front of Coolify's Traefik: the visitor is one hop before the
+  # edge address Traefik appends - once Traefik trusts Cloudflare's ranges
+  # (`forwardedHeaders.trustedIPs`, see scripts/deployment/coolify-host.md).
+  # Until then Traefik replaces the header with the edge address, which this
+  # reads either way, so it is safe to set first.
+  RATE_LIMIT_TRUSTED_PROXY_HOPS: ${RATE_LIMIT_TRUSTED_PROXY_HOPS:-2}
   LOGFIRE_ENVIRONMENT: production
   EMAIL_FROM: ${EMAIL_FROM:-noreply@example.com}
   EMAIL_FROM_NAME: ${EMAIL_FROM_NAME:-Nexa}

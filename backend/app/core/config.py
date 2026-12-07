@@ -1014,6 +1014,10 @@ class Settings(BaseSettings):
     # the deployment from being anybody's free proxy to its tile server.
     RATE_LIMIT_MAP_TILES_PER_MINUTE: int = 600
     RATE_LIMIT_TRUST_FORWARDED_FOR: bool = False
+    # How many proxies you control append to `X-Forwarded-For` in front of the
+    # API: 1 for one reverse proxy, 2 for a CDN in front of it whose addresses
+    # that proxy trusts. Read only with RATE_LIMIT_TRUST_FORWARDED_FOR.
+    RATE_LIMIT_TRUSTED_PROXY_HOPS: int = Field(default=1, ge=1, le=5)
     # Concurrent voice calls one person may hold (#54). One by default: a second
     # tab's call is almost always a mistake, and each is billed.
     VOICE_MAX_CALLS_PER_USER: int = 1

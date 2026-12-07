@@ -321,6 +321,32 @@ class TestWhichAddressIsCounted:
 
         assert first == second == "203.0.113.9"
 
+    def test_behind_a_cdn_the_hop_the_cdn_wrote_is_counted(self, monkeypatch):
+        """A CDN appends the visitor, the reverse proxy behind it appends the
+        CDN's edge: with two trusted hops the visitor is one from the end, and a
+        spoofed head still lands in the visitor's bucket."""
+        monkeypatch.setattr(settings, "RATE_LIMIT_TRUST_FORWARDED_FOR", True)
+        monkeypatch.setattr(settings, "RATE_LIMIT_TRUSTED_PROXY_HOPS", 2)
+
+        first = rate_limit.caller_ip(
+            _connection(**{"x-forwarded-for": "evil-1, 203.0.113.9, 172.68.1.1"})
+        )
+        second = rate_limit.caller_ip(
+            _connection(**{"x-forwarded-for": "evil-2, 203.0.113.9, 172.68.1.2"})
+        )
+
+        assert first == second == "203.0.113.9"
+
+    def test_past_the_cdn_the_one_hop_the_proxy_wrote_is_counted(self, monkeypatch):
+        """A caller reaching the reverse proxy directly is not trusted, so the
+        proxy replaces the header with the peer it saw: one entry, theirs."""
+        monkeypatch.setattr(settings, "RATE_LIMIT_TRUST_FORWARDED_FOR", True)
+        monkeypatch.setattr(settings, "RATE_LIMIT_TRUSTED_PROXY_HOPS", 2)
+
+        assert rate_limit.caller_ip(_connection(**{"x-forwarded-for": "198.51.100.8"})) == (
+            "198.51.100.8"
+        )
+
     def test_a_forwarded_header_of_only_commas_falls_back_to_unknown(self, monkeypatch):
         """A rightmost entry that is empty must not key everybody sending it into
         one shared bucket."""

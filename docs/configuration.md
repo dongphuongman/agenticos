@@ -1374,6 +1374,7 @@ whole API should carry a ceiling is a separate decision, not this one.
 | `RATE_LIMIT_ARTIFACT_ACTIONS_PER_MINUTE` | `10` | Runs one member may start from one page's [actions](artifacts.md#actions) per minute, **per member, organization and page**. Each run is confirmed by the member first; this bounds a page that asks in a loop. Past it the page's call is rejected as `rate_limited` |
 | `RATE_LIMIT_TABLE_WRITES_PER_MINUTE` | `300` | Writes to [Virtual Tables](virtual-tables.md), **per member and organization**: a record create, update, upsert or delete, a table create, rename, archive or schema change, and saving, changing or deleting a saved view. Applies to the console as much as to a script. Reads are not counted |
 | `RATE_LIMIT_TRUST_FORWARDED_FOR` | `false` | Whether `X-Forwarded-For` names the caller |
+| `RATE_LIMIT_TRUSTED_PROXY_HOPS` | `1` | How many proxies you control append to `X-Forwarded-For` |
 
 **What a refused caller gets** is this API's own error envelope with
 `code: "RATE_LIMIT_EXCEEDED"`, the interval in
@@ -1455,6 +1456,14 @@ by varying one string.
 The **rightmost** hop is read rather than the leftmost for the same reason:
 `X-Forwarded-For` is a list the client starts and each proxy appends to, so the head
 is what the client typed and only the tail is what a proxy you control wrote.
+
+**Behind a CDN, two hops.** When a CDN such as Cloudflare sits in front of your own
+reverse proxy, that proxy appends the CDN's edge address, and the visitor is one
+entry further left. Set `RATE_LIMIT_TRUSTED_PROXY_HOPS` to `2` and make the reverse
+proxy trust forwarded headers from the CDN's address ranges only (in Traefik,
+`forwardedHeaders.trustedIPs`). A caller that reaches the reverse proxy without the
+CDN is not trusted, so the proxy replaces the header with that caller's address: a
+list shorter than the hop count is read from its first entry, which is that caller.
 
 **The auth surface needs this too, and the frontend now makes it possible.** Auth
 requests reach the API server-side through the frontend's own `/api/auth/*` routes,

@@ -1,5 +1,5 @@
 ---
-source_sha: "3d34d7c68d4d"
+source_sha: "94c5b9d0cf99"
 ---
 
 # Konfiguration { #configuration }
@@ -1487,6 +1487,7 @@ diese.
 | `RATE_LIMIT_ARTIFACT_ACTIONS_PER_MINUTE` | `10` | Runs, die ein Mitglied pro Minute aus den [Aktionen](artifacts.md#actions) einer Seite starten darf, **je Mitglied, Organisation und Seite**. Jeden Run bestätigt das Mitglied zuvor; das begrenzt eine Seite, die in einer Schleife fragt. Darüber hinaus wird der Aufruf der Seite als `rate_limited` abgewiesen |
 | `RATE_LIMIT_TABLE_WRITES_PER_MINUTE` | `300` | Schreibzugriffe auf [Virtual Tables](virtual-tables.md), **je Mitglied und Organisation**: Create, Update, Upsert oder Delete eines Datensatzes, Create, Umbenennen, Archivieren oder Schemaänderung einer Tabelle sowie Speichern, Ändern oder Löschen einer gespeicherten Ansicht. Gilt für die Konsole ebenso wie für ein Skript. Lesezugriffe werden nicht gezählt |
 | `RATE_LIMIT_TRUST_FORWARDED_FOR` | `false` | Ob `X-Forwarded-For` die aufrufende Seite benennt |
+| `RATE_LIMIT_TRUSTED_PROXY_HOPS` | `1` | Wie viele Proxys, die Sie kontrollieren, an `X-Forwarded-For` anhängen |
 
 **Was eine abgelehnte aufrufende Seite bekommt**, ist der eigene Fehlerumschlag
 dieser API mit `code: "RATE_LIMIT_EXCEEDED"`, dem Intervall in
@@ -1577,6 +1578,15 @@ Der **rechteste** Hop wird aus demselben Grund gelesen und nicht der linkeste:
 `X-Forwarded-For` ist eine Liste, die der Client beginnt und an die jeder Proxy
 anhängt, der Kopf ist also das, was der Client getippt hat, und nur das Ende ist
 das, was ein Proxy geschrieben hat, den Sie kontrollieren.
+
+**Hinter einem CDN zwei Hops.** Steht ein CDN wie Cloudflare vor Ihrem eigenen
+Reverse Proxy, hängt dieser Proxy die Edge-Adresse des CDN an, und der Besucher steht
+einen Eintrag weiter links. Setzen Sie `RATE_LIMIT_TRUSTED_PROXY_HOPS` auf `2` und
+lassen Sie den Reverse Proxy Forwarded-Headern nur aus den Adressbereichen des CDN
+vertrauen (in Traefik `forwardedHeaders.trustedIPs`). Eine aufrufende Seite, die den
+Reverse Proxy am CDN vorbei erreicht, gilt nicht als vertrauenswürdig, also ersetzt
+der Proxy den Header durch ihre Adresse: Eine Liste, die kürzer ist als die Zahl der
+Hops, wird ab ihrem ersten Eintrag gelesen, und das ist diese aufrufende Seite.
 
 **Die Auth-Oberfläche braucht das ebenfalls, und das Frontend macht es jetzt
 möglich.** Auth-Anfragen erreichen die API serverseitig über die eigenen Routen
