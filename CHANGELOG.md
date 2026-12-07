@@ -44,6 +44,7 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Fixed
 
+- **Retention sweeps, budget checks and background sessions do less work.** Thirteen foreign keys the retention sweeps delete through are now indexed, so a sweep no longer reads a whole child table for every deleted conversation, run or workflow run; the one on `agent_runs.conversation_id` also serves every read of a conversation's runs. The budget check before each model request reads monthly spend from the index alone (measured on 200,000 runs: 0.67 ms instead of 3.4 ms). A parked run's state and a conversation's summary are stored with lz4 from now on, where Postgres supports it. Background sessions share one pool-less engine instead of building and initializing one per session.
 - The Coolify stack no longer lets the worker run more agent runs than it has memory for. The worker continues approved web chat runs, one of which peaks near 1.5G, and it ran up to ten at once under a 2G limit; it now runs `WORKER_AGENT_CONCURRENCY` (default 2) under `WORKER_MEMORY_LIMIT` (default 3G).
 - Managed browser sessions start on the Coolify stack. The runtime named a `browser_sessions` network the file never declared; it is now declared, internal, with `browser-egress` as the sessions' only way out.
 - The OAuth session cookie is sent with `Secure` and `SameSite=Lax` outside local development.
@@ -66,6 +67,8 @@ Two things are versioned separately from this file and worth knowing about:
 - Correct Vietnamese labels for a hand-written dataset case, a masked conversation and archiving an app.
 
 ### Upgrading
+
+- Migration `0414_nexa_run_indexes` builds 14 indexes on `agent_runs`, `workflow_runs` and eight other tables in the upgrade's transaction. Writes to each table wait while its index builds; the build is proportional to the table's rows.
 
 - Coolify: sandbox sessions are capped across the installation by `SANDBOX_MAX_SESSIONS_TOTAL` (default 4), beside the per-organization `SANDBOX_MAX_SESSIONS`. `migrate` no longer receives the sandboxd and subscription gateway tokens, and the subscription gateway is limited to 0.5 CPU and 512M.
 - Migration `0402_run_delegating` adds the nullable `agent_runs.delegating` column. It needs no backfill.
