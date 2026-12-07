@@ -395,7 +395,9 @@
   #packNote, #vOffer, #trNote, #callTrMi, #trHint, #vstyleBox, #kokoroBox, #menuShop, #say, #liveProjBox,
   #menu .mi[data-t="artNet"], #prefs .mi[data-t="music"], #musicBox, #modeSeg button[data-m="replay"], #sessions,
   #menu h4:has(+ .box #charPick), #menu .box:has(#charPick), #prefs .mi[data-t="customLaptop"],
-  #leadBox, #projectLeadBox, #subNamesBox, #dren, .mi[data-t="ownNames"] { display:none !important }   /* the agents' names are the ones they have in Nexa */
+  #leadBox, #projectLeadBox, #subNamesBox, #dren, .mi[data-t="ownNames"],
+  h4:has(+ .mi[data-t="customLaptop"]), .mi[data-t="files"], .mi[data-t="artNet"], .mi[data-t="askCard"], #mFollowTab,
+  #mExport, #mClip, .mi[data-t="hideCode"] { display:none !important }   /* the agents' names are the ones they have in Nexa */
 </style>
 </head>
 <body>
@@ -565,7 +567,7 @@ if (prefs.vstyle === 'babble') prefs.vstyle = 'animal', prefs.vstyleChosen = tru
 if (prefs.vstyle === 'cartoon' && prefs.voiceOffer === 'no') delete prefs.voiceOffer;
 if (prefs.vstyle === 'sims' && prefs.vstyleChosen) prefs.vstyle = 'animal';
 if (prefs.vstyle !== 'animal' || !prefs.vstyleChosen) prefs.vstyle = 'kokoro';
-prefs.vstyle = 'browser'; prefs.subNames = ''; prefs.ownNames = false;   /* Nexa: no voice server, and the style picker is hidden, so the lines are read by the browser's own voices (speechSynthesis); a language with no installed voice is murmured. The agents keep their Nexa names: no list of names of one's own */
+prefs.vstyle = 'browser'; prefs.subNames = ''; prefs.ownNames = false; prefs.files = false; prefs.askCard = false; prefs.followTab = false;   /* Nexa: no voice server, and the style picker is hidden, so the lines are read by the browser's own voices (speechSynthesis); a language with no installed voice is murmured. The agents keep their Nexa names: no list of names of one's own. Files, the ask card and following an editor tab need the local server Nexa does not have: off and hidden, with the video export */
 if (!prefs.notifyChosen) prefs.notify = true;   // “tell me when the agents are done” is on unless the person chose otherwise
 let prefsTimer = null;
 let shareWas = prefs.shareUsage, updWas = prefs.updateNotice;   // the usage answer as last saved: when it changes, savePrefs dates it, and the server keeps the newest (another page may write older settings)
