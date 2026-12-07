@@ -40,6 +40,9 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Fixed
 
+- The Coolify stack no longer lets the worker run more agent runs than it has memory for. The worker continues approved web chat runs, one of which peaks near 1.5G, and it ran up to ten at once under a 2G limit; it now runs `WORKER_AGENT_CONCURRENCY` (default 2) under `WORKER_MEMORY_LIMIT` (default 3G).
+- Managed browser sessions start on the Coolify stack. The runtime named a `browser_sessions` network the file never declared; it is now declared, internal, with `browser-egress` as the sessions' only way out.
+- The OAuth session cookie is sent with `Secure` and `SameSite=Lax` outside local development.
 - A web chat run approved in the console no longer stays stuck in `awaiting_approval` when the worker continuing it stops. The decision now queues a `continue-web-chat` job, which has a second attempt, instead of a task that died with its process. A web chat run still parked 15 minutes after its last decision is ended, and the conversation says why. The approvals sweep previously ended only channel runs.
 - Model provider libraries are imported at startup, not inside the first run that needs them. Importing Anthropic's SDK took 16-26 seconds on a busy host and blocked the event loop. The watchdog then ended the worker, and the run continuing after an approval died with it.
 - The person who asked is told in their inbox and on their channels when a web chat run continued after an approval ends, whether it answered or failed.
@@ -58,6 +61,7 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Upgrading
 
+- Coolify: sandbox sessions are capped across the installation by `SANDBOX_MAX_SESSIONS_TOTAL` (default 4), beside the per-organization `SANDBOX_MAX_SESSIONS`. `migrate` no longer receives the sandboxd and subscription gateway tokens, and the subscription gateway is limited to 0.5 CPU and 512M.
 - Migration `0402_run_delegating` adds the nullable `agent_runs.delegating` column. It needs no backfill.
 - Migration `backend/alembic/versions/0413_merge_chat_embedding.py` follows `0413_merge_nexa_upstream` and changes nothing. This deployment already ran upstream's `0400_embedding_endpoint_price` and `0401_google_chat_channel` under the same ids, so `alembic upgrade head` records only this revision; it keeps upstream's later migrations finding their parent.
 

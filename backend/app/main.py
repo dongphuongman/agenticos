@@ -626,7 +626,14 @@ OS for your agents.
         allow_headers=settings.CORS_ALLOW_HEADERS,
     )
 
-    app.add_middleware(SessionMiddleware, secret_key=settings.SECRET_KEY)
+    # The session cookie carries OAuth sign-in state; outside local development
+    # it is served over https only, so it never travels in clear text.
+    app.add_middleware(
+        SessionMiddleware,
+        secret_key=settings.SECRET_KEY,
+        https_only=settings.ENVIRONMENT not in ("local", "development"),
+        same_site="lax",
+    )
 
     # Added last, so it is the outermost middleware and wraps CORS: a preflight
     # OPTIONS is answered by CORSMiddleware without calling inward, so a security

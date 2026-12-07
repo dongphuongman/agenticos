@@ -80,6 +80,12 @@ x-backend-env: &backend-env
   SMTP_USER: ${SMTP_USER:-}
   SMTP_PASSWORD: ${SMTP_PASSWORD:-}
   SMTP_TLS_MODE: ${SMTP_TLS_MODE:-auto}
+
+# What only the running services use. `migrate` gets `backend-env` alone, so the
+# sandboxd token (root-equivalent on this host) and the gateway token are not in
+# the environment of a container that only runs migrations.
+x-backend-runtime-env: &backend-runtime-env
+  <<: *backend-env
   BROWSER_CDP_ALLOWED_HOSTS: '["browser","visual-render"]'
   BROWSER_SIGN_IN_CDP_URL: http://browser:9222
   BROWSER_EGRESS_PROXY: http://browser-egress:3128
@@ -112,7 +118,7 @@ services:
     volumes:
       - media_data:/app/media
     environment:
-      <<: *backend-env
+      <<: *backend-runtime-env
     # See docker-compose-prod.yml for why each flag is there.
     command: >-
       uvicorn app.main:app --host 0.0.0.0 --port 8000
@@ -148,8 +154,12 @@ services:
       - media_data:/app/media
     command: python -m app.worker
     environment:
-      <<: *backend-env
+      <<: *backend-runtime-env
       WORKER_INGEST_CHILDREN: "1"
+      # Approved web chat runs continue here, and one run peaks near 1.5G (see
+      # `app` above): the default of ten concurrent runs would be killed by the
+      # OOM killer long before ten. Raise it with the memory limit below.
+      WORKER_AGENT_CONCURRENCY: ${WORKER_AGENT_CONCURRENCY:-2}
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -167,7 +177,7 @@ services:
       resources:
         limits:
           cpus: "2"
-          memory: 2G
+          memory: ${WORKER_MEMORY_LIMIT:-3G}
 
   frontend:
     logging: *logging
@@ -278,6 +288,11 @@ services:
     build:
       context: ./docker/browser-egress
     image: nexa-browser-egress:coolify
+    # `browser-sessions` is where sandboxd starts managed browser containers;
+    # it is internal, so this proxy is their only way out.
+    networks:
+      - default
+      - browser-sessions
     healthcheck:
       test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/3128; printf 'GET http://127.0.0.1/ HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n' >&3; timeout 5 cat <&3 | head -n 1 | grep -q '403'"]
       interval: 10s
@@ -323,6 +338,11 @@ services:
       retries: 3
       start_period: 30s
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
 
   # Docker creates a missing bind-mount source owned by root; sandboxd runs as
   # uid 10001 and has to own the workspace root to hand each session its folder.
@@ -374,8 +394,11 @@ services:
       # closes it. 10 minutes rather than sandboxd's 30 frees slots sooner on a
       # small host; the files stay and the next command reopens the session.
       SANDBOXD_IDLE_TIMEOUT: ${SANDBOX_IDLE_TIMEOUT:-600}
-      # Each session may take 2G; a small host runs out well before ten.
+      # Each session may take 2G; a small host runs out well before ten. The
+      # per-tenant cap alone lets every organization add two more, so the
+      # installation is capped as well.
       SANDBOXD_MAX_SESSIONS_PER_TENANT: ${SANDBOX_MAX_SESSIONS:-2}
+      SANDBOXD_MAX_SESSIONS: ${SANDBOX_MAX_SESSIONS_TOTAL:-4}
       SANDBOXD_NETWORK_MODE: none
       SANDBOXD_UI_ENABLED: "0"
     volumes:
@@ -384,6 +407,15 @@ services:
     group_add:
       - "${DOCKER_GID:?DOCKER_GID is required: the group owning /var/run/docker.sock on the host}"
     restart: unless-stopped
+
+networks:
+  # The managed browser runtime's network (its `network_mode` above names it the
+  # same way). Internal: a browser session reaches sites only through
+  # `browser-egress`, which is the one other member.
+  browser-sessions:
+    name: ${AGENTICOS_BROWSER_NETWORK:-${COMPOSE_PROJECT_NAME}_browser_sessions}
+    driver: bridge
+    internal: true
 
 volumes:
   media_data:
