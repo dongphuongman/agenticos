@@ -57,6 +57,9 @@ def test_default_and_retired_navigation_keys() -> None:
     assert "eventSources" in default.navigation_default
     assert "eventSources" in default.navigation_base_default
     assert "eventSources" not in default.simple_navigation
+    # The sidebar shows only the keys the server returns: without this entry the
+    # Standup page was live but had no link.
+    assert "standup" in default.navigation
     assert default.desktop_install_prompt and default.product_notices
     result = resolve_console_presentation(
         StoredConsolePreferences(),
