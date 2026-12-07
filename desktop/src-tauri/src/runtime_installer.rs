@@ -223,7 +223,7 @@ pub async fn ensure_linux_access() -> Result<Outcome, String> {
     let name = String::from_utf8(identity.stdout).map_err(|_| "The desktop username was not readable.")?;
     let name = name.trim();
     if name.is_empty() || name == "root" || name.chars().any(char::is_control) {
-        return Err("Open AgenticOS under your normal desktop account to prepare virtualization.".into());
+        return Err("Open Nexa under your normal desktop account to prepare virtualization.".into());
     }
     let mut command = tokio::process::Command::new("/usr/bin/pkexec");
     command.args(["/usr/sbin/usermod", "-aG", "kvm", "--", name]);

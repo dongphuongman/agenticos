@@ -450,8 +450,8 @@ fn window_title(loaded: &Url, server: Option<&Url>) -> String {
         || loaded.host_str().is_some_and(|host| host == "tauri.localhost")
         || server.is_some_and(|server| server.origin() == loaded.origin());
     match loaded.host_str() {
-        Some(host) if !ours => format!("{host} — AgenticOS"),
-        _ => "AgenticOS".to_owned(),
+        Some(host) if !ours => format!("{host} — Nexa"),
+        _ => "Nexa".to_owned(),
     }
 }
 
@@ -853,9 +853,9 @@ fn control_local(app: &AppHandle, control: local_stack::Control) {
     tauri::async_runtime::spawn_blocking(move || {
         let said = match local_stack::control(&handle, control) {
             Ok(()) => match control {
-                local_stack::Control::Start => "AgenticOS is starting.".to_owned(),
-                local_stack::Control::Stop => "AgenticOS is stopped.".to_owned(),
-                local_stack::Control::Update => "AgenticOS is up to date.".to_owned(),
+                local_stack::Control::Start => "Nexa is starting.".to_owned(),
+                local_stack::Control::Stop => "Nexa is stopped.".to_owned(),
+                local_stack::Control::Update => "Nexa is up to date.".to_owned(),
             },
             Err(problem) => problem,
         };
@@ -1053,7 +1053,7 @@ fn open_window(app: &AppHandle, url: WebviewUrl) -> tauri::Result<WebviewWindow>
     let appearance = settings::current(app).appearance;
     let version = app.package_info().version.to_string();
     let mut builder = webview_profile::window(app, WINDOW, url)?
-        .title("AgenticOS")
+        .title("Nexa")
         // The console uploads and moves files through DOM drop targets. Tauri's
         // native handler consumes these drops without forwarding them to the page.
         .disable_drag_drop_handler()
@@ -1251,7 +1251,7 @@ impl ShellMenu {
         let saved = local_instances::load(app).is_ok_and(|rows| rows.iter().any(|row| row.installed));
         Ok(Self {
             blobby: blobby::BlobbyMenu::build(app, &settings.blobby)?,
-            open_console: MenuItem::with_id(app, OPEN_CONSOLE, "Open AgenticOS", true, None::<&str>)?,
+            open_console: MenuItem::with_id(app, OPEN_CONSOLE, "Open Nexa", true, None::<&str>)?,
             new_chat: MenuItem::with_id(app, NEW_CHAT, "New Chat", true, Some("CmdOrCtrl+N"))?,
             quick_ask: MenuItem::with_id(app, QUICK_ASK, "Quick Ask", true, None::<&str>)?,
             screenshot: MenuItem::with_id(app, SCREENSHOT_CHAT, "Screenshot to New Chat", true, None::<&str>)?,
@@ -1310,10 +1310,10 @@ impl ShellMenu {
         let chat_with = (!agents.is_empty())
             .then(|| Submenu::with_items(app, "New Chat With", true, &agent_items))
             .transpose()?;
-        let quit = PredefinedMenuItem::quit(app, Some("Quit AgenticOS"))?;
+        let quit = PredefinedMenuItem::quit(app, Some("Quit Nexa"))?;
         let check_updates = MenuItem::with_id(app, "check-updates", "Check for Updates…", true, None::<&str>)?;
         let [start, stop, update] = &self.local;
-        let local = Submenu::with_items(app, "AgenticOS on This Computer", true, &[start, stop, update])?;
+        let local = Submenu::with_items(app, "Nexa on This Computer", true, &[start, stop, update])?;
         let (first, second, third) = (separator()?, separator()?, separator()?);
         let mut items: Vec<&dyn IsMenuItem<Wry>> = vec![&self.open_console, &self.new_chat];
         if let Some(chat_with) = &chat_with {
@@ -1343,10 +1343,10 @@ impl ShellMenu {
         let separator = || PredefinedMenuItem::separator(app);
         let app_menu = Submenu::with_items(
             app,
-            "AgenticOS",
+            "Nexa",
             true,
             &[
-                &PredefinedMenuItem::about(app, Some("About AgenticOS"), None)?,
+                &PredefinedMenuItem::about(app, Some("About Nexa"), None)?,
                 &separator()?,
                 &self.settings,
                 &MenuItem::with_id(app, "check-updates", "Check for Updates…", true, None::<&str>)?,
@@ -1430,7 +1430,7 @@ impl ShellMenu {
             "Help",
             true,
             &[
-                &MenuItem::with_id(app, DOCUMENTATION, "AgenticOS Documentation", true, None::<&str>)?,
+                &MenuItem::with_id(app, DOCUMENTATION, "Nexa Documentation", true, None::<&str>)?,
                 &MenuItem::with_id(app, EXPORT_DIAGNOSTICS, "Export Diagnostics…", true, None::<&str>)?,
             ],
         )?;
@@ -1522,7 +1522,7 @@ pub fn tray_badge(app: &AppHandle, count: Option<u32>) -> Result<(), String> {
     if cfg!(target_os = "macos") {
         tray.set_title(label.as_deref()).map_err(|e| e.to_string())
     } else {
-        let tooltip = label.map_or_else(|| "AgenticOS".to_owned(), |n| format!("AgenticOS ({n})"));
+        let tooltip = label.map_or_else(|| "Nexa".to_owned(), |n| format!("Nexa ({n})"));
         tray.set_tooltip(Some(tooltip)).map_err(|e| e.to_string())
     }
 }
@@ -1533,9 +1533,9 @@ pub fn tray_working(app: &AppHandle, working: bool) {
         return;
     };
     let tooltip = if working {
-        "AgenticOS - an agent is working on this computer"
+        "Nexa - an agent is working on this computer"
     } else {
-        "AgenticOS"
+        "Nexa"
     };
     if let Err(e) = tray.set_tooltip(Some(tooltip)) {
         eprintln!("tray tooltip: {e}");
@@ -1555,7 +1555,7 @@ fn install_menu(app: &AppHandle, settings: &Settings) -> tauri::Result<TrayIcon>
     let mut tray = TrayIconBuilder::with_id(TRAY)
         .menu(&shell_menu.tray(app)?)
         .show_menu_on_left_click(true)
-        .tooltip("AgenticOS");
+        .tooltip("Nexa");
     match tauri::image::Image::from_bytes(include_bytes!("../icons/tray-template.png")) {
         Ok(icon) => tray = tray.icon(icon).icon_as_template(true),
         Err(e) => {
@@ -2114,16 +2114,16 @@ mod tests {
     fn the_title_names_the_host_only_away_from_home() {
         let server = Url::parse("https://agenticos.acme.com/").unwrap();
         let at = |s: &str| super::window_title(&Url::parse(s).unwrap(), Some(&server));
-        assert_eq!(at("https://agenticos.acme.com/pl/chat"), "AgenticOS");
-        assert_eq!(at("tauri://localhost/settings.html"), "AgenticOS");
-        assert_eq!(at("http://tauri.localhost/index.html"), "AgenticOS");
+        assert_eq!(at("https://agenticos.acme.com/pl/chat"), "Nexa");
+        assert_eq!(at("tauri://localhost/settings.html"), "Nexa");
+        assert_eq!(at("http://tauri.localhost/index.html"), "Nexa");
         assert_eq!(
             at("https://accounts.google.com/o/oauth2/auth"),
-            "accounts.google.com — AgenticOS"
+            "accounts.google.com — Nexa"
         );
         assert_eq!(
             super::window_title(&Url::parse("https://x.example/").unwrap(), None),
-            "x.example — AgenticOS"
+            "x.example — Nexa"
         );
     }
 

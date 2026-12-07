@@ -106,7 +106,7 @@ pub fn validate(owner: &Owner) -> Result<(), String> {
         return Err("Name your organization - up to 100 characters.".to_owned());
     }
     if !PROVIDERS.contains(&owner.provider.as_str()) {
-        return Err(format!("{} is not a provider AgenticOS can start on.", owner.provider));
+        return Err(format!("{} is not a provider Nexa can start on.", owner.provider));
     }
     if owner
         .instance_name
@@ -235,9 +235,9 @@ fn download_detail(text: &str) -> Option<String> {
     if status.contains("Download complete") || status.contains("Pull complete") || status.contains("Pulled") {
         Some("A component has finished downloading.".into())
     } else if status.contains("Downloading") {
-        Some("Downloading AgenticOS components…".into())
+        Some("Downloading Nexa components…".into())
     } else if status.contains("Extracting") {
-        Some("Unpacking AgenticOS components…".into())
+        Some("Unpacking Nexa components…".into())
     } else if status.contains("Pulling") || status.contains("Waiting") {
         Some("Preparing component downloads…".into())
     } else {
@@ -336,7 +336,7 @@ fn pull(app: &AppHandle, docker: &Path, dir: &Path, instance: &Instance) -> Resu
     command.args(["--progress", "plain", "pull"]);
     tauri::async_runtime::block_on(run_async(
         command,
-        "download AgenticOS",
+        "download Nexa",
         Some((app, Step::Download)),
         Duration::from_secs(1800),
     ))
@@ -376,7 +376,7 @@ pub fn wait_for_instance(instance: &Instance) -> Result<(), String> {
             }
             tokio::time::sleep(READY_POLL).await;
         }
-        Err("AgenticOS is not ready yet. Choose Retry to continue; your workspace and its keys are kept.".into())
+        Err("Nexa is not ready yet. Choose Retry to continue; your workspace and its keys are kept.".into())
     })
 }
 
@@ -411,7 +411,7 @@ pub fn verify_instance_sessions(instance: &Instance) -> Result<(), String> {
             .await
             .map_err(|_| "The local frontend did not provide instance session settings.".to_string())?;
         if answer.session_cookie_namespace.as_deref() != Some(instance.id.as_str()) {
-            return Err("These AgenticOS images do not support isolated local instances yet. Update to images containing desktop multi-instance support, then retry setup.".into());
+            return Err("These Nexa images do not support isolated local instances yet. Update to images containing desktop multi-instance support, then retry setup.".into());
         }
         Ok(())
     })
@@ -472,7 +472,7 @@ pub fn set_up(app: &AppHandle, owner: &Owner) -> Result<Url, String> {
     report(app, Step::Start, None);
     let mut up = compose(&docker, &dir, &instance)?;
     up.args(["up", "--detach"]);
-    run(up, "start AgenticOS")?;
+    run(up, "start Nexa")?;
     wait_for_instance(&instance)?;
     verify_instance_sessions(&instance)?;
 
@@ -527,12 +527,12 @@ pub fn control_instance(app: &AppHandle, instance: &Instance, control: Control) 
         Control::Start => {
             let mut up = compose(&docker, &dir, instance)?;
             up.args(["up", "--detach"]);
-            run(up, "start AgenticOS").map(|_| ())
+            run(up, "start Nexa").map(|_| ())
         }
         Control::Stop => {
             let mut stop = compose(&docker, &dir, instance)?;
             stop.arg("stop");
-            run(stop, "stop AgenticOS").map(|_| ())
+            run(stop, "stop Nexa").map(|_| ())
         }
         Control::Update => {
             let target = env!("AGENTICOS_PLATFORM_VERSION");
@@ -561,7 +561,7 @@ pub fn control_instance(app: &AppHandle, instance: &Instance, control: Control) 
             run(database, "start the database for its backup")?;
             let mut stop = compose(&docker, &dir, instance)?;
             stop.args(["stop", "app", "worker"]);
-            run(stop, "pause AgenticOS before its backup")?;
+            run(stop, "pause Nexa before its backup")?;
             let backed_up = crate::local_backup::snapshot(&docker, &dir, instance).and_then(|backup| {
                 crate::local_backup::apply_configuration(&dir, &backup, target)?;
                 Ok(backup)
@@ -584,7 +584,7 @@ pub fn control_instance(app: &AppHandle, instance: &Instance, control: Control) 
             );
             let mut up = compose(&docker, &dir, instance)?;
             up.args(["up", "--detach"]);
-            run(up, "start the updated AgenticOS")
+            run(up, "start the updated Nexa")
                 .map_err(|error| format!("{error} A backup of the previous database, files and keys is saved in {}. Retry the update; no database downgrade was attempted.", backup.display()))?;
             wait_for_instance(instance)?;
             verify_instance_sessions(instance)
@@ -734,7 +734,7 @@ mod tests {
             "credential helper not found /private/home",
             "no space left on device sk-secret",
         ] {
-            let shown = super::command_failure("download AgenticOS", raw, Some(1));
+            let shown = super::command_failure("download Nexa", raw, Some(1));
             assert!(!shown.contains("sk-secret"));
             assert!(!shown.contains("/private/home"));
         }

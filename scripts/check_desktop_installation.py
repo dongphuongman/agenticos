@@ -71,9 +71,9 @@ def macos(folder: Path) -> None:
                 raise RuntimeError("The DMG needs its Applications shortcut")
             if not (mount / ".DS_Store").is_file():
                 raise RuntimeError("The DMG has no saved icon layout")
-            installed = root / "Applications/AgenticOS.app"
+            installed = root / "Applications/Nexa.app"
             installed.parent.mkdir()
-            shutil.copytree(mount / "AgenticOS.app", installed, symlinks=True)
+            shutil.copytree(mount / "Nexa.app", installed, symlinks=True)
             verify_mac_app(installed)
             print("MACOS_INSTALL: copied from DMG; app, widget and signatures verified")
         finally:

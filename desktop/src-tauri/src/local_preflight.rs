@@ -7,7 +7,7 @@ const MIN_MEMORY: u64 = 3 * 1024 * 1024 * 1024;
 
 fn capacity(available: u64, required: u64, resource: &str) -> Result<(), String> {
     if available < required {
-        Err(format!("AgenticOS needs at least {} GB of {resource} for local setup. Free up resources or connect to a company server, then retry.", required / 1024 / 1024 / 1024))
+        Err(format!("Nexa needs at least {} GB of {resource} for local setup. Free up resources or connect to a company server, then retry.", required / 1024 / 1024 / 1024))
     } else {
         Ok(())
     }

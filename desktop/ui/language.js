@@ -12,7 +12,7 @@ export function translated(text, language) {
   const exact = TRANSLATIONS[normalized]?.[language];
   if (exact)
     return `${text.match(/^\s*/)?.[0] ?? ""}${exact}${text.match(/\s*$/)?.[0] ?? ""}`;
-  const prefix = "Preparing AgenticOS…";
+  const prefix = "Preparing Nexa…";
   if (normalized.startsWith(prefix))
     return `${TRANSLATIONS[prefix]?.[language] ?? prefix}${normalized.slice(prefix.length)}`;
   return text;

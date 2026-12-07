@@ -32,7 +32,7 @@ pub fn parse_server_url(typed: &str) -> Result<Url, String> {
 pub fn parse_server_url_with(typed: &str, lan_http: bool) -> Result<Url, String> {
     let typed = typed.trim();
     if typed.is_empty() {
-        return Err("Enter the address of your AgenticOS server.".to_owned());
+        return Err("Enter the address of your Nexa server.".to_owned());
     }
     let spelled = if typed.contains("://") {
         typed.to_owned()
@@ -99,9 +99,9 @@ impl Pairing {
 /// server on the internet would sign the phone in over a line anyone can read.
 pub fn pairing_link(link: &str, lan_http: bool) -> Result<Pairing, String> {
     let parsed =
-        Url::parse(link).map_err(|_| "That code is not an AgenticOS pairing code.".to_owned())?;
+        Url::parse(link).map_err(|_| "That code is not an Nexa pairing code.".to_owned())?;
     if parsed.scheme() != DEEP_LINK_SCHEME || parsed.host_str() != Some("pair") {
-        return Err("That code is not an AgenticOS pairing code.".to_owned());
+        return Err("That code is not an Nexa pairing code.".to_owned());
     }
     let value = |name: &str| {
         parsed

@@ -24,7 +24,7 @@ fn version(value: &str) -> Result<(u32, u32, u32), String> {
 
 pub fn prevent_downgrade(current: &str, target: &str) -> Result<(), String> {
     if version(current)? > version(target)? {
-        return Err("This workspace uses a newer platform release. Update the AgenticOS app before updating this workspace; its database was not changed.".into());
+        return Err("This workspace uses a newer platform release. Update the Nexa app before updating this workspace; its database was not changed.".into());
     }
     Ok(())
 }

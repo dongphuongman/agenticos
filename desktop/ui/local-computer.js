@@ -4,18 +4,18 @@ const VIEWS = {
   no_docker: {
     title: "Prepare this computer",
     message:
-      "AgenticOS will first install the runtime it needs on this computer: about 600 MB to download and 2.5 GB of disk space. Approve any system prompts that appear.",
+      "Nexa will first install the runtime it needs on this computer: about 600 MB to download and 2.5 GB of disk space. Approve any system prompts that appear.",
     actions: ["docker"],
   },
   docker_stopped: {
     title: "Start your local workspace",
-    message: "AgenticOS will start everything it needs for you.",
+    message: "Nexa will start everything it needs for you.",
     actions: ["open-docker"],
   },
   running: {
     title: "Your local workspace is ready",
     message:
-      "AgenticOS is running on this computer. Connect to sign in and finish setting up desktop features.",
+      "Nexa is running on this computer. Connect to sign in and finish setting up desktop features.",
     actions: ["use", "create"],
   },
   ready: {
@@ -61,7 +61,7 @@ export function localComputerStep(root, invoke, report) {
     overview.hidden = false;
     create.hidden = true;
     form.hidden = true;
-    heading.textContent = "AgenticOS on this computer";
+    heading.textContent = "Nexa on this computer";
     lead.textContent = "A local workspace, managed from your menu bar.";
   }
   form
@@ -297,7 +297,7 @@ export function localComputerStep(root, invoke, report) {
         ? "Preparing this computer"
         : "Starting your workspace";
     message.textContent =
-      "Approve any system installation or first-run prompts. AgenticOS will continue automatically.";
+      "Approve any system installation or first-run prompts. Nexa will continue automatically.";
     try {
       await invoke(action === "docker" ? "download_docker" : "open_docker");
       await refresh();
@@ -380,7 +380,7 @@ export function localComputerStep(root, invoke, report) {
     setBusy(true);
     showActions([]);
     list.hidden = true;
-    title.textContent = "Starting AgenticOS";
+    title.textContent = "Starting Nexa";
     message.textContent =
       "Opening your saved workspace. This may take a few minutes.";
     try {

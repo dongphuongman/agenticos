@@ -332,8 +332,8 @@ mod tests {
 
     #[test]
     fn the_dialog_names_the_agent_it_asks_for() {
-        let (message, allow) = consent_text("https://console.test", Some("AgenticOS"));
-        assert!(message.contains("Allow AgenticOS on https://console.test"));
+        let (message, allow) = consent_text("https://console.test", Some("Nexa"));
+        assert!(message.contains("Allow Nexa on https://console.test"));
         assert!(message.contains("every conversation with it"));
         assert_eq!(allow, "Allow for this agent");
         let (_, allow) = consent_text("https://console.test", None);

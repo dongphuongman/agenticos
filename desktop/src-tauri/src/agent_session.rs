@@ -893,10 +893,10 @@ async fn confirm(
     let policy = if external.is_some() {
         "This custom program owns its login, tools, model and charges. Read-only confinement is not guaranteed. Remove its registration to revoke access."
     } else {
-        "AgenticOS applies the task's read-only or editing policy to the agent's tools."
+        "Nexa applies the task's read-only or editing policy to the agent's tools."
     };
     let platform = if platform_tools {
-        "This also lets the program use this run's AgenticOS platform tools and receive their data. Platform permissions, budgets, approvals and output screening still apply."
+        "This also lets the program use this run's Nexa platform tools and receive their data. Platform permissions, budgets, approvals and output screening still apply."
     } else {
         ""
     };
@@ -1022,7 +1022,7 @@ async fn open(app: &AppHandle, args: &Map<String, Value>, call_id: &str) -> Resu
     {
         return Err(Refusal::new(
             "denied",
-            "Update the AgenticOS server to use this account authentication mode.",
+            "Update the Nexa server to use this account authentication mode.",
         ));
     }
     if external
@@ -1032,7 +1032,7 @@ async fn open(app: &AppHandle, args: &Map<String, Value>, call_id: &str) -> Resu
     {
         return Err(Refusal::new(
             "denied",
-            "Update the AgenticOS server to use OpenCode Go model constraints.",
+            "Update the Nexa server to use OpenCode Go model constraints.",
         ));
     }
     if external.as_ref().is_some_and(|item| {
@@ -1047,7 +1047,7 @@ async fn open(app: &AppHandle, args: &Map<String, Value>, call_id: &str) -> Resu
     {
         return Err(Refusal::new(
             "denied",
-            "Update the AgenticOS server to preserve this CLI's model configuration.",
+            "Update the Nexa server to preserve this CLI's model configuration.",
         ));
     }
     let protocol = external.as_ref().map_or("acp", |item| {
@@ -1060,7 +1060,7 @@ async fn open(app: &AppHandle, args: &Map<String, Value>, call_id: &str) -> Resu
     if protocol != "acp" && !accepted_protocols.iter().any(|accepted| accepted == protocol) {
         return Err(Refusal::new(
             "denied",
-            "Update the AgenticOS server to support this runtime protocol.",
+            "Update the Nexa server to support this runtime protocol.",
         ));
     }
     let mut consent = Consent::new(&root, &before.connection_revision, agent);
@@ -1095,7 +1095,7 @@ async fn open(app: &AppHandle, args: &Map<String, Value>, call_id: &str) -> Resu
     if needs_muse && !supports_auth_modes {
         return Err(Refusal::new(
             "denied",
-            "Update the AgenticOS server to use Muse credential reporting.",
+            "Update the Nexa server to use Muse credential reporting.",
         ));
     }
     let key_template = external

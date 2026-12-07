@@ -140,8 +140,8 @@ async function start() {
     } else if (payload && typeof payload.received === "number") {
       label.textContent =
         payload.total > 0
-          ? `Preparing AgenticOS… ${Math.min(100, Math.floor((payload.received / payload.total) * 100))}%`
-          : `Preparing AgenticOS… ${Math.floor(payload.received / 1024 / 1024)} MB`;
+          ? `Preparing Nexa… ${Math.min(100, Math.floor((payload.received / payload.total) * 100))}%`
+          : `Preparing Nexa… ${Math.floor(payload.received / 1024 / 1024)} MB`;
     }
   });
   await listen("local:progress", ({ payload }) => {
