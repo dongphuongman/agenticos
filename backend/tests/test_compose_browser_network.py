@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -155,3 +156,31 @@ def test_each_browser_runtime_profile_selects_its_isolated_egress_proxy(
     assert document["networks"]["browser-sessions"]["internal"] is True
     expected = "service_healthy" if source == "docker-compose-prod.yml" else "service_started"
     assert services["sandboxd"]["depends_on"]["browser-egress"]["condition"] == expected
+
+
+COOLIFY = "docker-compose.coolify.yml"
+
+
+def test_coolify_network_names_nest_no_variable() -> None:
+    """Coolify refuses the whole file when a network name nests a variable (2026-12-07).
+
+    Its check runs before anything is built, so the deployment failed in a minute
+    with "is not safe to use" and every earlier fix in the train waited behind it.
+    """
+    document = yaml.safe_load((ROOT / COOLIFY).read_text())
+    for key, network in document["networks"].items():
+        name = network.get("name", key)
+        assert not re.search(r"\$\{[^}]*\$\{", name), f"{key}: {name}"
+        assert re.fullmatch(
+            r"(\$\{[A-Za-z_][A-Za-z0-9_]*(:-[A-Za-z0-9][\w.-]*)?\}|[\w.-])+", name
+        ), name
+
+
+def test_coolify_browser_bridge_reaches_both_compose_and_daemon(
+    compose: str, tmp_path: Path
+) -> None:
+    assert _network(compose, COOLIFY, "alpha", None, tmp_path) == "agenticos_browser_sessions"
+    assert (
+        _network(compose, COOLIFY, "alpha", "dedicated-browser-bridge", tmp_path)
+        == "dedicated-browser-bridge"
+    )

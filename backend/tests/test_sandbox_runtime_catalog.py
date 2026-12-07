@@ -13,7 +13,12 @@ import pytest
 import yaml
 from pydantic import ValidationError
 
-from app.commands.sandbox_runtimes import COMPOSE_FILES, _repo_root, compose_value
+from app.commands.sandbox_runtimes import (
+    COMPOSE_FILES,
+    _repo_root,
+    browser_network,
+    compose_value,
+)
 from app.services.sandbox_runtimes import (
     CATALOG,
     DESKTOP_RUNTIME,
@@ -40,7 +45,8 @@ def test_a_compose_file_carries_exactly_what_the_catalogue_describes(name: str) 
     """
     environment = _sandboxd_environment(name)
     mode = environment["SANDBOXD_NETWORK_MODE"]
-    assert environment["SANDBOXD_RUNTIMES"] == compose_value(network_mode=mode), (
+    expected = compose_value(network_mode=mode, browser_network=browser_network(name))
+    assert environment["SANDBOXD_RUNTIMES"] == expected, (
         f"{name} has drifted from app/core/catalog/sandbox_runtimes.json. "
         f"Run `make sandbox-runtimes`."
     )

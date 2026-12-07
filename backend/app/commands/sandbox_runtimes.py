@@ -32,6 +32,26 @@ COMPOSE_FILES = (
 )
 """Every file that starts a `sandboxd`. Local, the dev server, production, Coolify, a sandbox-only host."""
 
+PROJECT_BROWSER_NETWORK = "${AGENTICOS_BROWSER_NETWORK:-${COMPOSE_PROJECT_NAME}_browser_sessions}"
+"""The managed browser's network, named per compose project so two stacks on one host stay apart."""
+
+COOLIFY_BROWSER_NETWORK = "${AGENTICOS_BROWSER_NETWORK:-agenticos_browser_sessions}"
+"""The same network on Coolify, whose compose check refuses a variable nested in a default.
+
+Coolify validates every name under `networks:` before it loads the file, and
+`${A:-${B}_x}` fails that check: the whole deployment stops with "is not safe
+to use" before anything is built. One level of default passes. A second stack
+on the same host sets `AGENTICOS_BROWSER_NETWORK` to keep its sessions apart.
+"""
+
+_BROWSER_NETWORKS = {"docker-compose.coolify.yml": COOLIFY_BROWSER_NETWORK}
+
+
+def browser_network(name: str) -> str:
+    """The browser network expression the compose file `name` declares and its catalogue names."""
+    return _BROWSER_NETWORKS.get(name, PROJECT_BROWSER_NETWORK)
+
+
 _KEY = "SANDBOXD_RUNTIMES"
 _INDENT = " " * 6
 
@@ -60,7 +80,11 @@ def _repo_root() -> Path:
     return Path(__file__).resolve().parents[3]
 
 
-def compose_value(*, network_mode: Literal["none", "bridge"] = "none") -> str:
+def compose_value(
+    *,
+    network_mode: Literal["none", "bridge"] = "none",
+    browser_network: str = PROJECT_BROWSER_NETWORK,
+) -> str:
     """The allowlist as a compose file must hold it, which is not as JSON holds it.
 
     **Compose interpolates the value.** `$arch` and `${node_arch}` in a setup
@@ -80,12 +104,12 @@ def compose_value(*, network_mode: Literal["none", "bridge"] = "none") -> str:
         .replace("$", "$$")
         .replace(
             '"network_mode":"agenticos_browser_sessions"',
-            '"network_mode":"${AGENTICOS_BROWSER_NETWORK:-${COMPOSE_PROJECT_NAME}_browser_sessions}"',
+            f'"network_mode":"{browser_network}"',
         )
     )
 
 
-def _rendered(text: str) -> str:
+def _rendered(text: str, name: str) -> str:
     """The line this file should carry, for the network default it sets.
 
     Read from the file rather than assumed: a deployment that ran its sandboxes
@@ -99,7 +123,9 @@ def _rendered(text: str) -> str:
     # apostrophe inside the JSON would end the scalar there, so it is doubled -
     # YAML's own escape - which nothing in the catalogue needs today and a
     # description reading `an agent's workspace` would need tomorrow.
-    quoted = compose_value(network_mode=mode).replace("'", "''")
+    quoted = compose_value(network_mode=mode, browser_network=browser_network(name)).replace(
+        "'", "''"
+    )
     return f"{_INDENT}{_KEY}: '{quoted}'\n"
 
 
@@ -125,7 +151,7 @@ def sandbox_runtimes(write: bool) -> None:
         # reference or refused outright. Nothing in the catalogue holds a backslash
         # today, which is exactly why this would be found by whoever added the
         # first one rather than by this file.
-        line = _rendered(text)
+        line = _rendered(text, name)
         updated = _BLOCK.sub(lambda _, written=line: written, text, count=1)
         if updated != text:
             path.write_text(updated)
