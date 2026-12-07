@@ -394,7 +394,8 @@
   #bCoffee, #mCoffee, #mRate, #mReport, #mBrowser, #mShare, #mUpd, #usageTip, #coffeeTip, #rateTip, #updTip,
   #packNote, #vOffer, #trNote, #callTrMi, #trHint, #vstyleBox, #kokoroBox, #menuShop, #say, #liveProjBox,
   #menu .mi[data-t="artNet"], #prefs .mi[data-t="music"], #musicBox, #modeSeg button[data-m="replay"], #sessions,
-  #menu h4:has(+ .box #charPick), #menu .box:has(#charPick), #prefs .mi[data-t="customLaptop"] { display:none !important }
+  #menu h4:has(+ .box #charPick), #menu .box:has(#charPick), #prefs .mi[data-t="customLaptop"],
+  #leadBox, #projectLeadBox, #subNamesBox, #dren, .mi[data-t="ownNames"] { display:none !important }   /* the agents' names are the ones they have in Nexa */
 </style>
 </head>
 <body>
@@ -550,6 +551,7 @@ const APP = window.AS_APP && typeof window.AS_APP === 'object' && typeof window.
 
 let prefs = { lang: 'en', voice: true, voiceYou: false, roster: false, banter: true, reactions: false, office: false, officeVol: 0.8, vstyle: 'kokoro', notify: false, epi: false, vanish: true, music: false, station: 'fip', musicVol: 0.35, view: 'call', hideCode: false, ownNames: true, visits: true, askCard: false, followTab: true, files: true, callTr: true, voiceVol: 1 };
 const PREF_DEFAULTS = { ...prefs };   // for ⚙ → All settings → Reset to defaults
+let sessionLead = '';   // Nexa: the lead agent's own name, from the loaded call; it wins over Margot and the renaming settings, which are hidden
 let leadProject = null;   // the project of the loaded live call or replay, supplied by the server before naming its agents
 let prefsBase = {};   // the settings file as this page last knew it: a save sends only what changed since (prefsPatch), so another window's newer choices are not written over
 { let loc = {}; try { loc = JSON.parse(localStorage.getItem('nexa-standup.prefs') || '{}') || {}; } catch {}   // the settings file (shared by every window) and this origin's copy: the more recent one wins
@@ -563,7 +565,7 @@ if (prefs.vstyle === 'babble') prefs.vstyle = 'animal', prefs.vstyleChosen = tru
 if (prefs.vstyle === 'cartoon' && prefs.voiceOffer === 'no') delete prefs.voiceOffer;
 if (prefs.vstyle === 'sims' && prefs.vstyleChosen) prefs.vstyle = 'animal';
 if (prefs.vstyle !== 'animal' || !prefs.vstyleChosen) prefs.vstyle = 'kokoro';
-prefs.vstyle = 'browser';   /* Nexa: no voice server, and the style picker is hidden, so the lines are read by the browser's own voices (speechSynthesis); a language with no installed voice is murmured */
+prefs.vstyle = 'browser'; prefs.subNames = ''; prefs.ownNames = false;   /* Nexa: no voice server, and the style picker is hidden, so the lines are read by the browser's own voices (speechSynthesis); a language with no installed voice is murmured. The agents keep their Nexa names: no list of names of one's own */
 if (!prefs.notifyChosen) prefs.notify = true;   // “tell me when the agents are done” is on unless the person chose otherwise
 let prefsTimer = null;
 let shareWas = prefs.shareUsage, updWas = prefs.updateNotice;   // the usage answer as last saved: when it changes, savePrefs dates it, and the server keeps the newest (another page may write older settings)
@@ -621,7 +623,7 @@ const nameBook = {};   // agent id → unique first name within the session
 const LEAD_NAME = 'Margot', cleanLead = (v) => Array.from(String(v == null ? '' : v).replace(/'/g, '’').replace(/[\u0000-\u001f\u007f-\u009f<>&"`\\]/g, '').replace(/\s+/g, ' ').trim()).slice(0, 24).join('').trim();
 // One top-level preference per project: the existing prefsPatch merges independent window edits without replacing a shared map.
 const projectLeadKey = () => typeof leadProject === 'object' && leadProject ? 'leadName:' + leadProject.key : '';
-const leadName = () => (typeof APP === 'object' && APP && cleanLead(APP.lead)) || (typeof prefs === 'object' && prefs && (cleanLead(prefs[projectLeadKey()]) || cleanLead(prefs.leadName))) || LEAD_NAME;
+const leadName = () => (typeof sessionLead === 'string' && sessionLead) || (typeof APP === 'object' && APP && cleanLead(APP.lead)) || (typeof prefs === 'object' && prefs && (cleanLead(prefs[projectLeadKey()]) || cleanLead(prefs.leadName))) || LEAD_NAME;
 const isLeadName = (n) => { const l = leadName().toLocaleLowerCase(), s = String(n || '').toLocaleLowerCase(); return !!n && (s === l || (s.startsWith(l + ' ') && /^\d+$/.test(s.slice(l.length + 1)))); };   // whatever the capitals: Ivan and ivan would read as one agent, and Ivan 2 as a fork of the lead
 // Your own names for the sub-agents (⚙ → All settings → Sub-agent names, prefs.subNames: names separated by commas), given in your order instead of the built-in list. Parsed again only when the text changes
 let subListMemo = { text: null, list: [] };
@@ -3372,7 +3374,7 @@ async function loadSession(proj, id) {
   pause(); const mine = (S.loadN = (S.loadN || 0) + 1);
   const data = await (await fetch(`${API}/session?proj=${encodeURIComponent(proj)}&id=${id}`)).json();
   if (mine !== S.loadN || data.error) return false;
-  leadProject = data.project || null; clearTimeout(leadTimer); leadField(true);
+  sessionLead = cleanLead(((data.agents || []).find((a) => a.id === 'main') || {}).name); leadProject = data.project || null; clearTimeout(leadTimer); leadField(true);
   S.term = {}; S.msg = null; S.camFor = null; S.focus = null; S.agents = {}; S.cost = data.cost || null; for (const k in nameBook) delete nameBook[k]; const all = [{ id: 'user' }, ...data.agents]; S.soon = all; for (const a of byBorn(all)) S.agents[a.id] = persona(twinOf(a)); S.soon = null; S.agents = Object.fromEntries(all.map((a) => [a.id, S.agents[a.id]]));   // named in the order they started, kept in the server's order
   clearThoughts(); Object.assign(TH, { since: {}, next: {}, said: {}, last: 0 }); S.events = data.events; stampT(0); S.byK = new Map(data.events.map((e) => [e.k, e])); S.seq = data.seq || 0; S.ep = data.ep || ''; S.sawEnd = !!data.marks || data.events.some((e) => e.end); S.late = []; S.pos = 0; S.joinAt = Date.now(); S.idx = 0; S.status = {}; S.tc = {}; S.cur = { proj, id }; setTimeout(renderLimits, 300); S.logTo = 0; S.detail = null; $('#detail').classList.remove('on'); S.fgone = new Set(); S.fmade = new Map(); S.artOk = new Map(); S.artPin = null; S.artWhole = null; S.wholeSeen = new Set();
   const opt = $('#sessions').selectedOptions[0]; S.title = (S.live ? niceProj(proj) : opt && opt.dataset.title) || '';
