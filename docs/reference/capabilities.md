@@ -1935,6 +1935,7 @@ Runs git in the agent's [sandbox](../sandbox.md) against github.com, with the Gi
 |---|---|---|
 | `push_approval` | `every_push` | `every_push`: with Human approval on `git_push`, every push asks. `protected_branches`: only a push to a protected branch, and every force push, asks |
 | `protected_branches` | `main`, `master` | The branch names that still ask under `protected_branches` |
+| `allowed_owners` | empty | GitHub users or organizations whose repositories `git_clone`, `git_fetch` and `git_push` may use; empty allows every repository the person's account reaches |
 
 **Whose account.** The person the run speaks for, the same person a personal MCP binding uses. A schedule, an API key and a channel sender who has not linked an account have no one to speak as, and the tools say so instead of running. Without a working GitHub connection they say where to make one. Give that connection a fine-grained token that can write the repositories involved.
 

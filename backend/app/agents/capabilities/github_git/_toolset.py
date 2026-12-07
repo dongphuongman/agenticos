@@ -55,7 +55,9 @@ def _report(result: CommandResult, hidden: tuple[str, ...]) -> str:
     return _clipped(output) if output else "(no output)"
 
 
-def build_toolset(credentials: GithubCredentials | None, *, shared: bool) -> FunctionToolset[Any]:
+def build_toolset(
+    credentials: GithubCredentials | None, *, shared: bool, allowed_owners: tuple[str, ...] = ()
+) -> FunctionToolset[Any]:
     """The three git tools, bound to the person's credential for this run."""
     toolset: FunctionToolset[Any] = FunctionToolset()
 
@@ -73,6 +75,18 @@ def build_toolset(credentials: GithubCredentials | None, *, shared: bool) -> Fun
         """The person's token, unsealed for one call; None when they have no working one."""
         token = None if credentials is None else await credentials.token()
         return None if token is None else token.get_secret_value()
+
+    allowed = {owner.lower() for owner in allowed_owners}
+
+    def _refused_owner(owner: str) -> str | None:
+        """Why the person's credential may not be used for `owner`, or None."""
+        if not allowed or owner.lower() in allowed:
+            return None
+        return (
+            f"This agent may only use git with repositories of {', '.join(sorted(allowed_owners))}; "
+            f"`{owner}` is not one of them. Ask the person, who can add it under the agent's "
+            "Git for GitHub settings."
+        )
 
     async def _run(
         ctx: RunContext[Any], argv: list[str], environment: dict[str, str] | None = None
@@ -93,6 +107,9 @@ def build_toolset(credentials: GithubCredentials | None, *, shared: bool) -> Fun
                 f"The `origin` of `{path}` is not a github.com repository, and the "
                 "person's credential is only ever sent to GitHub."
             )
+        refused = _refused_owner(origin[0])
+        if refused is not None:
+            return refused
         listing = ["git", "-C", path, "config", "--local", "--name-only", "--list"]
         settings = await _run(ctx, listing)
         unsafe = unsafe_settings(settings.stdout.splitlines())
@@ -135,6 +152,9 @@ def build_toolset(credentials: GithubCredentials | None, *, shared: bool) -> Fun
         if parsed is None:
             return steer(ctx, "`repository` must be `owner/name`, like `octo-org/website`.")
         owner, name = parsed
+        refused = _refused_owner(owner)
+        if refused is not None:
+            return refused
         target = directory or name
         if not valid_directory(target):
             return steer(ctx, "`directory` must be a relative path in the workspace, without `..`.")

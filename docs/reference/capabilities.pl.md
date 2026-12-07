@@ -1,5 +1,5 @@
 ---
-source_sha: "1d2d2f3f642d"
+source_sha: "29d9477162bc"
 ---
 
 # Katalog capability { #the-capability-catalog }
@@ -2002,6 +2002,7 @@ Uruchamia git w [sandboxie](../sandbox.md) agenta wobec github.com, przez połą
 |---|---|---|
 | `push_approval` | `every_push` | `every_push`: gdy `git_push` wymaga zatwierdzenia przez człowieka, pyta każde wypchnięcie. `protected_branches`: pyta tylko wypchnięcie do chronionej gałęzi i każde wymuszone wypchnięcie |
 | `protected_branches` | `main`, `master` | Nazwy gałęzi, które nadal pytają przy `protected_branches` |
+| `allowed_owners` | puste | Użytkownicy lub organizacje GitHub, których repozytoriów mogą używać `git_clone`, `git_fetch` i `git_push`; puste pozwala na każde repozytorium dostępne dla konta osoby |
 
 **Czyje konto.** Osoby, w której imieniu działa uruchomienie, tej samej, której używa osobiste powiązanie MCP. Harmonogram, klucz API i nadawca z kanału, który nie połączył konta, nie mają w czyim imieniu mówić, więc narzędzia mówią to zamiast działać. Bez działającego połączenia GitHub mówią, gdzie je utworzyć. Daj temu połączeniu szczegółowy token, który może zapisywać w potrzebnych repozytoriach.
 

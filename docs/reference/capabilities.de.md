@@ -1,5 +1,5 @@
 ---
-source_sha: "1d2d2f3f642d"
+source_sha: "29d9477162bc"
 ---
 
 # Der Capability-Katalog { #the-capability-catalog }
@@ -2128,6 +2128,7 @@ Führt git in der [Sandbox](../sandbox.md) des Agenten gegen github.com aus, mit
 |---|---|---|
 | `push_approval` | `every_push` | `every_push`: Wenn `git_push` menschliche Freigabe braucht, fragt jeder Push. `protected_branches`: Nur ein Push auf einen geschützten Branch und jeder Force-Push fragen |
 | `protected_branches` | `main`, `master` | Die Branch-Namen, die unter `protected_branches` weiterhin fragen |
+| `allowed_owners` | leer | GitHub-Benutzer oder -Organisationen, deren Repositorys `git_clone`, `git_fetch` und `git_push` verwenden dürfen; leer erlaubt jedes Repository, das das Konto der Person erreicht |
 
 **Wessen Konto.** Das der Person, für die der Lauf spricht, dieselbe Person, die eine persönliche MCP-Bindung verwendet. Ein Zeitplan, ein API-Schlüssel und ein Kanal-Absender ohne verknüpftes Konto haben niemanden, für den sie sprechen könnten, und die Werkzeuge sagen das, statt zu laufen. Ohne funktionierende GitHub-Verbindung sagen sie, wo man eine anlegt. Gib dieser Verbindung ein fein granuliertes Token, das in die betroffenen Repositories schreiben darf.
 

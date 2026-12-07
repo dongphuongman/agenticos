@@ -50,6 +50,15 @@ class GithubGitConfig(BaseModel):
         title="Protected branches",
         description="Branch names whose pushes always ask when only protected branches ask.",
     )
+    allowed_owners: list[str] = Field(
+        default_factory=list,
+        max_length=50,
+        title="Allowed owners",
+        description=(
+            "GitHub users or organizations whose repositories the agent may clone, fetch "
+            "and push. Empty allows every repository the person's account can reach."
+        ),
+    )
 
 
 async def _unprotected_push(
@@ -109,7 +118,9 @@ async def _unprotected_push(
 )
 def _build(ctx: CapabilityBuildContext) -> GithubGit[Any]:
     credentials = ctx.resources.get(GITHUB_CREDENTIALS)
+    config = ctx.config if isinstance(ctx.config, GithubGitConfig) else GithubGitConfig()
     return GithubGit(
         credentials=credentials if isinstance(credentials, GithubCredentials) else None,
         shared=ctx.resources.get(WORKSPACE_SHARED_RESOURCE) is True,
+        allowed_owners=tuple(config.allowed_owners),
     )

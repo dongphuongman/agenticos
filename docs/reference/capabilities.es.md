@@ -1,5 +1,5 @@
 ---
-source_sha: "1d2d2f3f642d"
+source_sha: "29d9477162bc"
 ---
 
 # El catálogo de capabilities { #the-capability-catalog }
@@ -2053,6 +2053,7 @@ Ejecuta git en el [sandbox](../sandbox.md) del agente contra github.com, con la 
 |---|---|---|
 | `push_approval` | `every_push` | `every_push`: con aprobación humana en `git_push`, cada envío pregunta. `protected_branches`: solo pregunta un envío a una rama protegida y cada envío forzado |
 | `protected_branches` | `main`, `master` | Los nombres de rama que siguen preguntando con `protected_branches` |
+| `allowed_owners` | vacío | Usuarios u organizaciones de GitHub cuyos repositorios pueden usar `git_clone`, `git_fetch` y `git_push`; vacío permite cualquier repositorio al que llegue la cuenta de la persona |
 
 **De quién es la cuenta.** De la persona en cuyo nombre habla la ejecución, la misma que usa un enlace MCP personal. Una programación, una clave de API y un remitente de canal sin cuenta vinculada no tienen en nombre de quién hablar, y las herramientas lo dicen en lugar de ejecutarse. Sin una conexión de GitHub que funcione, dicen dónde crear una. Da a esa conexión un token detallado que pueda escribir en los repositorios implicados.
 

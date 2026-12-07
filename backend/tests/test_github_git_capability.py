@@ -90,8 +90,12 @@ def run_ctx(shell: Any, *, last_attempt: bool = True) -> Any:
     return SimpleNamespace(workspace=shell, last_attempt=last_attempt)
 
 
-def tools(token: GithubCredentials | None = None, *, shared: bool = False) -> dict[str, Any]:
-    return build_toolset(Token() if token is None else token, shared=shared).tools
+def tools(
+    token: GithubCredentials | None = None, *, shared: bool = False, owners: tuple[str, ...] = ()
+) -> dict[str, Any]:
+    return build_toolset(
+        Token() if token is None else token, shared=shared, allowed_owners=owners
+    ).tools
 
 
 class TestTheRules:
@@ -364,6 +368,37 @@ class TestRegistration:
         assert isinstance(built, GithubGit)
         assert built.credentials is None and not built.shared
 
+    def test_the_bindings_allowed_owners_reach_the_capability(self) -> None:
+        load_builtins()
+        (built,) = build(
+            [CapabilityBinding(capability_id="github_git", config={"allowed_owners": ["acme"]})],
+            resources={GITHUB_CREDENTIALS: Token()},
+        )
+        assert isinstance(built, GithubGit)
+        assert built.allowed_owners == ("acme",)
+
     def test_the_protected_branch_list_is_bounded(self) -> None:
         with pytest.raises(ValueError):
             GithubGitConfig(protected_branches=[str(uuid4()) for _ in range(21)])
+
+
+class TestAllowedOwners:
+    async def test_a_clone_of_another_owner_never_runs_git(self) -> None:
+        shell = Shell()
+        answer = await tools(owners=("Acme",))["git_clone"].function(run_ctx(shell), "octo/site")
+        assert "`octo` is not one of them" in answer
+        assert shell.credentialed() == []
+
+    async def test_fetch_and_push_check_the_origins_owner(self) -> None:
+        shell = Shell(origin="https://github.com/octo/site.git")
+        toolset = tools(owners=("acme",))
+        assert "not one of them" in await toolset["git_fetch"].function(run_ctx(shell), "site")
+        assert "not one of them" in await toolset["git_push"].function(
+            run_ctx(shell), "site", "feature/x"
+        )
+        assert shell.credentialed() == []
+
+    async def test_a_listed_owner_matches_in_any_case(self) -> None:
+        shell = Shell()
+        answer = await tools(owners=("OCTO",))["git_clone"].function(run_ctx(shell), "octo/site")
+        assert answer.startswith("Cloned octo/site")

@@ -33,6 +33,7 @@ class GithubGit(AbstractCapability[AgentDepsT]):
 
     credentials: GithubCredentials | None = field(default=None, repr=False)
     shared: bool = False
+    allowed_owners: tuple[str, ...] = ()
     _toolset: AbstractToolset[Any] | None = field(
         default=None, init=False, repr=False, compare=False
     )
@@ -42,5 +43,7 @@ class GithubGit(AbstractCapability[AgentDepsT]):
 
     def get_toolset(self) -> AbstractToolset[Any]:
         if self._toolset is None:
-            self._toolset = build_toolset(self.credentials, shared=self.shared)
+            self._toolset = build_toolset(
+                self.credentials, shared=self.shared, allowed_owners=self.allowed_owners
+            )
         return self._toolset
