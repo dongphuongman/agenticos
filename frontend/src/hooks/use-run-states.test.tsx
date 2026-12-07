@@ -2,7 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Perm } from "@/types/permissions";
-import { useOffice } from "./use-office";
+import { useRunStates } from "./use-run-states";
 
 const useRuns = vi.fn();
 const useApprovals = vi.fn();
@@ -55,7 +55,7 @@ function queries({
   return refetch;
 }
 
-describe("useOffice", () => {
+describe("useRunStates", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     held = new Set([Perm.runsView, Perm.approvalsDecide, Perm.agentsView]);
@@ -63,26 +63,26 @@ describe("useOffice", () => {
 
   it("calls a parked run with nothing pending stuck when the whole queue was read", () => {
     queries();
-    const { result } = renderHook(() => useOffice());
-    expect(result.current.reading.desks[0]?.state).toBe("stuck");
+    const { result } = renderHook(() => useRunStates());
+    expect(result.current.reading.rows[0]?.state).toBe("stuck");
     expect(result.current.reading.counts).toEqual({ working: 0, waiting: 0, stuck: 1, failed: 1 });
     expect(useApprovals).toHaveBeenCalledWith({ enabled: true });
   });
 
   it("keeps a run with a pending call waiting", () => {
     queries({ approvals: [{ run_id: "r1" }], total: 1 });
-    const { result } = renderHook(() => useOffice());
-    expect(result.current.reading.desks[0]?.state).toBe("waiting");
+    const { result } = renderHook(() => useRunStates());
+    expect(result.current.reading.rows[0]?.state).toBe("waiting");
   });
 
   it("does not guess stuck from a partial or failed queue, or without the permission", () => {
     queries({ approvals: [{ run_id: "x" }], total: 80 });
-    expect(renderHook(() => useOffice()).result.current.reading.counts.stuck).toBe(0);
+    expect(renderHook(() => useRunStates()).result.current.reading.counts.stuck).toBe(0);
     queries({ error: new Error("502") });
-    expect(renderHook(() => useOffice()).result.current.reading.counts.stuck).toBe(0);
+    expect(renderHook(() => useRunStates()).result.current.reading.counts.stuck).toBe(0);
     held = new Set([Perm.runsView]);
     queries();
-    expect(renderHook(() => useOffice()).result.current.reading.counts.stuck).toBe(0);
+    expect(renderHook(() => useRunStates()).result.current.reading.counts.stuck).toBe(0);
     expect(useApprovals).toHaveBeenLastCalledWith({ enabled: false });
     expect(useAgents).toHaveBeenLastCalledWith({ enabled: false });
   });
@@ -90,7 +90,7 @@ describe("useOffice", () => {
   it("rereads the states against a clock that moves", () => {
     vi.useFakeTimers();
     queries();
-    const { result, unmount } = renderHook(() => useOffice());
+    const { result, unmount } = renderHook(() => useRunStates());
     const before = result.current.reading;
     act(() => {
       vi.advanceTimersByTime(10_000);
@@ -102,13 +102,13 @@ describe("useOffice", () => {
 
   it("refetches every run read", () => {
     const refetch = queries();
-    renderHook(() => useOffice()).result.current.refetch();
+    renderHook(() => useRunStates()).result.current.refetch();
     expect(refetch).toHaveBeenCalledTimes(3);
   });
 
   it("reads failures apart from completions, a full page of each", () => {
     queries();
-    renderHook(() => useOffice());
+    renderHook(() => useRunStates());
     const reads = useRuns.mock.calls.map(
       ([, options]) => options as { statuses: string[]; limit?: number; startedFrom?: string },
     );
@@ -125,12 +125,12 @@ describe("useOffice", () => {
 
   it("leaves out failures and completions older than a day", () => {
     queries({ problems: [{ ...failed, started_at: at(25 * HOUR) }] });
-    expect(renderHook(() => useOffice()).result.current.reading.counts.failed).toBe(0);
+    expect(renderHook(() => useRunStates()).result.current.reading.counts.failed).toBe(0);
   });
 
   it("hands back the same reading while nothing it is read from changes", () => {
     queries();
-    const { result, rerender } = renderHook(() => useOffice());
+    const { result, rerender } = renderHook(() => useRunStates());
     const before = result.current.reading;
     rerender();
     expect(result.current.reading).toBe(before);

@@ -428,9 +428,9 @@ export const TOUR_STEPS: readonly TourStep[] = [
 
   { id: "workspace-background", page: ROUTES.WORK, target: "workspace-background" },
   {
-    id: "office-floor",
-    page: ROUTES.OFFICE,
-    target: "office-floor",
+    id: "standup-board",
+    page: ROUTES.STANDUP,
+    target: "standup-board",
     permission: Perm.runsView,
     optional: true,
   },

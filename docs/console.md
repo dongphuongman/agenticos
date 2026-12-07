@@ -1135,39 +1135,29 @@ chat answer. Hover it for the reason (see
 Partial row for these; the completed shares in the Summary and Activity cards
 count clean completions only.
 
-## Office { #office }
+## Standup { #standup }
 
-**Office** draws the organization's agents in an office building cut open
-from the street, for a holder of `runs:view`. An agent with work sits at a desk
-on the first floor, with a team lead at the corner desk, and an idle one waits
-in the lounge or the kitchen on the mezzanine. The light on each desk and the label above each person show the agent's
-state:
+**Standup** shows the organization's runs as standup calls, for a holder of
+`runs:view`. Each top-level run is one call. The agent that leads it and every
+agent it delegates to join as participants, and the call shows the steps each
+of them takes - model turns, tool calls and their results - as the run records
+them. A call waiting on an approval or an answer is flagged as needing you,
+with what it waits for.
 
-| State | When |
-| --- | --- |
-| Working | A run is running, or a running run has delegated work to the agent |
-| Waiting on a person | A run waits on an approval or an answer |
-| Stuck | A run waits on approval, but every call was decided more than a minute ago and nothing continued it |
-| Failed | The agent's latest run in the last day failed, ran out of budget or stopped for looping |
-| Just finished | The agent's latest run ended in the last 30 minutes |
+The steps come from the activity a run records while it works, and the run's
+heartbeat writes that activity every 15 seconds. A call is near-live rather than
+instant: a step can take that long to appear. A delegate's steps appear in the
+lead's call while the delegating run is still running.
 
-Only a holder of `approvals:decide` sees **Stuck**, and only while the whole
-approvals queue fits on one page. Anybody else sees such a run as waiting.
+Open one run's call directly with `/standup?run=<id>`. The **Run status**
+dashboard card counts the runs working, waiting, stuck and failed today and
+lists the three runs that need somebody first; its **See all** opens Standup.
 
-The panel beside the floor counts runs working, waiting, stuck and failed today.
-It lists the runs that need somebody, each linked to its run, and every agent,
-including those the floor has no seat for. Pick an agent, on the floor or in the
-list, to narrow the runs to theirs. The toolbar moves the view, zooms, and
-switches between day and night. The page reads live runs every ten seconds.
-
-A delegate's own run is recorded only when the run that delegated ends. Until
-then, the running run's heartbeat records which agents are working for it, so a
-team lead's architect and backend developer sit at their desks while they work.
-The heartbeat runs every 15 seconds, so a delegate can take that long to sit
-down.
-
-The **Run status** dashboard card shows the same four counts and the three runs
-that need somebody first.
+The page is Nexa Standup, a copy of the open-source
+[Agent Standup](https://github.com/Atoll92/agent-standup) interface (MIT) that
+the console serves in a same-origin frame. It reads
+`GET /api/v1/standup/board`, `/api/v1/standup/current?id=` and
+`/api/v1/standup/session?id=&after=&ep=`.
 
 ## What each area is for
 

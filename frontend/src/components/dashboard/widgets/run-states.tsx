@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { CircleCheck } from "lucide-react";
 
-import { STATE_DOT } from "@/components/office/state-dot";
-import { useOffice } from "@/hooks";
+import { STATE_DOT } from "@/components/runs/state-dot";
+import { useRunStates } from "@/hooks";
 import { ROUTES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { WidgetFrame } from "../widget-frame";
@@ -15,14 +15,13 @@ import type { DashboardWidgetProps } from "./types";
 const COUNTS = ["working", "waiting", "stuck", "failed"] as const;
 
 /**
- * The office in four numbers - working, waiting on a person, stuck, failed
- * today - and the three runs most in need of somebody. Read from the same
- * hook as the office, so the two never disagree.
+ * Run states in four numbers - working, waiting on a person, stuck, failed
+ * today - and the three runs most in need of somebody, read through
+ * `useRunStates`, the one reading of run states.
  */
 export function RunStatesWidget({ title, hint, seeAll, options }: DashboardWidgetProps) {
   const t = useTranslations("dashboard.widgets.run-states");
-  const tOffice = useTranslations("office");
-  const { reading, isLoading, error, refetch } = useOffice();
+  const { reading, isLoading, error, refetch } = useRunStates();
 
   return (
     <WidgetFrame title={title} hint={hint} seeAll={seeAll} options={options}>
@@ -37,7 +36,7 @@ export function RunStatesWidget({ title, hint, seeAll, options }: DashboardWidge
               <div key={key}>
                 <dt className="text-muted-foreground flex items-center gap-1.5 text-xs">
                   <span className={cn("size-2 rounded-full", STATE_DOT[key])} aria-hidden />
-                  {tOffice(`counts.${key}`)}
+                  {t(`counts.${key}`)}
                 </dt>
                 <dd className="text-lg font-semibold tabular-nums">{reading.counts[key]}</dd>
               </div>
@@ -59,10 +58,10 @@ export function RunStatesWidget({ title, hint, seeAll, options }: DashboardWidge
                   >
                     <span className={cn("size-2 rounded-full", STATE_DOT[state])} aria-hidden />
                     <span className="min-w-0 flex-1 truncate">
-                      {agentName || tOffice("someAgent")}
+                      {agentName || t("someAgent")}
                     </span>
                     <span className="text-muted-foreground text-xs">
-                      {tOffice(`states.${state}`)}
+                      {t(`states.${state}`)}
                     </span>
                   </Link>
                 </li>

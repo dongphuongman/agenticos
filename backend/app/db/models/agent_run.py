@@ -519,6 +519,11 @@ class AgentRun(Base, TimestampMixin):
     # run ends, so until then this is the only record that it is working. Read
     # only while the run is `running`; a later status leaves the last value.
     delegating: Mapped[list[dict[str, str | None]] | None] = mapped_column(JSONB, nullable=True)
+    # Every tool call the run's agent and each delegate made, as steps, with every
+    # delegation open or closed (`app.agents.live_delegations.RunActivity`). Written
+    # by the heartbeat while the run works and once more when its model work ends,
+    # and kept: a delegate's steps are recorded nowhere else. Nexa Standup reads it.
+    activity: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True, deferred=True)
 
     # Set when the chat was told this park could not continue, so the safety net
     # does not tell it a second time; cleared when the run leaves the queue. A

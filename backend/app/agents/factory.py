@@ -97,6 +97,7 @@ from app.agents.computer_on_use import REQUEST_COMPUTER_ACCESS, RequestComputerO
 from app.agents.connect_on_use import CONNECT_ACCOUNT, ConnectOnUse
 from app.agents.deps import AgentDeps, ApprovalCallback
 from app.agents.isolation import IsolationGuard, RunIsolation, capability_tools, kept_local
+from app.agents.live_steps import RecordLiveSteps
 from app.agents.loop_guard import LoopGuard, carried_loop
 from app.agents.manifest import RecordedToolSearch, RecordingModel, RunRecorder
 from app.agents.model_resolver import ModelRequestSpec, prompt_cache_for, provider_session
@@ -587,6 +588,8 @@ def build_agent(
         ToolErrors(),
         ToolRecovery(),
         CaptureToolIdentity.for_spec(spec),
+        # Every call, filed under the agent making it, for Nexa Standup's live view.
+        RecordLiveSteps(),
         # Long conversations drift away from their instructions; re-stating the
         # system prompt is cheap insurance for an agent whose behaviour *is* its
         # instructions.

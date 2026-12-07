@@ -165,7 +165,7 @@
     "developerAccess": "API i MCP",
     "subscriptions": "Subskrypcje",
     "eventSources": "Źródła zdarzeń",
-    "office": "Biuro",
+    "standup": "Standup",
     "members": "Członkowie",
     "roles": "Role",
     "directory": "Katalog",
@@ -2534,9 +2534,7 @@
     "endpointPrice": "Cena (USD za 1 mln tokenów)",
     "endpointPriceHint": "Ile ten punkt końcowy pobiera za model, jeśli nikt nie publikuje jego ceny - model hostowany samodzielnie lub własna nazwa bramy. 0, jeśli jest bezpłatny. Bez ceny organizacja z miesięcznym budżetem w dolarach nie może tworzyć osadzeń przez model bez opublikowanej ceny.",
     "editDetails": "Edytuj szczegóły",
-    "editDetailsBody": "Zmień nazwę bazy wiedzy lub jej opis. Nic, co już zaindeksowano, się nie zmienia.",
-    "endpointPrice": "Cena (USD za 1 mln tokenów)",
-    "endpointPriceHint": "Ile ten punkt końcowy pobiera za model, jeśli nikt nie publikuje jego ceny - model hostowany samodzielnie lub własna nazwa bramy. 0, jeśli jest bezpłatny. Bez ceny organizacja z miesięcznym budżetem w dolarach nie może tworzyć osadzeń przez model bez opublikowanej ceny."
+    "editDetailsBody": "Zmień nazwę bazy wiedzy lub jej opis. Nic, co już zaindeksowano, się nie zmienia."
   },
   "legal": {
     "functional": "Funkcjonalne",
@@ -3961,7 +3959,6 @@
       "revokesEveryActiveSession": "To unieważnia każdą aktywną sesję i wylogowuje Cię także z tego urządzenia.",
       "saveChanges": "Zapisz zmiany",
       "saving2": "Zapisywanie…",
-
       "sentInvitation": "Zaproszenie do organizacji",
       "sentInvitationTrigger": "Gdy członek zaprasza adres e-mail do organizacji.",
       "sentPasswordReset": "Reset hasła",
@@ -6161,6 +6158,21 @@
         "empty": {
           "title": "Nic na ciebie nie czeka",
           "description": "Żaden run nie czeka na człowieka, nie utknął ani nie zakończył się dziś błędem."
+        },
+        "someAgent": "Agent",
+        "states": {
+          "working": "Pracuje",
+          "waiting": "Czeka na człowieka",
+          "stuck": "Utknął",
+          "failed": "Nieudany",
+          "done": "Właśnie skończył",
+          "idle": "Wolny"
+        },
+        "counts": {
+          "working": "Pracuje",
+          "waiting": "Czeka",
+          "stuck": "Utknęło",
+          "failed": "Nieudane dziś"
         }
       }
     },
@@ -8519,9 +8531,9 @@
         "title": "Otwórz środowisko",
         "body": "W menu workspace wybierz Przeglądarkę lub Pulpit, a następnie otwórz środowisko. Możesz go używać przed wysłaniem wiadomości do agenta. Zamknięcie panelu zachowuje sesję; zakończenie środowiska ją zwalnia."
       },
-      "office-floor": {
-        "title": "Biuro",
-        "body": "Wszystkie agenty w jednym widoku: kto pracuje, kto czeka na człowieka, co utknęło, a co się nie udało. Wybierz agenta, aby zobaczyć runy, które na ciebie czekają."
+      "standup-board": {
+        "title": "Standup",
+        "body": "Wszystkie agenty w jednym miejscu: co robi każdy run i jego delegaci, krok po kroku. Wybierz run, aby śledzić go na żywo."
       },
       "workflow-python-bind-function": {
         "title": "Powiąż funkcję",
@@ -23347,60 +23359,13 @@
     "failedRevoke": "Nie udało się ich odciąć. Spróbuj ponownie.",
     "failedLoad": "Nie udało się wczytać tego, co działa w Twoim imieniu."
   },
-  "office": {
-    "title": "Biuro",
-    "description": "Twoje agenty przy pracy: kto ma run w toku, kto czeka na człowieka, co utknęło, a co się nie udało.",
-    "retry": "Spróbuj ponownie",
-    "someAgent": "Agent",
-    "fallback": "Ta przeglądarka nie potrafi narysować biura 3D. Panel obok nadal pokazuje wszystkie agenty i runy.",
+  "standup": {
+    "title": "Standup",
+    "description": "Twoje agenty przy tablicy standupu: co robi każdy run, krok po kroku, na bieżąco.",
+    "frame": "Tablica standupu",
     "noAccess": {
       "title": "Nie widzisz runów",
-      "description": "Biuro powstaje z runów organizacji. Poproś administratora o dostęp do Aktywności."
-    },
-    "states": {
-      "working": "Pracuje",
-      "waiting": "Czeka na człowieka",
-      "stuck": "Utknął",
-      "failed": "Nieudany",
-      "done": "Właśnie skończył",
-      "idle": "Wolny"
-    },
-    "counts": {
-      "working": "Pracuje",
-      "waiting": "Czeka",
-      "stuck": "Utknęło",
-      "failed": "Nieudane dziś"
-    },
-    "attention": {
-      "title": "Czeka na ciebie",
-      "empty": "Nic nie czeka na człowieka, nic nie utknęło i wszystko się powiodło.",
-      "stuck": "Każde wywołanie zostało rozstrzygnięte, ale run się nie wznowił."
-    },
-    "agents": {
-      "title": "Agenty"
-    },
-    "rooms": {
-      "kitchen": "Kuchnia",
-      "meeting": "Sala spotkań",
-      "lounge": "Strefa wypoczynku",
-      "desks": "Biurka"
-    },
-    "sandbox": {
-      "name": "Sandbox",
-      "busy": "wykonuje polecenia",
-      "idle": "wolny"
-    },
-    "toolbar": {
-      "label": "Widok biura",
-      "home": "Całe biuro",
-      "desks": "Biurka",
-      "lead": "Szklany pokój",
-      "sandbox": "Sandbox",
-      "zoomIn": "Przybliż",
-      "zoomOut": "Oddal",
-      "day": "Dzień",
-      "night": "Noc",
-      "labels": "Pokaż lub ukryj etykiety"
+      "description": "Tablica standupu powstaje z runów organizacji. Poproś administratora o dostęp do Aktywności."
     }
   },
   "settingsSaveBar": {

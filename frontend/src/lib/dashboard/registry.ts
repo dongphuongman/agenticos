@@ -581,7 +581,7 @@ export const WIDGETS: Record<WidgetId, WidgetDef> = {
     defaultRows: "r2",
     category: "attention",
   },
-  // The office in four numbers. `runs:view`, as `GET /runs` asks; the stuck count
+  // Run states in four numbers. `runs:view`, as `GET /runs` asks; the stuck count
   // needs the approvals queue and is left at zero without `approvals:decide`.
   "run-states": {
     id: "run-states",
@@ -589,7 +589,7 @@ export const WIDGETS: Record<WidgetId, WidgetDef> = {
     defaultSpan: "s6",
     defaultRows: "r3",
     category: "attention",
-    seeAll: ROUTES.OFFICE,
+    seeAll: ROUTES.STANDUP,
   },
   // `runs:view`, as `GET /improvements` asks: a session is read from its agent's runs.
   "improvements-waiting": {

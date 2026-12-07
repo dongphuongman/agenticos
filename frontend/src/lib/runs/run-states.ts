@@ -1,9 +1,9 @@
 import type { AgentRun, RunStatus } from "@/types/runs";
 
 /**
- * What the office shows: each agent's state, read from its runs.
+ * Each agent's state, read from its runs.
  *
- * Pure, so the 3D scene, its side panel and the dashboard card agree on one
+ * Pure, so the dashboard card and anything else reading run states agree on one
  * reading of the same rows.
  */
 
@@ -15,7 +15,7 @@ const PRIORITY: AgentState[] = ["stuck", "waiting", "working", "failed", "done",
 export const ACTIVE_STATUSES: RunStatus[] = ["running", "awaiting_approval", "awaiting_answer"];
 export const PROBLEM_STATUSES: RunStatus[] = ["failed", "budget_exceeded", "loop_stopped"];
 
-/** A finished run lights the agent's desk this long after it ended. */
+/** A finished run keeps the agent "done" this long after it ended. */
 export const DONE_FOR_MS = 30 * 60 * 1000;
 
 /**
@@ -25,13 +25,13 @@ export const DONE_FOR_MS = 30 * 60 * 1000;
  */
 export const STUCK_AFTER_MS = 60 * 1000;
 
-export interface OfficeAgent {
+export interface RunStatesAgent {
   id: string;
   name: string;
 }
 
-export interface AgentDesk {
-  agent: OfficeAgent;
+export interface AgentRow {
+  agent: RunStatesAgent;
   state: AgentState;
   /** The run the state comes from; null for an idle agent. */
   run: AgentRun | null;
@@ -43,8 +43,8 @@ export interface Attention {
   state: "stuck" | "waiting" | "failed";
 }
 
-export interface OfficeReading {
-  desks: AgentDesk[];
+export interface RunStatesReading {
+  rows: AgentRow[];
   counts: Record<"working" | "waiting" | "stuck" | "failed", number>;
   attention: Attention[];
 }
@@ -85,26 +85,26 @@ const startedAt = (run: AgentRun): number => (run.started_at ? Date.parse(run.st
 /**
  * Among agents in the same state, who comes first: an agent delegating on its
  * own run, then one on its own run, then one working for somebody else's. The
- * first desk is the lead's seat in the glass room, so a team lead keeps it
+ * first row is the lead's, so a team lead keeps the top of the list
  * whatever its delegates are called.
  */
-function role(desk: AgentDesk): number {
-  if (!desk.run || desk.run.agent_id !== desk.agent.id) return 2;
-  return desk.run.delegating?.length ? 0 : 1;
+function role(row: AgentRow): number {
+  if (!row.run || row.run.agent_id !== row.agent.id) return 2;
+  return row.run.delegating?.length ? 0 : 1;
 }
 
 /**
- * Read the office from the agents and their recent runs.
+ * Read the run states from the agents and their recent runs.
  *
  * An agent's state is its most urgent live run, else its latest finished one:
  * a failure an hour ago stops showing once the agent answered since.
  */
-export function readOffice(
-  agents: OfficeAgent[],
+export function readRunStates(
+  agents: RunStatesAgent[],
   runs: AgentRun[],
   pendingRunIds: ReadonlySet<string> | null,
   now: number,
-): OfficeReading {
+): RunStatesReading {
   const byId = new Map<string, AgentRun>();
   for (const run of runs) byId.set(run.id, run);
   const unique = [...byId.values()].sort((a, b) => startedAt(b) - startedAt(a));
@@ -151,7 +151,7 @@ export function readOffice(
     }
   }
 
-  const desks = agents
+  const rows = agents
     .map((agent) => {
       const held = best.get(agent.id);
       return held && held.state !== "idle"
@@ -167,5 +167,5 @@ export function readOffice(
 
   const rank = { stuck: 0, waiting: 1, failed: 2 };
   attention.sort((a, b) => rank[a.state] - rank[b.state] || startedAt(b.run) - startedAt(a.run));
-  return { desks, counts, attention };
+  return { rows, counts, attention };
 }

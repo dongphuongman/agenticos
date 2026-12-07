@@ -18,10 +18,11 @@ import contextlib
 import logging
 from collections.abc import AsyncGenerator
 from datetime import UTC, datetime
+from typing import cast
 from uuid import UUID
 
 from app.agents import live_delegations
-from app.agents.live_delegations import LiveDelegations
+from app.agents.live_delegations import LiveDelegations, RunActivity
 from app.core.config import settings
 from app.db.session import get_db_context
 from app.repositories import agent_run_repo
@@ -38,7 +39,11 @@ async def _beat(run_id: UUID, every: float, live: LiveDelegations) -> None:
         try:
             async with get_db_context() as db:
                 await agent_run_repo.beat_run(
-                    db, run_id=run_id, at=datetime.now(UTC), delegating=live.snapshot()
+                    db,
+                    run_id=run_id,
+                    at=datetime.now(UTC),
+                    delegating=live.snapshot(),
+                    activity=live.activity(),
                 )
         except Exception:
             logger.exception("run_heartbeat_failed", extra={"run_id": str(run_id)})
@@ -54,10 +59,14 @@ async def run_heartbeat(run_id: UUID) -> AsyncGenerator[None]:
 
     Each beat also writes which delegations the run has open
     (`app.agents.live_delegations`), so a delegate shows as working while its
-    own row does not exist yet. The registry is opened here because this block
-    encloses the whole of the run's model work, delegations included.
+    own row does not exist yet, and the run's activity - every step its agent
+    and each delegate took - which is written once more when the block ends
+    and starts from what an earlier leg of the run recorded. The registry is
+    opened here because this block encloses the whole of the run's model work,
+    delegations included.
     """
     with live_delegations.tracking() as live:
+        await _carry_earlier_activity(run_id, live)
         beating = asyncio.create_task(
             _beat(run_id, settings.RUN_HEARTBEAT_SECONDS, live), name=f"run-heartbeat:{run_id}"
         )
@@ -67,3 +76,27 @@ async def run_heartbeat(run_id: UUID) -> AsyncGenerator[None]:
             beating.cancel()
             with contextlib.suppress(asyncio.CancelledError):
                 await beating
+            await _write_last_activity(run_id, live)
+
+
+async def _carry_earlier_activity(run_id: UUID, live: LiveDelegations) -> None:
+    """Start from what an earlier leg recorded: a resumed run keeps its first steps."""
+    try:
+        async with get_db_context() as db:
+            live.resume(cast("RunActivity | None", await agent_run_repo.get_activity(db, run_id)))
+    except Exception:
+        logger.exception("run_activity_read_failed", extra={"run_id": str(run_id)})
+
+
+async def _write_last_activity(run_id: UUID, live: LiveDelegations) -> None:
+    """The steps since the last beat, written once the model work is over.
+
+    This runs on the way out of a cancelled run too, and the steps that led up to
+    a cancellation are the ones a reader wants. A failed write is logged: the
+    activity is a view of the run, never a reason to fail it.
+    """
+    try:
+        async with get_db_context() as db:
+            await agent_run_repo.record_activity(db, run_id=run_id, activity=live.activity())
+    except Exception:
+        logger.exception("run_activity_write_failed", extra={"run_id": str(run_id)})

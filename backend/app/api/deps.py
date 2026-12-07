@@ -1099,6 +1099,16 @@ def get_run_export_service(db: DBSession) -> RunExportService:
 
 RunExportSvc = Annotated[RunExportService, Depends(get_run_export_service)]
 
+from app.services.standup import StandupService
+
+
+def get_standup_service(db: DBSession) -> StandupService:
+    """Create StandupService instance with database session."""
+    return StandupService(db)
+
+
+StandupSvc = Annotated[StandupService, Depends(get_standup_service)]
+
 from app.services.stats import StatsService
 
 

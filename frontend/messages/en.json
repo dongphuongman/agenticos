@@ -4004,6 +4004,21 @@
         "empty": {
           "title": "Nothing needs you",
           "description": "No run is waiting on a person, stuck or failed today."
+        },
+        "someAgent": "An agent",
+        "states": {
+          "working": "Working",
+          "waiting": "Waiting on a person",
+          "stuck": "Stuck",
+          "failed": "Failed",
+          "done": "Just finished",
+          "idle": "Idle"
+        },
+        "counts": {
+          "working": "Working",
+          "waiting": "Waiting",
+          "stuck": "Stuck",
+          "failed": "Failed today"
         }
       }
     },
@@ -4812,9 +4827,7 @@
     "endpointPrice": "Price (USD per 1M tokens)",
     "endpointPriceHint": "What this endpoint charges for the model, if nobody publishes a price for it - a self-hosted model, or a gateway's own name. 0 if it is free. Without a price, an organization with a monthly dollar budget cannot embed through a model with no published price.",
     "editDetails": "Edit details",
-    "editDetailsBody": "Rename the knowledge base or change its description. Nothing already indexed changes.",
-    "endpointPrice": "Price (USD per 1M tokens)",
-    "endpointPriceHint": "What this endpoint charges for the model, if nobody publishes a price for it - a self-hosted model, or a gateway's own name. 0 if it is free. Without a price, an organization with a monthly dollar budget cannot embed through a model with no published price."
+    "editDetailsBody": "Rename the knowledge base or change its description. Nothing already indexed changes."
   },
   "knowledgeBases": {
     "active": "Active",
@@ -5445,7 +5458,7 @@
     "developerAccess": "API & MCP",
     "subscriptions": "Subscriptions",
     "eventSources": "Event sources",
-    "office": "Office",
+    "standup": "Standup",
     "members": "Members",
     "roles": "Roles",
     "directory": "Directory",
@@ -6896,9 +6909,9 @@
         "title": "Open a live environment",
         "body": "Open Browser or Desktop from the workspace menu, then choose Open environment. You can use it before asking the agent. Closing the panel keeps the session; End environment releases it."
       },
-      "office-floor": {
-        "title": "The office",
-        "body": "Every agent at a glance: who is working, waiting on a person, stuck or failed. Pick an agent to see the runs that need you."
+      "standup-board": {
+        "title": "The standup",
+        "body": "Every agent at a glance: what each run and its delegates are doing, step by step. Pick a run to follow it live."
       },
       "workflow-python-bind-function": {
         "title": "Bind function",
@@ -8952,7 +8965,6 @@
       "revokesEveryActiveSession": "This revokes every active session and signs you out of this device too.",
       "saveChanges": "Save changes",
       "saving2": "Saving…",
-
       "sentInvitation": "Organization invitation",
       "sentInvitationTrigger": "When a member invites an email address to an organization.",
       "sentPasswordReset": "Password reset",
@@ -23573,60 +23585,13 @@
     "failedRevoke": "Couldn't revoke them. Try again.",
     "failedLoad": "Couldn't load what acts as you."
   },
-  "office": {
-    "title": "Office",
-    "description": "Your agents at work: who is running, who waits on a person, and what is stuck or failed.",
-    "retry": "Try again",
-    "someAgent": "An agent",
-    "fallback": "This browser cannot draw the 3D office. The panel beside it still lists every agent and run.",
+  "standup": {
+    "title": "Standup",
+    "description": "Your agents at the standup board: what each run is doing, step by step, as it happens.",
+    "frame": "Standup board",
     "noAccess": {
       "title": "You cannot see runs",
-      "description": "The office is drawn from the organization's runs. Ask an administrator for access to Activity."
-    },
-    "states": {
-      "working": "Working",
-      "waiting": "Waiting on a person",
-      "stuck": "Stuck",
-      "failed": "Failed",
-      "done": "Just finished",
-      "idle": "Idle"
-    },
-    "counts": {
-      "working": "Working",
-      "waiting": "Waiting",
-      "stuck": "Stuck",
-      "failed": "Failed today"
-    },
-    "attention": {
-      "title": "Needs you",
-      "empty": "Nothing is waiting on a person, stuck or failed.",
-      "stuck": "Every call was decided, but the run did not continue."
-    },
-    "agents": {
-      "title": "Agents"
-    },
-    "rooms": {
-      "kitchen": "Kitchen",
-      "meeting": "Meeting room",
-      "lounge": "Lounge",
-      "desks": "Desks"
-    },
-    "sandbox": {
-      "name": "Sandbox",
-      "busy": "running commands",
-      "idle": "free"
-    },
-    "toolbar": {
-      "label": "Office view",
-      "home": "Whole office",
-      "desks": "Desks",
-      "lead": "Glass room",
-      "sandbox": "Sandbox",
-      "zoomIn": "Zoom in",
-      "zoomOut": "Zoom out",
-      "day": "Day",
-      "night": "Night",
-      "labels": "Show or hide labels"
+      "description": "The standup board is drawn from the organization's runs. Ask an administrator for access to Activity."
     }
   },
   "settingsSaveBar": {

@@ -21,11 +21,12 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Added
 
+- **Nexa Standup** shows each top-level run as a standup call at `/standup`, for a holder of `runs:view`. The lead agent and the agents it delegates to are the participants, each with the steps it takes as the run records them; a call waiting on an approval or an answer is flagged as needing you. Steps come from the run's recorded activity, which the run's heartbeat writes every 15 seconds, so a call is near-live rather than instant. `/standup?run=<id>` opens one run's call, and the **Run status** dashboard card's **See all** now leads here. The page is a stripped copy of the open-source [Agent Standup](https://github.com/Atoll92/agent-standup) interface (MIT), served by the console in a same-origin frame and reading the new `GET /api/v1/standup/board`, `/api/v1/standup/current` and `/api/v1/standup/session`. See [Standup](docs/console.md#standup).
 - `RATE_LIMIT_TRUSTED_PROXY_HOPS` (default 1) counts per-address limits behind a CDN in front of your own reverse proxy: at 2 the visitor is read one hop before the proxy's own entry. The Coolify stack sets 2 for Cloudflare in front of Traefik. See [`RATE_LIMIT_TRUST_FORWARDED_FOR`](docs/configuration.md#rate_limit_trust_forwarded_for-and-why-it-is-off).
 - `scripts/deployment/coolify-sandbox-firewall.sh` keeps sandbox sessions on a Coolify host away from the host, its neighbours and the metadata service, and `scripts/deployment/coolify-host.md` lists the host, proxy and Cloudflare settings the stack file cannot make.
 - `allowed_owners` on the Git for GitHub capability limits `git_clone`, `git_fetch` and `git_push` to the repositories of the GitHub users or organizations listed, so an agent cannot use the person's account on any other repository it can reach. Empty, the default, changes nothing. See [Git for GitHub](docs/reference/capabilities.md).
 - **Publishing a delegate can move the agents that pin it.** Before, a lead agent stayed on the delegate version it pinned until somebody republished the lead. Now the publish dialog lists the agents that delegate to this one, with every one you may republish ticked, and republishes the ticked ones in the same transaction with the pin moved to the new version. Their drafts take the same change. If one of them cannot be republished, nothing is published. Through the API, `GET /api/v1/agents/{agent_id}/callers` lists the callers, and `update_callers` on `POST /api/v1/agents/{agent_id}/publish` names the ones to move. The publish response adds `callers_updated`. See [Delegate vs inline specialist](docs/concepts.md#delegate-vs-inline-specialist).
-- **Office** shows the organization's agents on one 3D floor, with a day and a night view. An agent with work sits at a desk, and an idle one waits in the lounge. The desk light shows whether it is working, waiting on a person, stuck, failed or just finished. A side panel counts the runs in each state and links the runs that need somebody, with a run stuck after its approval called out. The **Run status** dashboard card shows the same counts. See [Office](docs/console.md#office).
+- **Office** shows the organization's agents on one 3D floor, with a day and a night view. An agent with work sits at a desk, and an idle one waits in the lounge. The desk light shows whether it is working, waiting on a person, stuck, failed or just finished. A side panel counts the runs in each state and links the runs that need somebody, with a run stuck after its approval called out. The **Run status** dashboard card shows the same counts.
 - A **Git for GitHub** capability (`github_git`) gives an agent `git_clone`, `git_fetch` and `git_push` in its sandbox, as the person talking to it, through the GitHub connection they made for themselves on the MCP servers page. A whole branch moves in one call and the code never passes through the model, instead of the model repeating every file through the GitHub tools. The token reaches git only through the call's environment, scoped to `https://github.com/`, and never in a shared workspace. `push_approval: protected_branches` lets pushes of ordinary branches go ahead while protected branches and force pushes still ask.
 - The Coolify stack runs the sandbox: `sandboxd`, holding the host's Docker socket, with its token as a Coolify magic variable and the first organization's connection registered on its first publish. Set `DOCKER_GID` to the group that owns `/var/run/docker.sock` on the host.
 - `docker-compose.coolify.yml` deploys the stack on Coolify, built from the repository rather than pulled from GHCR. Coolify generates the secrets; the file's header lists the two domains and three URL variables to set. It runs the browser, the visual renderer and the subscription gateway, reads `SMTP_*` and `EMAIL_FROM` from the resource's variables, and leaves out the sandbox.
@@ -41,6 +42,10 @@ Two things are versioned separately from this file and worth knowing about:
 
 - The console offers English and Vietnamese only. The language pickers, onboarding and the sitemap list those two; the other catalogs stay in the repository and a locale returns by adding it to `offeredLocales` in `frontend/src/lib/locales.ts`. Existing links to another locale still open.
 - A deployment renamed under Admin → Settings → Identity is named by that name in every console sentence that named the product, in every language, and the badge on public apps, dashboards, reports and shared conversations credits it with its own name and logo, without the link to the upstream repository.
+
+### Removed
+
+- The 3D Office page. Standup replaces it; the **Run status** dashboard card stays.
 
 ### Fixed
 
@@ -69,6 +74,7 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Upgrading
 
+- Migration `0415_nexa_run_activity` adds the nullable `agent_runs.activity` column, where a run records the steps Standup shows. It needs no backfill.
 - Migration `0414_nexa_run_indexes` builds 14 indexes on `agent_runs`, `workflow_runs` and eight other tables in the upgrade's transaction. Writes to each table wait while its index builds; the build is proportional to the table's rows.
 
 - Coolify: sandbox sessions are capped across the installation by `SANDBOX_MAX_SESSIONS_TOTAL` (default 4), beside the per-organization `SANDBOX_MAX_SESSIONS`. `migrate` no longer receives the sandboxd and subscription gateway tokens, and the subscription gateway is limited to 0.5 CPU and 512M.

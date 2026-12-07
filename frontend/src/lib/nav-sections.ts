@@ -189,7 +189,7 @@ export const NAV_GROUPS: NavGroup[] = [
     collapsible: true,
     items: [
       { labelKey: "activity", href: ROUTES.RUNS, icon: Activity, permission: Perm.runsView },
-      { labelKey: "office", href: ROUTES.OFFICE, icon: Building2, permission: Perm.runsView },
+      { labelKey: "standup", href: ROUTES.STANDUP, icon: UsersRound, permission: Perm.runsView },
       { labelKey: "backgroundWork", href: ROUTES.WORK, icon: BackgroundIcon },
     ],
   },

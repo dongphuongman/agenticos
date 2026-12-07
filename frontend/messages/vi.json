@@ -3965,6 +3965,21 @@
         "empty": {
           "title": "Không có gì cần bạn",
           "description": "Hôm nay không run nào chờ người duyệt, bị kẹt hay lỗi."
+        },
+        "someAgent": "Một agent",
+        "states": {
+          "working": "Đang làm",
+          "waiting": "Chờ người duyệt",
+          "stuck": "Bị kẹt",
+          "failed": "Lỗi",
+          "done": "Vừa xong",
+          "idle": "Rảnh"
+        },
+        "counts": {
+          "working": "Đang làm",
+          "waiting": "Đang chờ",
+          "stuck": "Bị kẹt",
+          "failed": "Lỗi hôm nay"
         }
       }
     },
@@ -4773,9 +4788,7 @@
     "endpointPrice": "Giá (USD / 1 triệu token)",
     "endpointPriceHint": "Máy chủ này tính phí bao nhiêu cho mô hình, khi mô hình không có giá công bố - mô hình tự host hoặc tên riêng của gateway. Nhập 0 nếu miễn phí. Không có giá, tổ chức có hạn mức USD hằng tháng sẽ không embed được qua mô hình chưa có giá công bố.",
     "editDetails": "Sửa chi tiết",
-    "editDetailsBody": "Đổi tên kho tri thức hoặc thay đổi mô tả của nó. Những gì đã được lập chỉ mục không thay đổi.",
-    "endpointPrice": "Giá (USD / 1 triệu token)",
-    "endpointPriceHint": "Máy chủ này tính phí bao nhiêu cho mô hình, khi mô hình không có giá công bố - mô hình tự host hoặc tên riêng của gateway. Nhập 0 nếu miễn phí. Không có giá, tổ chức có hạn mức USD hằng tháng sẽ không embed được qua mô hình chưa có giá công bố."
+    "editDetailsBody": "Đổi tên kho tri thức hoặc thay đổi mô tả của nó. Những gì đã được lập chỉ mục không thay đổi."
   },
   "knowledgeBases": {
     "active": "Đang hoạt động",
@@ -5406,7 +5419,7 @@
     "developerAccess": "API & MCP",
     "subscriptions": "Thuê bao",
     "eventSources": "Nguồn sự kiện",
-    "office": "Văn phòng",
+    "standup": "Standup",
     "members": "Thành viên",
     "roles": "Vai trò",
     "directory": "Danh bạ",
@@ -6857,9 +6870,9 @@
         "title": "Mở môi trường trực tiếp",
         "body": "Mở Trình duyệt hoặc Máy tính từ menu workspace rồi chọn Mở môi trường. Bạn có thể sử dụng trước khi yêu cầu agent. Đóng bảng vẫn giữ phiên; Kết thúc môi trường sẽ giải phóng phiên."
       },
-      "office-floor": {
-        "title": "Văn phòng",
-        "body": "Mọi agent trong một màn hình: ai đang làm, ai chờ người duyệt, cái gì bị kẹt hay lỗi. Chọn một agent để xem các run cần bạn xử lý."
+      "standup-board": {
+        "title": "Standup",
+        "body": "Mọi agent trong một cái nhìn: mỗi run và các agent được ủy quyền đang làm gì, từng bước. Chọn một run để theo dõi trực tiếp."
       },
       "workflow-run-id": {
         "title": "Nhận diện run này",
@@ -8913,7 +8926,6 @@
       "revokesEveryActiveSession": "Thao tác này thu hồi mọi phiên đang hoạt động và cũng đăng xuất bạn khỏi thiết bị này.",
       "saveChanges": "Lưu thay đổi",
       "saving2": "Đang lưu…",
-
       "sentInvitation": "Lời mời vào tổ chức",
       "sentInvitationTrigger": "Khi một thành viên mời một địa chỉ email vào tổ chức.",
       "sentPasswordReset": "Đặt lại mật khẩu",
@@ -23573,60 +23585,13 @@
     "desktopWatching": "Màn hình của agent",
     "desktopHolding": "Màn hình của agent — bạn đang điều khiển: nhấp, nhập và cuộn tại đây"
   },
-  "office": {
-    "title": "Văn phòng",
-    "description": "Các agent đang làm việc: ai đang chạy, ai chờ người duyệt, cái gì bị kẹt hay lỗi.",
-    "retry": "Thử lại",
-    "someAgent": "Một agent",
-    "fallback": "Trình duyệt này không vẽ được văn phòng 3D. Bảng bên cạnh vẫn liệt kê mọi agent và run.",
+  "standup": {
+    "title": "Standup",
+    "description": "Các agent của bạn trên bảng standup: mỗi run đang làm gì, từng bước, theo thời gian thực.",
+    "frame": "Bảng standup",
     "noAccess": {
-      "title": "Bạn không xem được run",
-      "description": "Văn phòng được vẽ từ các run của tổ chức. Hãy nhờ quản trị viên cấp quyền xem Hoạt động."
-    },
-    "states": {
-      "working": "Đang làm",
-      "waiting": "Chờ người duyệt",
-      "stuck": "Bị kẹt",
-      "failed": "Lỗi",
-      "done": "Vừa xong",
-      "idle": "Rảnh"
-    },
-    "counts": {
-      "working": "Đang làm",
-      "waiting": "Đang chờ",
-      "stuck": "Bị kẹt",
-      "failed": "Lỗi hôm nay"
-    },
-    "attention": {
-      "title": "Cần bạn xử lý",
-      "empty": "Không có gì chờ người duyệt, bị kẹt hay lỗi.",
-      "stuck": "Mọi lệnh đã được duyệt nhưng run không chạy tiếp."
-    },
-    "agents": {
-      "title": "Agent"
-    },
-    "rooms": {
-      "kitchen": "Bếp",
-      "meeting": "Phòng họp",
-      "lounge": "Khu nghỉ",
-      "desks": "Khu làm việc"
-    },
-    "sandbox": {
-      "name": "Sandbox",
-      "busy": "đang chạy lệnh",
-      "idle": "rảnh"
-    },
-    "toolbar": {
-      "label": "Điều khiển văn phòng",
-      "home": "Toàn cảnh",
-      "desks": "Khu làm việc",
-      "lead": "Phòng kính",
-      "sandbox": "Sandbox",
-      "zoomIn": "Phóng to",
-      "zoomOut": "Thu nhỏ",
-      "day": "Ban ngày",
-      "night": "Ban đêm",
-      "labels": "Bật hoặc tắt nhãn"
+      "title": "Bạn không thể xem các run",
+      "description": "Bảng standup được dựng từ các run của tổ chức. Hãy xin quản trị viên quyền truy cập Hoạt động."
     }
   },
   "settingsSaveBar": {

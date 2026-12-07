@@ -118,7 +118,7 @@ export default function middleware(request: NextRequest): NextResponse {
 export const config = {
   matcher: [
     // Match all pathnames except for:
-    // - /api (API routes)
+    // - /api (API routes), /standup-api (the standup proxy) and /standup-ui (its static page)
     // - /_next (Next.js internals)
     // - /static (inside /public)
     // - /_vercel (Vercel internals)
@@ -127,6 +127,6 @@ export const config = {
     //   twitter-image, manifest.*, robots, sitemap) - these are dotless URLs
     //   that Next.js generates from src/app/{icon,apple-icon,…}.tsx and would
     //   otherwise be redirected to /{locale}/icon → 404.
-    "/((?!api|_next|_vercel|static|icon$|apple-icon$|opengraph-image$|twitter-image$|manifest|robots$|sitemap$|.*\\..*).*)",
+    "/((?!api|standup-api|standup-ui|_next|_vercel|static|icon$|apple-icon$|opengraph-image$|twitter-image$|manifest|robots$|sitemap$|.*\\..*).*)",
   ],
 };

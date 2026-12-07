@@ -112,14 +112,20 @@ function describingHeaders(source: Headers): Headers {
  * at a new place needs no argument to keep in sync with the directory it sits
  * in - the one thing that would silently send a route to the wrong endpoint.
  */
-export function platformProxy(options: { streamRequest?: boolean } = {}): ProxyHandlers {
+export function platformProxy(
+  options: { streamRequest?: boolean; mount?: { from: string; to: string } } = {},
+): ProxyHandlers {
+  // Mounted under the console's API prefix unless told otherwise: the standup proxy
+  // answers the vendored standup page from its own prefix, outside the console's.
+  const { from, to } = options.mount ?? { from: "/api", to: "" };
   const forward: Handler = async (request) => {
     const accessToken = request.cookies.get(ACCESS_TOKEN_COOKIE)?.value;
     if (!accessToken) {
       return bffRefusal("NOT_AUTHENTICATED", 401);
     }
 
-    const path = request.nextUrl.pathname.replace(/^\/api/, "");
+    // Every route is mounted under `from`, so its first occurrence is the prefix.
+    const path = request.nextUrl.pathname.replace(from, to);
     const url = `${BACKEND_URL}/api/v1${path}${request.nextUrl.search}`;
 
     const organizationId = request.headers.get(ORG_HEADER);

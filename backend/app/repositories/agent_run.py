@@ -1,6 +1,6 @@
 """Agent run and approval repositories (PostgreSQL async)."""
 
-from collections.abc import Collection, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
@@ -3189,19 +3189,52 @@ async def list_stranded_runs(
 
 
 async def beat_run(
-    db: AsyncSession, *, run_id: UUID, at: datetime, delegating: list[dict[str, str | None]]
+    db: AsyncSession,
+    *,
+    run_id: UUID,
+    at: datetime,
+    delegating: list[dict[str, str | None]],
+    activity: Mapping[str, Any] | None = None,
 ) -> None:
     """Say a run is still being executed, while it is `running`, and who it waits on.
 
     `updated_at` is set to itself so the column's `onupdate` does not fire: it
     is the run's last *transition*, which a sign of life is not. `delegating`
     is stored as null rather than an empty list when nothing is open.
+    `activity`, when given, replaces the run's recorded steps.
     """
+    values: dict[str, Any] = {
+        "heartbeat_at": at,
+        "delegating": delegating or None,
+        "updated_at": AgentRun.updated_at,
+    }
+    if activity is not None:
+        values["activity"] = dict(activity)
     await db.execute(
         sql_update(AgentRun)
         .where(AgentRun.id == run_id, AgentRun.status == RunStatus.RUNNING.value)
-        .values(heartbeat_at=at, delegating=delegating or None, updated_at=AgentRun.updated_at)
+        .values(**values)
     )
+
+
+async def record_activity(db: AsyncSession, *, run_id: UUID, activity: Mapping[str, Any]) -> None:
+    """Write a run's steps whatever its status: the last write, after its model work ends.
+
+    Not guarded on `running` like :func:`beat_run`: the run may already have
+    parked for a person or reached its terminal write, and its last steps still
+    belong to it. `updated_at` is kept, for the reason `beat_run` gives.
+    """
+    await db.execute(
+        sql_update(AgentRun)
+        .where(AgentRun.id == run_id)
+        .values(activity=dict(activity), updated_at=AgentRun.updated_at)
+    )
+
+
+async def get_activity(db: AsyncSession, run_id: UUID) -> dict[str, Any] | None:
+    """The steps a run recorded so far, or `None` when it recorded none."""
+    result = await db.execute(select(AgentRun.activity).where(AgentRun.id == run_id))
+    return result.scalar_one_or_none()
 
 
 async def fail_stale_runs(

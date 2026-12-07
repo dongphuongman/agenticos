@@ -1,6 +1,6 @@
-import type { AgentState } from "@/lib/office/office-state";
+import type { AgentState } from "@/lib/runs/run-states";
 
-/** The dot beside a state, in the console's own palette rather than the scene's. */
+/** The dot beside a state, in the console's own palette for each run state. */
 export const STATE_DOT: Record<AgentState, string> = {
   working: "bg-blue-500",
   waiting: "bg-amber-500",

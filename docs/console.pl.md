@@ -1,5 +1,5 @@
 ---
-source_sha: "d4f1ea02ac12"
+source_sha: "9a5ed9db50a2"
 ---
 
 Selektor modeli utrzymuje nagłówek, karty dostawcy i wyszukiwarkę na miejscu, a listy modeli i dostawców przewijają się niezależnie. Zmiana karty dashboardu zachowuje krótkie przejście; wejście na dashboard ani przywrócenie historii przeglądarki nie animuje całego panelu. Karuzela avatarów pozostaje dostępna także obok wgranego zdjęcia, z wyjaśnieniem, że wybór koloru dotyczy avatara pokazywanego, gdy zdjęcie jest niedostępne.
@@ -1156,40 +1156,29 @@ odpowiedzią w czacie. Najedź na nią, by zobaczyć powód (zobacz
 Partial; udziały ukończonych w kartach Summary i Activity liczą tylko czyste
 ukończenia.
 
-## Biuro { #office }
+## Standup { #standup }
 
-**Biuro** rysuje agenty organizacji w budynku biurowym przeciętym od strony
-ulicy, dla posiadacza `runs:view`. Agent, który ma pracę, siedzi przy biurku na
-pierwszym piętrze, lider zespołu przy biurku narożnym, a wolny czeka w strefie
-wypoczynku lub w kuchni na antresoli. Światło na biurku i etykieta nad postacią pokazują stan agenta:
+**Standup** pokazuje runy organizacji jako rozmowy standupowe, dla posiadacza
+`runs:view`. Każdy run najwyższego poziomu to jedna rozmowa. Agent, który ją
+prowadzi, i każdy agent, któremu przekazuje pracę, biorą w niej udział, a
+rozmowa pokazuje kroki każdego z nich - tury modelu, wywołania narzędzi i ich
+wyniki - tak, jak run je zapisuje. Rozmowa, która czeka na zatwierdzenie lub
+odpowiedź, jest oznaczona jako potrzebująca ciebie, razem z tym, na co czeka.
 
-| Stan | Kiedy |
-| --- | --- |
-| Pracuje | Run jest w toku albo run w toku przekazał agentowi pracę |
-| Czeka na człowieka | Run czeka na zatwierdzenie lub odpowiedź |
-| Utknął | Run czeka na zatwierdzenie, ale każde wywołanie rozstrzygnięto ponad minutę temu i nic go nie wznowiło |
-| Nieudany | Ostatni run agenta z ostatniej doby się nie powiódł, wyczerpał budget lub został zatrzymany za zapętlenie |
-| Właśnie skończył | Ostatni run agenta zakończył się w ciągu ostatnich 30 minut |
+Kroki pochodzą z aktywności, którą run zapisuje w trakcie pracy, a heartbeat
+runu zapisuje tę aktywność co 15 sekund. Rozmowa jest więc prawie na żywo, a nie
+natychmiastowa: krok może tyle czekać, zanim się pojawi. Kroki delegata pojawiają
+się w rozmowie lidera, dopóki run, który przekazał mu pracę, jest w toku.
 
-Stan **Utknął** widzi tylko posiadacz `approvals:decide` i tylko wtedy, gdy cała
-kolejka zatwierdzeń mieści się na jednej stronie. Pozostali widzą taki run jako
-czekający.
+Rozmowę jednego runu otworzysz bezpośrednio przez `/standup?run=<id>`. Karta
+pulpitu **Stan runów** liczy runy w toku, czekające, te, które utknęły, i
+nieudane dziś oraz wymienia trzy runy, które najpierw kogoś potrzebują; jej
+**Zobacz wszystkie** otwiera Standup.
 
-Panel obok piętra liczy runy w toku, czekające, te, które utknęły, i nieudane
-dziś. Wymienia runy, które kogoś potrzebują, każdy z linkiem do swojego runu,
-oraz każdego agenta, także tych, dla których na piętrze zabrakło miejsca. Wybierz
-agenta na piętrze lub na liście, aby zawęzić runy do jego runów. Pasek narzędzi
-przesuwa widok, przybliża i przełącza między dniem a nocą. Strona odczytuje
-bieżące runy co dziesięć sekund.
-
-Własny run delegata jest zapisywany dopiero wtedy, gdy kończy się run, który
-przekazał mu pracę. Do tego czasu heartbeat runu w toku zapisuje, którzy agenci
-dla niego pracują, więc architekt i backend developer lidera zespołu siedzą przy
-biurkach, gdy pracują. Heartbeat działa co 15 sekund, więc delegat może tyle
-czekać, zanim usiądzie.
-
-Karta pulpitu **Stan runów** pokazuje te same cztery liczby i trzy runy, które
-najpierw kogoś potrzebują.
+Strona to Nexa Standup, kopia interfejsu open source
+[Agent Standup](https://github.com/Atoll92/agent-standup) (MIT), którą konsola
+serwuje w ramce z tego samego źródła. Odczytuje `GET /api/v1/standup/board`,
+`/api/v1/standup/current?id=` i `/api/v1/standup/session?id=&after=&ep=`.
 
 ## Do czego służy każdy obszar { #what-each-area-is-for }
 

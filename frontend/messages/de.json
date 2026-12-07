@@ -3990,6 +3990,21 @@
         "empty": {
           "title": "Nichts braucht dich",
           "description": "Kein Run wartet auf eine Person, hängt oder ist heute fehlgeschlagen."
+        },
+        "someAgent": "Ein Agent",
+        "states": {
+          "working": "Arbeitet",
+          "waiting": "Wartet auf eine Person",
+          "stuck": "Hängt",
+          "failed": "Fehlgeschlagen",
+          "done": "Gerade fertig",
+          "idle": "Frei"
+        },
+        "counts": {
+          "working": "Arbeitet",
+          "waiting": "Wartet",
+          "stuck": "Hängt",
+          "failed": "Heute fehlgeschlagen"
         }
       }
     },
@@ -4747,9 +4762,7 @@
     "endpointPrice": "Preis (USD pro 1 Mio. Tokens)",
     "endpointPriceHint": "Was dieser Endpunkt für das Modell berechnet, wenn niemand einen Preis dafür veröffentlicht - ein selbst gehostetes Modell oder der eigene Name eines Gateways. 0, wenn es kostenlos ist. Ohne Preis kann eine Organisation mit monatlichem Dollar-Budget nicht über ein Modell ohne veröffentlichten Preis einbetten.",
     "editDetails": "Details bearbeiten",
-    "editDetailsBody": "Benennen Sie die Wissensdatenbank um oder ändern Sie ihre Beschreibung. Bereits Indexiertes bleibt unverändert.",
-    "endpointPrice": "Preis (USD pro 1 Mio. Tokens)",
-    "endpointPriceHint": "Was dieser Endpunkt für das Modell berechnet, wenn niemand einen Preis dafür veröffentlicht - ein selbst gehostetes Modell oder der eigene Name eines Gateways. 0, wenn es kostenlos ist. Ohne Preis kann eine Organisation mit monatlichem Dollar-Budget nicht über ein Modell ohne veröffentlichten Preis einbetten."
+    "editDetailsBody": "Benennen Sie die Wissensdatenbank um oder ändern Sie ihre Beschreibung. Bereits Indexiertes bleibt unverändert."
   },
   "knowledgeBases": {
     "active": "Aktiv",
@@ -5259,7 +5272,7 @@
     "developerAccess": "API & MCP",
     "subscriptions": "Abonnements",
     "eventSources": "Ereignisquellen",
-    "office": "Büro",
+    "standup": "Standup",
     "members": "Mitglieder",
     "roles": "Rollen",
     "directory": "Verzeichnis",
@@ -6710,9 +6723,9 @@
         "title": "Live-Umgebung öffnen",
         "body": "Browser oder Desktop im Workspace-Menü auswählen und die Umgebung öffnen. Du kannst sie vor einer Anfrage an den Agent nutzen. Das Schließen des Panels behält die Sitzung; Umgebung beenden gibt sie frei."
       },
-      "office-floor": {
-        "title": "Das Büro",
-        "body": "Alle Agents auf einen Blick: wer arbeitet, wer auf eine Person wartet, was hängt oder fehlgeschlagen ist. Wähle einen Agent, um die Runs zu sehen, die dich brauchen."
+      "standup-board": {
+        "title": "Das Standup",
+        "body": "Alle Agents auf einen Blick: was jeder Run und seine Delegierten tun, Schritt für Schritt. Wähle einen Run, um ihn live zu verfolgen."
       },
       "workflow-python-bind-function": {
         "title": "Funktion binden",
@@ -8156,7 +8169,6 @@
       "revokesEveryActiveSession": "Das widerruft jede aktive Sitzung und meldet Sie auch auf diesem Gerät ab.",
       "saveChanges": "Änderungen speichern",
       "saving2": "Wird gespeichert …",
-
       "sentInvitation": "Einladung in eine Organisation",
       "sentInvitationTrigger": "Wenn ein Mitglied eine E-Mail-Adresse in eine Organisation einlädt.",
       "sentPasswordReset": "Passwort zurücksetzen",
@@ -22975,60 +22987,13 @@
     "failedRevoke": "Widerrufen fehlgeschlagen. Versuchen Sie es erneut.",
     "failedLoad": "Konnte nicht laden, was in Ihrem Namen handelt."
   },
-  "office": {
-    "title": "Büro",
-    "description": "Deine Agents bei der Arbeit: wer läuft, wer auf eine Person wartet und was hängt oder fehlgeschlagen ist.",
-    "retry": "Erneut versuchen",
-    "someAgent": "Ein Agent",
-    "fallback": "Dieser Browser kann das 3D-Büro nicht zeichnen. Das Panel daneben listet weiterhin alle Agents und Runs.",
+  "standup": {
+    "title": "Standup",
+    "description": "Deine Agents am Standup-Board: was jeder Run gerade tut, Schritt für Schritt, in Echtzeit.",
+    "frame": "Standup-Board",
     "noAccess": {
       "title": "Du kannst keine Runs sehen",
-      "description": "Das Büro wird aus den Runs der Organisation gezeichnet. Bitte eine Administratorin oder einen Administrator um Zugriff auf Aktivität."
-    },
-    "states": {
-      "working": "Arbeitet",
-      "waiting": "Wartet auf eine Person",
-      "stuck": "Hängt",
-      "failed": "Fehlgeschlagen",
-      "done": "Gerade fertig",
-      "idle": "Frei"
-    },
-    "counts": {
-      "working": "Arbeitet",
-      "waiting": "Wartet",
-      "stuck": "Hängt",
-      "failed": "Heute fehlgeschlagen"
-    },
-    "attention": {
-      "title": "Braucht dich",
-      "empty": "Nichts wartet auf eine Person, hängt oder ist fehlgeschlagen.",
-      "stuck": "Jeder Aufruf wurde entschieden, aber der Run wurde nicht fortgesetzt."
-    },
-    "agents": {
-      "title": "Agents"
-    },
-    "rooms": {
-      "kitchen": "Küche",
-      "meeting": "Besprechungsraum",
-      "lounge": "Lounge",
-      "desks": "Arbeitsplätze"
-    },
-    "sandbox": {
-      "name": "Sandbox",
-      "busy": "führt Befehle aus",
-      "idle": "frei"
-    },
-    "toolbar": {
-      "label": "Büroansicht",
-      "home": "Ganzes Büro",
-      "desks": "Arbeitsplätze",
-      "lead": "Glasraum",
-      "sandbox": "Sandbox",
-      "zoomIn": "Vergrößern",
-      "zoomOut": "Verkleinern",
-      "day": "Tag",
-      "night": "Nacht",
-      "labels": "Beschriftungen ein- oder ausblenden"
+      "description": "Das Standup-Board zeigt die Runs der Organisation. Bitte eine Administratorin oder einen Administrator um Zugriff auf Aktivität."
     }
   },
   "accountActivity": {

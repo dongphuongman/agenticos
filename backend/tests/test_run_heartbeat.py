@@ -108,3 +108,31 @@ async def test_each_beat_writes_the_delegations_the_run_has_open(beats: AsyncMoc
 
     written = beats.await_args_list[-1].kwargs["delegating"]
     assert [(entry["name"], entry["agent_id"]) for entry in written] == [("Architect", str(RUN))]
+
+
+async def test_activity_starts_from_the_earlier_leg_and_is_written_when_the_run_ends(
+    beats: AsyncMock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    earlier = {"lead": [{"id": "old"}], "members": []}
+    monkeypatch.setattr(agent_run_repo, "get_activity", AsyncMock(return_value=earlier))
+    last = AsyncMock()
+    monkeypatch.setattr(agent_run_repo, "record_activity", last)
+
+    async with run_heartbeat(RUN):
+        live_delegations.step_started(None, call_id="new", tool="read", title=None)
+
+    written = last.await_args_list[-1].kwargs["activity"]
+    assert [step["id"] for step in written["lead"]] == ["old", "new"]
+
+
+async def test_a_failed_activity_read_or_write_never_fails_the_run(
+    beats: AsyncMock, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    monkeypatch.setattr(agent_run_repo, "get_activity", AsyncMock(side_effect=OSError("gone")))
+    monkeypatch.setattr(agent_run_repo, "record_activity", AsyncMock(side_effect=OSError("gone")))
+
+    async with run_heartbeat(RUN):
+        pass
+
+    assert "run_activity_read_failed" in caplog.text
+    assert "run_activity_write_failed" in caplog.text

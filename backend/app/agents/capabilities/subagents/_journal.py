@@ -261,6 +261,17 @@ def acting_delegate() -> ActingDelegate | None:
     )
 
 
+def acting_delegation_key() -> str | None:
+    """The ledger key of the delegation executing here, or `None` for the run's own agent.
+
+    The key `app.agents.live_delegations` files a delegation's activity under, so a
+    step a delegate takes lands beside the delegation the journal opened for it -
+    and a fan-out of the same delegate twice keeps two separate lists of steps.
+    """
+    delegation = _CURRENT.get()
+    return None if delegation is None else delegation.ledger_key
+
+
 def enclosing_tool_call_id() -> str | None:
     """The `task` call the delegation now executing was made from, or `None` at the top.
 

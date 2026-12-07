@@ -4004,6 +4004,21 @@
         "empty": {
           "title": "Nada precisa de si",
           "description": "Nenhum run está à espera de uma pessoa, bloqueado ou falhou hoje."
+        },
+        "someAgent": "Um agent",
+        "states": {
+          "working": "A trabalhar",
+          "waiting": "À espera de uma pessoa",
+          "stuck": "Bloqueado",
+          "failed": "Falhou",
+          "done": "Acabou agora",
+          "idle": "Livre"
+        },
+        "counts": {
+          "working": "A trabalhar",
+          "waiting": "À espera",
+          "stuck": "Bloqueados",
+          "failed": "Falhados hoje"
         }
       }
     },
@@ -4812,9 +4827,7 @@
     "endpointPrice": "Preço (USD por 1 milhão de tokens)",
     "endpointPriceHint": "Quanto este endpoint cobra pelo modelo, quando ninguém publica um preço para ele - um modelo auto-hospedado ou o nome próprio de um gateway. 0 se for gratuito. Sem preço, uma organização com orçamento mensal em dólares não pode gerar embeddings por um modelo sem preço publicado.",
     "editDetails": "Editar detalhes",
-    "editDetailsBody": "Mude o nome da base de conhecimento ou a sua descrição. Nada do que já está indexado é alterado.",
-    "endpointPrice": "Preço (USD por 1 milhão de tokens)",
-    "endpointPriceHint": "Quanto este endpoint cobra pelo modelo, quando ninguém publica um preço para ele - um modelo auto-hospedado ou o nome próprio de um gateway. 0 se for gratuito. Sem preço, uma organização com orçamento mensal em dólares não pode gerar embeddings por um modelo sem preço publicado."
+    "editDetailsBody": "Mude o nome da base de conhecimento ou a sua descrição. Nada do que já está indexado é alterado."
   },
   "knowledgeBases": {
     "active": "Ativa",
@@ -5329,7 +5342,7 @@
     "developerAccess": "API e MCP",
     "subscriptions": "Assinaturas",
     "eventSources": "Fontes de eventos",
-    "office": "Escritório",
+    "standup": "Standup",
     "members": "Membros",
     "roles": "Funções",
     "directory": "Diretório",
@@ -6780,9 +6793,9 @@
         "title": "Abrir ambiente",
         "body": "Escolha Navegador ou Desktop no menu workspace e abra o ambiente. Você pode usá-lo antes de solicitar algo ao agente. Fechar o painel mantém a sessão; encerrar o ambiente a libera."
       },
-      "office-floor": {
-        "title": "O escritório",
-        "body": "Todos os agents num relance: quem está a trabalhar, quem espera por uma pessoa, o que está bloqueado ou falhou. Escolha um agent para ver os runs que precisam de si."
+      "standup-board": {
+        "title": "O standup",
+        "body": "Todos os agents num relance: o que cada run e os seus delegados estão a fazer, passo a passo. Escolha um run para o acompanhar em direto."
       },
       "workflow-run-id": {
         "title": "Identificar esta execução",
@@ -8836,7 +8849,6 @@
       "revokesEveryActiveSession": "Isso revoga todas as sessões ativas e também desconecta você deste dispositivo.",
       "saveChanges": "Salvar alterações",
       "saving2": "Salvando…",
-
       "sentInvitation": "Convite para organização",
       "sentInvitationTrigger": "Quando um membro convida um endereço de e-mail para uma organização.",
       "sentPasswordReset": "Redefinição de senha",
@@ -23457,60 +23469,13 @@
     "failedRevoke": "Não foi possível revogá-las. Tente novamente.",
     "failedLoad": "Não foi possível carregar o que age em seu nome."
   },
-  "office": {
-    "title": "Escritório",
-    "description": "Os seus agents a trabalhar: quem está em execução, quem espera por uma pessoa e o que está bloqueado ou falhou.",
-    "retry": "Tentar novamente",
-    "someAgent": "Um agent",
-    "fallback": "Este navegador não consegue desenhar o escritório 3D. O painel ao lado continua a listar todos os agents e runs.",
+  "standup": {
+    "title": "Standup",
+    "description": "Os seus agents no quadro de standup: o que cada run está a fazer, passo a passo, em tempo real.",
+    "frame": "Quadro de standup",
     "noAccess": {
       "title": "Não pode ver runs",
-      "description": "O escritório é desenhado a partir dos runs da organização. Peça a um administrador acesso à Atividade."
-    },
-    "states": {
-      "working": "A trabalhar",
-      "waiting": "À espera de uma pessoa",
-      "stuck": "Bloqueado",
-      "failed": "Falhou",
-      "done": "Acabou agora",
-      "idle": "Livre"
-    },
-    "counts": {
-      "working": "A trabalhar",
-      "waiting": "À espera",
-      "stuck": "Bloqueados",
-      "failed": "Falhados hoje"
-    },
-    "attention": {
-      "title": "Precisa de si",
-      "empty": "Nada está à espera de uma pessoa, bloqueado ou falhado.",
-      "stuck": "Todas as chamadas foram decididas, mas o run não continuou."
-    },
-    "agents": {
-      "title": "Agents"
-    },
-    "rooms": {
-      "kitchen": "Cozinha",
-      "meeting": "Sala de reuniões",
-      "lounge": "Sala de descanso",
-      "desks": "Secretárias"
-    },
-    "sandbox": {
-      "name": "Sandbox",
-      "busy": "a executar comandos",
-      "idle": "livre"
-    },
-    "toolbar": {
-      "label": "Vista do escritório",
-      "home": "Escritório inteiro",
-      "desks": "Secretárias",
-      "lead": "Sala de vidro",
-      "sandbox": "Sandbox",
-      "zoomIn": "Aproximar",
-      "zoomOut": "Afastar",
-      "day": "Dia",
-      "night": "Noite",
-      "labels": "Mostrar ou ocultar etiquetas"
+      "description": "O quadro de standup é construído a partir dos runs da organização. Peça a um administrador acesso à Atividade."
     }
   },
   "settingsSaveBar": {

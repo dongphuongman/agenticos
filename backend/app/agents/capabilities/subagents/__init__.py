@@ -38,7 +38,11 @@ from app.agents.capabilities.subagents._capability import (
     Delegation,
     build_delegation,
 )
-from app.agents.capabilities.subagents._journal import ActingDelegate, acting_delegate
+from app.agents.capabilities.subagents._journal import (
+    ActingDelegate,
+    acting_delegate,
+    acting_delegation_key,
+)
 from app.agents.spec import DelegationMode, SpecialistSpec
 from app.agents.subagent_runtime import SUBAGENT_RUNTIME_RESOURCE, SubagentRuntime
 
@@ -48,6 +52,7 @@ __all__ = [
     "Delegation",
     "SubagentsConfig",
     "acting_delegate",
+    "acting_delegation_key",
 ]
 
 

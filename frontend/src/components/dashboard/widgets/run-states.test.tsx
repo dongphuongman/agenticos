@@ -6,18 +6,18 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import messages from "../../../../messages/en.json";
 import { TooltipProvider } from "@/components/ui";
 import type { Period } from "@/lib/dashboard/period";
-import type { OfficeReading } from "@/lib/office/office-state";
+import type { RunStatesReading } from "@/lib/runs/run-states";
 import type { AgentRun } from "@/types/runs";
 import { RunStatesWidget } from "./run-states";
 
-const useOfficeMock = vi.fn();
-vi.mock("@/hooks", () => ({ useOffice: () => useOfficeMock() }));
+const useRunStatesMock = vi.fn();
+vi.mock("@/hooks", () => ({ useRunStates: () => useRunStatesMock() }));
 
 const PERIOD: Period = { preset: "30d", from: "2026-09-14", to: "2026-10-13" };
 const run = (id: string) => ({ id, agent_id: "a1" }) as AgentRun;
 
 function renderWidget(state: Partial<ReturnType<typeof base>>) {
-  useOfficeMock.mockReturnValue({ ...base(), ...state });
+  useRunStatesMock.mockReturnValue({ ...base(), ...state });
   render(
     <NextIntlClientProvider locale="en" messages={messages}>
       <TooltipProvider>
@@ -27,8 +27,8 @@ function renderWidget(state: Partial<ReturnType<typeof base>>) {
   );
 }
 
-const reading = (over: Partial<OfficeReading> = {}): OfficeReading => ({
-  desks: [],
+const reading = (over: Partial<RunStatesReading> = {}): RunStatesReading => ({
+  rows: [],
   counts: { working: 2, waiting: 1, stuck: 1, failed: 3 },
   attention: [],
   ...over,

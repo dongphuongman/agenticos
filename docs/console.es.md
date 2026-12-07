@@ -1,5 +1,5 @@
 ---
-source_sha: "d4f1ea02ac12"
+source_sha: "9a5ed9db50a2"
 ---
 
 **Refresh models** en el catálogo del proveedor vuelve a obtener la lista y conserva la búsqueda y la selección. Junto a los modelos guardados de la organización, vuelve a cargar los perfiles guardados. Actualizar no guarda un modelo ni inicia un agente. Endpoint, clave de Vault, tipo de API y región aparecen según las capacidades del proveedor; las suscripciones personales utilizan los ajustes de su cuenta conectada.
@@ -1204,41 +1204,30 @@ los [estados del run](concepts.md#run)). En el dashboard, **Outcomes** tiene una
 Partial para ellos; las cuotas de completados en las tarjetas Summary y Activity
 cuentan solo los completados limpios.
 
-## Oficina { #office }
+## Standup { #standup }
 
-**Oficina** dibuja los agentes de la organización en un edificio de oficinas
-abierto en corte hacia la calle, para quien tenga `runs:view`. Un agente con
-trabajo se sienta en un escritorio de la primera planta, un líder de equipo en
-el escritorio de la esquina, y uno libre espera en la sala de descanso o en la
-cocina del entresuelo. La luz de cada escritorio y la etiqueta sobre cada
-persona muestran el estado del agente:
+**Standup** muestra los runs de la organización como llamadas de standup, para
+quien tenga `runs:view`. Cada run de nivel superior es una llamada. El agente que
+la dirige y cada agente en el que delega participan en ella, y la llamada
+muestra los pasos que da cada uno - turnos del modelo, llamadas a herramientas y
+sus resultados - tal como el run los registra. Una llamada que espera una
+aprobación o una respuesta se marca como que te necesita, con lo que espera.
 
-| Estado | Cuándo |
-| --- | --- |
-| Trabajando | Un run está en curso, o un run en curso ha delegado trabajo en el agente |
-| Esperando a una persona | Un run espera una aprobación o una respuesta |
-| Atascado | Un run espera aprobación, pero cada llamada se decidió hace más de un minuto y nada lo continuó |
-| Fallido | El último run del agente en el último día falló, agotó el budget o se detuvo por bucle |
-| Recién terminado | El último run del agente terminó en los últimos 30 minutos |
+Los pasos salen de la actividad que un run registra mientras trabaja, y el
+heartbeat del run escribe esa actividad cada 15 segundos. Una llamada es casi en
+directo, no instantánea: un paso puede tardar eso en aparecer. Los pasos de un
+delegado aparecen en la llamada del líder mientras el run que delegó sigue en
+curso.
 
-Solo quien tiene `approvals:decide` ve **Atascado**, y solo mientras toda la cola
-de aprobaciones cabe en una página. Los demás ven ese run como en espera.
+Abre la llamada de un run concreto con `/standup?run=<id>`. La tarjeta del panel
+**Estado de los runs** cuenta los runs en curso, en espera, atascados y fallidos
+hoy y lista los tres runs que primero necesitan a alguien; su **Ver todo** abre
+Standup.
 
-El panel junto a la planta cuenta los runs en curso, en espera, atascados y
-fallidos hoy. Lista los runs que necesitan a alguien, cada uno enlazado a su run,
-y todos los agentes, incluidos los que no tienen sitio en la planta. Elige un
-agente en la planta o en la lista para limitar los runs a los suyos. La barra de
-herramientas mueve la vista, hace zoom y cambia entre día y noche. La página lee
-los runs en curso cada diez segundos.
-
-El run propio de un delegado se guarda solo cuando termina el run que delegó.
-Hasta entonces, el heartbeat del run en curso registra qué agentes trabajan para
-él, así que el arquitecto y el desarrollador backend de un jefe de equipo se
-sientan en sus escritorios mientras trabajan. El heartbeat late cada 15 segundos,
-así que un delegado puede tardar eso en sentarse.
-
-La tarjeta del panel **Estado de los runs** muestra los mismos cuatro números y
-los tres runs que primero necesitan a alguien.
+La página es Nexa Standup, una copia de la interfaz de código abierto
+[Agent Standup](https://github.com/Atoll92/agent-standup) (MIT) que la consola
+sirve en un marco del mismo origen. Lee `GET /api/v1/standup/board`,
+`/api/v1/standup/current?id=` y `/api/v1/standup/session?id=&after=&ep=`.
 
 ## Para qué sirve cada área { #what-each-area-is-for }
 

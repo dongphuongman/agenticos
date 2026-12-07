@@ -187,6 +187,7 @@ async def test_a_beat_stamps_a_running_run_and_leaves_its_transition_alone(db: A
         db, org, agent, status=RunStatus.COMPLETED.value, age=timedelta(minutes=10)
     )
     transition = running.updated_at
+    settled_transition = settled.updated_at
     await db.commit()
 
     at = datetime.now(UTC)
@@ -207,3 +208,13 @@ async def test_a_beat_stamps_a_running_run_and_leaves_its_transition_alone(db: A
     await db.commit()
     await db.refresh(running)
     assert running.delegating is None
+
+    steps = {"lead": [{"id": "c1", "tool": "read"}], "members": []}
+    await agent_run_repo.beat_run(db, run_id=running.id, at=at, delegating=[], activity=steps)
+    await agent_run_repo.record_activity(db, run_id=settled.id, activity=steps)
+    await db.commit()
+    assert await agent_run_repo.get_activity(db, running.id) == steps
+    # The last write lands whatever the status: a settled run keeps its steps.
+    assert await agent_run_repo.get_activity(db, settled.id) == steps
+    await db.refresh(settled)
+    assert settled.updated_at == settled_transition

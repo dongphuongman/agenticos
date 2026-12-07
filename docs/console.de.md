@@ -1,5 +1,5 @@
 ---
-source_sha: "d4f1ea02ac12"
+source_sha: "9a5ed9db50a2"
 ---
 
 **Refresh models** im Anbieterkatalog lädt die Liste erneut und behält Suche und Auswahl bei. Bei gespeicherten Organisationsmodellen werden stattdessen die gespeicherten Profile neu geladen. Aktualisieren speichert kein Modell und startet keinen Agenten. Endpoint, Vault-Schlüssel, API-Typ und Region erscheinen entsprechend den Fähigkeiten des Anbieters; persönliche Abonnements verwenden die Einstellungen ihres verbundenen Kontos.
@@ -1233,41 +1233,32 @@ Grund zu sehen (siehe [Run-Status](concepts.md#run)). Im Dashboard hat **Outcome
 dafür eine Zeile Partial; die Abschlussanteile in den Karten Summary und Activity
 zählen nur saubere Abschlüsse.
 
-## Büro { #office }
+## Standup { #standup }
 
-**Büro** zeichnet die Agents der Organisation in einem zur Straße hin
-aufgeschnittenen Bürogebäude, für Inhaber von `runs:view`. Ein Agent mit Arbeit
-sitzt im ersten Stock am Schreibtisch, eine Teamleitung am Eckschreibtisch, ein
-freier wartet in der Lounge oder der Küche auf dem Zwischengeschoss. Das Licht am Schreibtisch und die Beschriftung über jeder Person
-zeigen den Zustand des Agents:
+**Standup** zeigt die Runs der Organisation als Standup-Calls, für Inhaber von
+`runs:view`. Jeder Run auf oberster Ebene ist ein Call. Der Agent, der ihn
+leitet, und jeder Agent, an den er delegiert, nehmen als Teilnehmer teil, und
+der Call zeigt die Schritte, die jeder von ihnen macht - Modell-Turns,
+Werkzeugaufrufe und ihre Ergebnisse -, so wie der Run sie aufzeichnet. Ein Call,
+der auf eine Freigabe oder eine Antwort wartet, wird als „braucht dich“
+markiert, mit dem, worauf er wartet.
 
-| Zustand | Wann |
-| --- | --- |
-| Arbeitet | Ein Run läuft, oder ein laufender Run hat dem Agent Arbeit übertragen |
-| Wartet auf eine Person | Ein Run wartet auf eine Freigabe oder eine Antwort |
-| Hängt | Ein Run wartet auf Freigabe, aber jeder Aufruf wurde vor mehr als einer Minute entschieden und nichts hat ihn fortgesetzt |
-| Fehlgeschlagen | Der letzte Run des Agents am letzten Tag ist fehlgeschlagen, hat das Budget überschritten oder wurde wegen einer Schleife gestoppt |
-| Gerade fertig | Der letzte Run des Agents endete in den letzten 30 Minuten |
+Die Schritte stammen aus der Aktivität, die ein Run während seiner Arbeit
+aufzeichnet, und der Heartbeat des Runs schreibt diese Aktivität alle 15
+Sekunden. Ein Call ist also nahezu live, nicht sofort: Ein Schritt kann so lange
+brauchen, bis er erscheint. Die Schritte eines Delegierten erscheinen im Call
+der Leitung, solange der delegierende Run noch läuft.
 
-**Hängt** sieht nur, wer `approvals:decide` hat, und nur solange die ganze
-Freigabe-Queue auf eine Seite passt. Alle anderen sehen einen solchen Run als
-wartend.
+Den Call eines einzelnen Runs öffnest du direkt mit `/standup?run=<id>`. Die
+Dashboard-Karte **Run-Status** zählt die Runs, die heute arbeiten, warten,
+hängen oder fehlgeschlagen sind, und listet die drei Runs, die zuerst jemanden
+brauchen; ihr **Alle anzeigen** öffnet Standup.
 
-Das Panel neben der Etage zählt Runs, die arbeiten, warten, hängen oder heute
-fehlgeschlagen sind. Es listet die Runs, die jemanden brauchen, jeweils mit Link
-zum Run, und jeden Agent, auch die, für die die Etage keinen Platz hat. Wähle
-einen Agent auf der Etage oder in der Liste, um die Runs auf seine zu
-beschränken. Die Werkzeugleiste bewegt die Ansicht, zoomt und wechselt zwischen
-Tag und Nacht. Die Seite liest laufende Runs alle zehn Sekunden.
-
-Der eigene Run eines Delegierten wird erst gespeichert, wenn der delegierende Run
-endet. Bis dahin schreibt der Heartbeat des laufenden Runs, welche Agents für ihn
-arbeiten, sodass Architekt und Backend-Entwickler eines Teamleiters am
-Schreibtisch sitzen, während sie arbeiten. Der Heartbeat schlägt alle 15
-Sekunden, also kann es so lange dauern, bis sich ein Delegierter setzt.
-
-Die Dashboard-Karte **Run-Status** zeigt dieselben vier Zahlen und die drei Runs,
-die zuerst jemanden brauchen.
+Die Seite ist Nexa Standup, eine Kopie der Open-Source-Oberfläche
+[Agent Standup](https://github.com/Atoll92/agent-standup) (MIT), die die Konsole
+in einem Frame desselben Ursprungs ausliefert. Sie liest
+`GET /api/v1/standup/board`, `/api/v1/standup/current?id=` und
+`/api/v1/standup/session?id=&after=&ep=`.
 
 ## Wofür jeder Bereich da ist { #what-each-area-is-for }
 
