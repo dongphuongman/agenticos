@@ -12808,6 +12808,49 @@ async def test_a_run_for_the_sender_lends_git_their_own_github_connection():
 
 
 @pytest.mark.anyio
+@pytest.mark.security
+async def test_a_routine_firing_as_its_creator_is_not_lent_their_github_connection():
+    """Its review admitted particular connections; the token lookup takes the default one."""
+    from app.agents.capabilities.github_git import GITHUB_CREDENTIALS
+    from app.services.routine_authority import RoutineAuthority
+
+    service, ctx = AgentRunnerService(_db()), _ctx()
+    agent = MagicMock(id=uuid.uuid4(), current_version_id=uuid.uuid4(), kind="agent")
+    spec = AgentSpec(name="Coder", capabilities=[CapabilityBindingSpec(id="github_git")])
+    routine = MagicMock(
+        routine_kind="schedule",
+        acts_as_creator=True,
+        sources=None,
+        source_policy=None,
+        mcp_sources=None,
+        check=AsyncMock(),
+    )
+    with (
+        patch.object(RoutineAuthority, "capture", new=AsyncMock(return_value=routine)),
+        patch.object(
+            service.registry,
+            "get_runnable_spec",
+            new=AsyncMock(return_value=(agent, spec, agent.current_version_id)),
+        ),
+        patch.object(
+            service.models, "resolve", new=AsyncMock(return_value=_resolved_model("Model"))
+        ),
+        patch.object(service.skills, "resolve_for_agent", new=AsyncMock(return_value=[])),
+        patch(
+            "app.services.agent_runner.agent_run_repo.create_run",
+            new=AsyncMock(
+                return_value=MagicMock(
+                    id=uuid.uuid4(), parent_run_id=None, conversation_id=uuid.uuid4()
+                )
+            ),
+        ),
+        patch("app.services.agent_runner.build_agent") as build,
+    ):
+        await service.prepare(ctx, agent.id, surface=RunSurface.SCHEDULE, acts_for_sender=True)
+    assert GITHUB_CREDENTIALS not in build.call_args.kwargs["resources"]
+
+
+@pytest.mark.anyio
 async def test_web_container_preparation_exposes_only_the_initiators_personal_executor():
     from app.agents.capabilities.coding_agent._personal import PERSONAL_EXECUTOR
 

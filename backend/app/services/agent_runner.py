@@ -5950,9 +5950,11 @@ class AgentRunnerService:
                 project_id=project.id if project is not None else None,
             )
 
-        if personal_mcp_user_id is not None:
+        if personal_mcp_user_id is not None and routine is None:
             # git speaks as the same person a personal MCP binding speaks as, through
             # the GitHub connection they made for themselves; nobody else's is used.
+            # A routine firing as its creator gets none: its review admitted
+            # particular connections, and the token lookup takes whichever is default.
             from app.agents.capabilities.github_git import GITHUB_CREDENTIALS
             from app.services.github_git import PersonalGithubToken
 

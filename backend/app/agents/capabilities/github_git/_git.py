@@ -32,7 +32,80 @@ run a program of the repository's choosing while the credential is in the
 environment. Any of them in `.git/config` refuses the call rather than being
 overridden, because an override has to win for every URL-scoped variant of the
 key, and a refusal does not.
+
+A remote's name is letters, digits, `.`, `_` and `-` only. git reads
+`remote.<name>.*` for whatever string a push or a fetch names, so a remote named
+`https://github.com/owner/name.git` would let its `url` or `pushurl` send the
+call, and the credential, to another repository.
 """
+
+_REMOTE_NAME = re.compile(r"[A-Za-z0-9._-]+")
+"""The only remote names a repository may configure while the credential is used in it."""
+
+GIT = "/usr/bin/git"
+"""git as the shipped runtimes install it from Debian's package, never looked up on `PATH`."""
+
+GIT_EXEC_PATH = "/usr/lib/git-core"
+"""Where that package keeps the helpers git starts, `git-remote-https` among them."""
+
+SYSTEM_PATH = "/usr/sbin:/usr/bin:/sbin:/bin"
+"""The only directories a git call looks in for a program: none the sandbox user owns."""
+
+_UNSET = (
+    "GIT_CONFIG_PARAMETERS",
+    "GIT_CONFIG",
+    "GIT_CONFIG_SYSTEM",
+    "GIT_DIR",
+    "GIT_WORK_TREE",
+    "GIT_COMMON_DIR",
+    "GIT_INDEX_FILE",
+    "GIT_OBJECT_DIRECTORY",
+    "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+    "GIT_NAMESPACE",
+    "GIT_TEMPLATE_DIR",
+    "GIT_SSH",
+    "GIT_SSH_COMMAND",
+    "GIT_PROXY_COMMAND",
+    "GIT_ALLOW_PROTOCOL",
+    "GIT_SSL_NO_VERIFY",
+    "GIT_SSL_CAINFO",
+    "GIT_SSL_CAPATH",
+    "GIT_CURL_VERBOSE",
+    "GIT_TRACE",
+    "GIT_TRACE_CURL",
+    "GIT_TRACE_PACKET",
+    "GIT_TRACE_SETUP",
+    "GIT_TRACE2",
+    "GIT_TRACE2_EVENT",
+    "GIT_TRACE2_PERF",
+    "GIT_TRACE_REDACT",
+    "CURL_CA_BUNDLE",
+    "SSL_CERT_FILE",
+    "SSL_CERT_DIR",
+    "LD_PRELOAD",
+    "LD_LIBRARY_PATH",
+    "LD_AUDIT",
+    "BASH_ENV",
+    "ENV",
+)
+"""Variables the sandbox's own environment may carry that git or the loader honour.
+
+Each picks the repository, a program to run, where a trace of the traffic is
+written, or which certificates are trusted. An empty value is not the same as
+none for several of them (`GIT_DIR`, `GIT_SSL_NO_VERIFY`), so they are removed
+by `env -u` rather than overridden.
+"""
+
+
+def git_command(*arguments: str) -> list[str]:
+    """The argument list of one git call: the system's git, without what the sandbox set.
+
+    Started through `/usr/bin/env`, which removes :data:`_UNSET` and then runs
+    :data:`GIT` by its absolute path, so a `git` the agent wrote into a directory on
+    its `PATH` is never the one that receives the credential.
+    """
+    removed = [part for name in _UNSET for part in ("-u", name)]
+    return ["/usr/bin/env", *removed, GIT, *arguments]
 
 
 def repository_url(owner: str, repo: str) -> str:
@@ -56,9 +129,18 @@ def parse_remote(url: str) -> tuple[str, str] | None:
     return match["owner"], match["repo"]
 
 
+def _unsafe(name: str) -> bool:
+    if _UNSAFE_CONFIG.match(name):
+        return True
+    if not name.lower().startswith("remote."):
+        return False
+    remote, _, _key = name[len("remote.") :].rpartition(".")
+    return _REMOTE_NAME.fullmatch(remote) is None
+
+
 def unsafe_settings(names: Iterable[str]) -> list[str]:
     """The repository settings, from `git config --local --name-only --list`, that refuse a call."""
-    return sorted({name for name in (line.strip() for line in names) if _UNSAFE_CONFIG.match(name)})
+    return sorted({name for name in (line.strip() for line in names) if _unsafe(name)})
 
 
 def valid_branch(name: str) -> bool:
@@ -103,7 +185,10 @@ def git_environment(token: str) -> dict[str, str]:
     never on an argument list a recorder or `ps` would show. Git sends it to that
     address alone, so a clone of another host gets nothing. The rest switches off
     what could run a program or ask a question while it is set: the person's and
-    the system's configuration, hooks, credential helpers and prompts.
+    the system's configuration, hooks, credential helpers and prompts. git's
+    helpers come from :data:`GIT_EXEC_PATH`, any other program from
+    :data:`SYSTEM_PATH`, and `HOME` points nowhere, so no file the agent left in
+    its home is read.
     """
     settings = [
         (f"http.{GITHUB}.extraheader", basic_header(token)),
@@ -114,6 +199,9 @@ def git_environment(token: str) -> dict[str, str]:
         ("http.sslVerify", "true"),
     ]
     environment = {
+        "PATH": SYSTEM_PATH,
+        "GIT_EXEC_PATH": GIT_EXEC_PATH,
+        "HOME": "/nonexistent",
         "GIT_CONFIG_GLOBAL": "/dev/null",
         "GIT_CONFIG_NOSYSTEM": "1",
         "GIT_TERMINAL_PROMPT": "0",

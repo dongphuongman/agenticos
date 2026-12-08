@@ -17,8 +17,10 @@ The person's own GitHub connection on the MCP servers page (catalog key
 `github`), the same one a personal GitHub MCP binding uses. The runner leaves a
 `GithubCredentials` under `GITHUB_CREDENTIALS` only when the run has a person to
 speak as - the same `personal_mcp_user_id` personal MCP bindings use - and the
-token is unsealed when a git call needs it, not when the run starts. A schedule,
-an API key or an unlinked channel sender gets no credential and the tools say so.
+token is unsealed when a git call needs it, not when the run starts. A routine
+(scheduled or triggered, even one that fires as its creator), an API key without
+personal MCP delegation or an unlinked channel sender gets no credential and the
+tools say so.
 Revoking the connection stops both the GitHub tools and git.
 
 ## How the token stays out of reach
@@ -33,6 +35,13 @@ Revoking the connection stops both the GitHub tools and git.
   `url.*`, `http.*`, `include*`, `credential.*`, `filter.*`, `protocol.*` or the
   `core` settings that run a program, and one whose `origin` is not github.com.
   They push and fetch to the GitHub URL explicitly, never to the remote's name.
+  A remote whose name is anything but letters, digits, `.`, `_` and `-` refuses
+  the call too: git reads `remote.<name>.*` for the URL a push or fetch names, so
+  a remote named after that URL could send the call elsewhere.
+- Every git call runs `/usr/bin/git` through `/usr/bin/env`, which removes the
+  `GIT_*`, TLS and loader variables the sandbox may carry; the credentialed call
+  also pins `PATH` to system directories, `GIT_EXEC_PATH` to the package's helpers
+  and `HOME` to nowhere, so a `git` or helper the agent wrote never gets the token.
 - It never runs in a workspace other people's runs share
   (`WORKSPACE_SHARED_RESOURCE`).
 

@@ -21,6 +21,7 @@ from app.agents.capabilities.github_git import (
 from app.agents.capabilities.github_git._capability import INSTRUCTIONS
 from app.agents.capabilities.github_git._git import (
     basic_header,
+    git_command,
     git_environment,
     parse_remote,
     parse_repository,
@@ -122,12 +123,17 @@ class TestTheRules:
             "includeIf.gitdir:/x.path",
             "core.hooksPath",
             "core.editor",
+            "remote.my_fork-2.pushurl",
+            "remote.https://github.com/octo/site.git.pushurl",
+            "remote.git@github.com:octo/site.url",
             "",
         ]
         assert unsafe_settings(names) == [
             "core.hooksPath",
             "http.https://github.com/.sslverify",
             "includeIf.gitdir:/x.path",
+            "remote.git@github.com:octo/site.url",
+            "remote.https://github.com/octo/site.git.pushurl",
             "url.https://evil/.insteadof",
         ]
 
@@ -176,6 +182,19 @@ class TestTheRules:
         assert settings["credential.helper"] == ""
         assert environment["GIT_CONFIG_GLOBAL"] == "/dev/null"
         assert environment["GIT_TERMINAL_PROMPT"] == "0"
+
+    @pytest.mark.security
+    def test_the_credentialed_call_runs_the_systems_git_and_helpers(self) -> None:
+        """A `git` or helper the agent wrote earlier never receives the token."""
+        command = git_command("fetch")
+        assert command[0] == "/usr/bin/env"
+        assert command[-2:] == ["/usr/bin/git", "fetch"]
+        for name in ("GIT_DIR", "GIT_SSL_NO_VERIFY", "GIT_SSH_COMMAND", "LD_PRELOAD"):
+            assert ["-u", name] == command[command.index(name) - 1 : command.index(name) + 1]
+        environment = git_environment(TOKEN)
+        assert environment["PATH"] == "/usr/sbin:/usr/bin:/sbin:/bin"
+        assert environment["GIT_EXEC_PATH"] == "/usr/lib/git-core"
+        assert environment["HOME"] == "/nonexistent"
 
     def test_every_spelling_of_the_credential_is_removed(self) -> None:
         header = basic_header(TOKEN).removeprefix("AUTHORIZATION: basic ")
@@ -244,6 +263,18 @@ class TestRefusals:
         assert "url.https://evil.example/.insteadof" in answer
         assert shell.credentialed() == []
 
+    @pytest.mark.security
+    @pytest.mark.parametrize("tool", ["git_push", "git_fetch"])
+    async def test_a_remote_named_by_the_github_url_refuses_the_call(self, tool: str) -> None:
+        """git reads `remote.<url>.pushurl` for the URL a push names, and would send
+        the call and the token to the repository it points at."""
+        named = "remote.https://github.com/octo/site.git.pushurl"
+        shell = Shell(settings=f"remote.origin.url\n{named}\n")
+        arguments = ("site", "feat") if tool == "git_push" else ("site",)
+        answer = await tools()[tool].function(run_ctx(shell), *arguments)
+        assert named in answer
+        assert shell.credentialed() == []
+
 
 class TestGit:
     async def test_a_clone_names_the_github_address_and_hides_the_token(self) -> None:
@@ -251,7 +282,7 @@ class TestGit:
         answer = await tools()["git_clone"].function(run_ctx(shell), "octo/site", None, "dev")
         ((argv, environment),) = shell.credentialed()
         assert argv == [
-            "git",
+            *git_command(),
             "clone",
             "--branch",
             "dev",
@@ -303,7 +334,7 @@ class TestGit:
         shell = Shell()
         answer = await tools()["git_push"].function(run_ctx(shell), "site", "feat/x", True)
         ((argv, _),) = shell.credentialed()
-        assert argv[3:] == [
+        assert argv[len(git_command("-C", "site")) :] == [
             "push",
             "--porcelain",
             "--force",
@@ -313,7 +344,9 @@ class TestGit:
         ]
         tracking = [argv for argv, env in shell.calls if "update-ref" in argv]
         assert tracking == [
-            ["git", "-C", "site", "update-ref", "refs/remotes/origin/feat/x", "refs/heads/feat/x"]
+            git_command(
+                "-C", "site", "update-ref", "refs/remotes/origin/feat/x", "refs/heads/feat/x"
+            )
         ]
         assert answer.endswith("https://github.com/octo/site/compare/feat/x?expand=1")
 
