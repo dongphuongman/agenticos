@@ -390,9 +390,11 @@ export function useAgent(agentId: string | null) {
   // Dictation readiness too: it reads the published version's speech-to-text
   // override, which the publish may just have changed.
   const invalidateEnvironments = useCallback(
-    () =>
+    (republished: string[] = []) =>
       Promise.all([
-        queryClient.invalidateQueries({ queryKey: qk.environments.list(agentId ?? "") }),
+        ...[agentId ?? "", ...republished].map((id) =>
+          queryClient.invalidateQueries({ queryKey: qk.environments.list(id) }),
+        ),
         invalidateSpeechSettings(queryClient),
       ]),
     [queryClient, agentId],
@@ -482,11 +484,11 @@ export function useAgent(agentId: string | null) {
         ...(updateCallers.length > 0 && { update_callers: updateCallers }),
       }),
     onSuccess: async (version) => {
+      const moved = version.callers_updated ?? [];
       await invalidate();
-      await invalidateEnvironments();
+      await invalidateEnvironments(moved.map((caller) => caller.agent_id));
       // A publication ends the assistant's cycle: its suggestions were for the draft just frozen.
       await queryClient.invalidateQueries({ queryKey: qk.authoring.all() });
-      const moved = version.callers_updated ?? [];
       toastDone(
         moved.length > 0
           ? t("publishedVersionWithCallers", {
@@ -752,7 +754,7 @@ export function usePromptVariables() {
  * dropped whenever a sandbox connection changes.
  */
 export function useCapabilityCatalog() {
-  const { data, isLoading, isFetching, refetch } = useQuery({
+  const { data, isLoading, isFetching, refetch, error } = useQuery({
     queryKey: qk.agents.capabilityCatalog(),
     queryFn: () => apiClient.get<CapabilityCatalog>("/agents/capabilities"),
     staleTime: 60_000,
@@ -768,7 +770,7 @@ export function useCapabilityCatalog() {
       }),
     [data, guide],
   );
-  return { capabilities, isLoading, isFetching, refetch };
+  return { capabilities, isLoading, isFetching, refetch, error };
 }
 
 /**
