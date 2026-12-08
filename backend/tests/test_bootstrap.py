@@ -311,12 +311,13 @@ class TestStarterAgents:
     """The Architect and AgenticOS - what a new organization opens with."""
 
     @staticmethod
-    def _patches(*, existing=None, assistant_status="ready", publish=None):
+    def _patches(*, existing=None, shipped=None, assistant_status="ready", publish=None):
         agent = MagicMock(id=uuid.uuid4(), draft_spec={"name": "AgenticOS"})
         install = AsyncMock(return_value=MagicMock(agent_id=agent.id))
         mocks = {
             "state": AsyncMock(return_value=MagicMock(status=assistant_status, name="Architect")),
             "get_by_slug": AsyncMock(return_value=existing),
+            "get_shipped_starter": AsyncMock(return_value=shipped),
             "install": install,
             "get": AsyncMock(return_value=agent),
             "save_draft": AsyncMock(),
@@ -329,6 +330,10 @@ class TestStarterAgents:
             (
                 patch("app.commands.bootstrap.AssistantService.state", new=mocks["state"]),
                 patch("app.commands.bootstrap.agent_repo.get_by_slug", new=mocks["get_by_slug"]),
+                patch(
+                    "app.commands.bootstrap.agent_repo.get_shipped_starter",
+                    new=mocks["get_shipped_starter"],
+                ),
                 patch(
                     "app.commands.bootstrap.AgentRegistryService.install_template",
                     new=mocks["install"],
@@ -402,6 +407,15 @@ class TestStarterAgents:
         await self._run(patches, uuid.uuid4())
         mocks["install"].assert_not_awaited()
         mocks["sandbox"].assert_awaited_once()
+
+    @pytest.mark.anyio
+    async def test_a_starter_under_another_handle_is_not_installed_twice(self, capsys):
+        """Found by provenance: a starter at @nexa is still the organization's starter."""
+        _, mocks, patches = self._patches(shipped=MagicMock(slug="nexa"))
+        await self._run(patches, uuid.uuid4())
+        mocks["install"].assert_not_awaited()
+        mocks["get_by_slug"].assert_not_awaited()
+        assert "Agent @nexa already exists" in capsys.readouterr().out
 
     @pytest.mark.anyio
     async def test_a_spec_this_deployment_cannot_publish_is_left_a_draft(self):

@@ -330,8 +330,13 @@ async def _resolve_starter_agents(db, ctx: AuthContext, profile_id: uuid.UUID | 
         )
         return
     slug = slugify(template.name)
-    if await agent_repo.get_by_slug(db, slug, organization_id=ctx.organization_id):
-        info(f"Agent @{slug} already exists")
+    # Provenance first: a starter installed under another handle is still the starter,
+    # and installing a second one beside it is what this check exists to prevent.
+    existing = await agent_repo.get_shipped_starter(
+        db, organization_id=ctx.organization_id
+    ) or await agent_repo.get_by_slug(db, slug, organization_id=ctx.organization_id)
+    if existing is not None:
+        info(f"Agent @{existing.slug} already exists")
         return
     registry = AgentRegistryService(db)
     installed = await registry.install_template(
