@@ -79,8 +79,11 @@ function Bridge({ shell }: { shell: ShellInfo }) {
   const canDecide = can(Perm.approvalsDecide);
   const userId = useAuthStore((state) => state.user?.id ?? null);
   const { pendingApprovals } = useAssistantSignals();
-  const unread = useUnreadNotificationCount();
-  const { approvals, decide } = useApprovals({ enabled: canDecide });
+  // Both keep polling while the window is hidden: closing it to the tray hides
+  // the page, and a query that waits for the page to show again would notify
+  // nothing until the person had already opened the app (#62).
+  const unread = useUnreadNotificationCount(true, true);
+  const { approvals, decide } = useApprovals({ enabled: canDecide, refetchInBackground: true });
   const requestIntent = useComposerIntentStore((state) => state.request);
   const openShared = useOpenShared();
   // The newest inbox page, re-read whenever the unread count moves.
