@@ -216,6 +216,14 @@ export const TOUR_STEPS: readonly TourStep[] = [
     optional: true,
   },
   {
+    id: "organization-member-setup",
+    page: ORG_MEMBERS,
+    target: "organization-member-setup",
+    activate: ["org-tab-assistant", "organization-member-setup-expand"],
+    permission: Perm.orgSettings,
+    optional: true,
+  },
+  {
     id: "personal-console-navigation",
     page: SETTINGS_DETAIL,
     target: "personal-console-navigation",
@@ -1563,8 +1571,20 @@ export const TOUR_STEPS: readonly TourStep[] = [
     permission: Perm.secretsEdit,
     inTour: true,
   },
+  {
+    id: "integration-provider-setup",
+    page: ROUTES.VAULT,
+    target: "integration-provider-setup",
+    permission: Perm.connectionsView,
+  },
   { id: "vault-keys", page: ROUTES.VAULT, target: "vault-keys", permission: Perm.secretsView },
 
+  {
+    id: "personal-integration-accounts",
+    page: ROUTES.MCP_SERVERS,
+    target: "personal-integration-accounts",
+    optional: true,
+  },
   {
     id: "mcp-catalog",
     page: ROUTES.MCP_SERVERS,
@@ -1611,6 +1631,14 @@ export const TOUR_STEPS: readonly TourStep[] = [
     inTour: true,
   },
   {
+    id: "channels-mattermost-setup",
+    page: ROUTES.CHANNELS,
+    target: "channels-mattermost-setup",
+    permission: Perm.channelsManage,
+    optional: true,
+    inTour: true,
+  },
+  {
     id: "channels-list",
     page: ROUTES.CHANNELS,
     target: "channels-list",
@@ -1648,6 +1676,22 @@ export const TOUR_STEPS: readonly TourStep[] = [
     page: ROUTES.CHANNELS,
     target: "channels-discord-roles",
     permission: Perm.membersManage,
+    optional: true,
+  },
+  // Only on a page with a request waiting, and only a WhatsApp row has the customers
+  // button, so neither is promised to a tour that has nothing to point at.
+  {
+    id: "channels-binding-requests",
+    page: ROUTES.CHANNELS,
+    target: "channels-binding-requests",
+    permission: Perm.channelsManage,
+    optional: true,
+  },
+  {
+    id: "channels-customers",
+    page: ROUTES.CHANNELS,
+    target: "channels-customers",
+    permission: Perm.channelsManage,
     optional: true,
   },
 

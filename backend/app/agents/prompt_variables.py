@@ -91,10 +91,16 @@ _CHANNELS = {
     "google_chat": "Google Chat",
     "sms": "SMS",
     "email": "e-mail",
+    "whatsapp": "WhatsApp",
     "discord": "Discord",
     "matrix": "Matrix",
     "schedule": "a scheduled run",
 }
+
+
+def channel_name(surface: str) -> str:
+    """What a run's surface is called to a person: "Slack", "WhatsApp", "the API"."""
+    return _CHANNELS.get(surface, surface)
 
 
 @dataclass(frozen=True)
@@ -170,7 +176,7 @@ def _system_values(facts: RunFacts, zone: ZoneInfo, agent_name: str) -> dict[str
         "channel": (
             f"the {flattened(facts.platform_name)} console"
             if facts.surface == "web"
-            else _CHANNELS.get(facts.surface, facts.surface)
+            else channel_name(facts.surface)
         ),
     }
 
