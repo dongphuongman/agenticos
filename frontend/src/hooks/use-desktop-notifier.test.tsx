@@ -115,3 +115,22 @@ it("does not call the native API without an account or when notices are disabled
   expect(env.focus).not.toHaveBeenCalled();
   expect(env.notify).not.toHaveBeenCalled();
 });
+it("does not banner a request on the page the focused console window already shows", async () => {
+  env.focus.mockResolvedValue({ focused: true, conversation_id: null });
+  window.history.replaceState(null, "", "/runs?tab=approvals");
+  const hasFocus = vi.spyOn(document, "hasFocus");
+  const queue: Notice = { kind: "inbox", title: "t", body: "b", path: "/runs?tab=approvals" };
+  try {
+    const view = renderHook(() => useDesktopNotifier(), { wrapper });
+    hasFocus.mockReturnValue(true);
+    await view.result.current.send(queue, "approval_requested");
+    expect(env.notify).not.toHaveBeenCalled();
+    // Focus in Quick Ask, with the queue behind it in the console: still news.
+    hasFocus.mockReturnValue(false);
+    await view.result.current.send(queue, "approval_requested");
+    expect(env.notify).toHaveBeenCalledTimes(1);
+  } finally {
+    hasFocus.mockRestore();
+    window.history.replaceState(null, "", "/");
+  }
+});

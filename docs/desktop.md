@@ -260,7 +260,14 @@ approvals, questions and other updates. Previews are hidden by default; private
 approval notifications open the app to review the request rather than offering a
 blind approval. Chat settings can mute notifications for that conversation.
 A notification is suppressed while its conversation is focused in the console
-or Quick Ask. OS notification permissions and Focus settings still control delivery.
+or Quick Ask, or while the focused console already shows the page it points to,
+such as the approval queue. An approval is notified only when it belongs to a run
+you started, or to one no member started, such as a routine acting as its agent;
+other people's requests still count on the badge and wait in the queue.
+Notifications arrive only while the app is running: with **Keep running when the
+window is closed** turned off, closing the window quits the app and nothing is
+delivered until you open it again.
+OS notification permissions and Focus settings still control delivery.
 
 **Activity & Access** lists active work and requests needing attention. Open an
 entry to continue in the console; **Stop** is available when this app holds the

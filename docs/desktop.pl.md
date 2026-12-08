@@ -1,5 +1,5 @@
 ---
-source_sha: "21cccb918213"
+source_sha: "c8e348092a95"
 ---
 
 # Aplikacja desktopowa { #the-desktop-app }
@@ -265,7 +265,14 @@ macOS może wymagać restartu aplikacji, zanim nowe uprawnienie zacznie działa�
 błędy, zatwierdzenia, pytania i pozostałe aktualizacje. Podgląd treści jest domyślnie
 ukryty; prywatne powiadomienie o zatwierdzeniu otwiera żądanie w aplikacji zamiast
 pozwalać na akceptację bez przeczytania. Ustawienia czatu pozwalają wyciszyć rozmowę.
-Powiadomienie nie pojawia się, gdy dana rozmowa jest aktywna w konsoli lub Quick Ask.
+Powiadomienie nie pojawia się, gdy dana rozmowa jest aktywna w konsoli lub Quick Ask
+albo gdy aktywna konsola pokazuje już stronę, na którą wskazuje, np. kolejkę zatwierdzeń.
+O zatwierdzeniu powiadamiamy tylko wtedy, gdy dotyczy uruchomienia rozpoczętego przez
+ciebie albo przez nikogo z członków, np. rutyny działającej jako jej agent; żądania
+innych osób nadal liczą się na plakietce i czekają w kolejce.
+Powiadomienia przychodzą tylko wtedy, gdy aplikacja działa: przy wyłączonej opcji
+**Działaj po zamknięciu okna** zamknięcie okna kończy aplikację i nic nie zostanie
+dostarczone, dopóki jej ponownie nie otworzysz.
 Dostarczanie nadal zależy od uprawnień systemowych i trybu skupienia macOS.
 
 **Activity & Access** pokazuje trwającą pracę i oczekujące żądania. Otwórz wpis,

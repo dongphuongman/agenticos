@@ -1,5 +1,5 @@
 ---
-source_sha: "21cccb918213"
+source_sha: "c8e348092a95"
 ---
 
 # Die Desktop-App { #the-desktop-app }
@@ -275,9 +275,16 @@ Bereichsauswahl erneut öffnen. macOS kann einen Neustart der App verlangen.
 Freigaben, Fragen und weitere Meldungen. Vorschauen sind standardmäßig ausgeblendet;
 private Freigabemeldungen öffnen die Anfrage in der App statt einer blinden
 Bestätigung. In den Chat-Einstellungen lassen sich einzelne Unterhaltungen stummschalten.
-Während die entsprechende Unterhaltung in der Konsole oder Quick Ask fokussiert ist,
-wird die Meldung unterdrückt. Systemberechtigungen und der macOS-Fokus bestimmen
-weiterhin die Zustellung.
+Während die entsprechende Unterhaltung in der Konsole oder Quick Ask fokussiert ist
+oder die fokussierte Konsole die Seite, auf die sie verweist, bereits zeigt - etwa die
+Freigabe-Warteschlange -, wird die Meldung unterdrückt. Über eine Freigabe wirst du nur
+benachrichtigt, wenn sie zu einem Lauf gehört, den du gestartet hast, oder zu einem, den
+kein Mitglied gestartet hat, etwa einer Routine, die als ihr Agent handelt; Anfragen
+anderer zählen weiterhin im Badge und warten in der Warteschlange.
+Meldungen kommen nur an, solange die App läuft: Ist **Weiterlaufen, wenn das Fenster
+geschlossen ist** ausgeschaltet, beendet das Schließen des Fensters die App, und bis zum
+nächsten Öffnen wird nichts zugestellt.
+Systemberechtigungen und der macOS-Fokus bestimmen weiterhin die Zustellung.
 
 **Activity & Access** zeigt laufende Arbeit und wartende Anfragen. Ein Eintrag öffnet
 die Konsole; **Stop** ist verfügbar, wenn diese App die ursprüngliche Verbindung

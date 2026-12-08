@@ -51,6 +51,12 @@ export function useDesktopNotifier() {
           path,
           preferences,
           activeConversation: focus.conversation_id,
+          // The console page itself, when it is this window that has focus
+          // rather than Quick Ask: the approval queue already on screen needs
+          // no banner for the request that just appeared in it.
+          activePage: document.hasFocus()
+            ? `${window.location.pathname}${window.location.search}`
+            : null,
           focused: focus.focused,
         })
       )

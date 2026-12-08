@@ -11,10 +11,15 @@ import {
   notificationPath,
 } from "./notices";
 
-const approval = (id: string, status: ToolApproval["status"] = "pending") =>
+const approval = (
+  id: string,
+  status: ToolApproval["status"] = "pending",
+  triggered_by_user_id: string | null = "me",
+) =>
   ({
     id,
     status,
+    triggered_by_user_id,
     run_id: "r",
     agent_id: "a",
     tool_id: "send_email",
@@ -33,12 +38,25 @@ const row = (created_at: string, extra: Partial<Notification> = {}): Notificatio
 
 describe("newApprovals", () => {
   it("is what is pending now and was not before", () => {
-    const fresh = newApprovals(new Set(["a"]), [
-      approval("a"),
-      approval("b"),
-      approval("c", "approved"),
-    ]);
+    const fresh = newApprovals(
+      new Set(["a"]),
+      [approval("a"), approval("b"), approval("c", "approved")],
+      "me",
+    );
     expect(fresh.map((a) => a.id)).toEqual(["b"]);
+  });
+
+  it("leaves out a run somebody else started, but not one nobody started", () => {
+    const fresh = newApprovals(
+      new Set(),
+      [
+        approval("mine"),
+        approval("theirs", "pending", "other"),
+        approval("routine", "pending", null),
+      ],
+      "me",
+    );
+    expect(fresh.map((a) => a.id)).toEqual(["mine", "routine"]);
   });
 });
 

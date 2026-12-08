@@ -38,6 +38,7 @@ import { listNotifications } from "@/lib/notifications-api";
 import { Perm } from "@/types/permissions";
 import { qk } from "@/lib/query-keys";
 import { recordSessionApp } from "@/lib/session-app";
+import { useAuthStore } from "@/stores";
 import { useComposerIntentStore } from "@/stores/composer-intent-store";
 
 const APPROVALS_PATH = "/runs?tab=approvals";
@@ -49,8 +50,9 @@ const APPROVALS_PATH = "/runs?tab=approvals";
  * - The shell's menu changes page through `window.__agenticosNavigate`, a client
  *   navigation, so ⌘1 swaps the page the way a sidebar click does.
  * - The count of what is waiting goes to the Dock icon and the tray.
- * - What arrived since the last look - an inbox row, an approval - becomes a
- *   native notification; an approval carries Approve and Reject, and the choice
+ * - What arrived since the last look - an inbox row, an approval on a run this
+ *   person started - becomes a native notification, unless the focused window
+ *   already shows where it points; an approval carries Approve and Reject, and the choice
  *   comes back here to be made with this page's session, through the same
  *   request the queue's own buttons make.
  * - Files dropped on blobby or the Dock icon open a new chat with them.
@@ -75,6 +77,7 @@ function Bridge({ shell }: { shell: ShellInfo }) {
   const delivery = useDesktopNotifier();
   const sendNotice = delivery.send;
   const canDecide = can(Perm.approvalsDecide);
+  const userId = useAuthStore((state) => state.user?.id ?? null);
   const { pendingApprovals } = useAssistantSignals();
   const unread = useUnreadNotificationCount();
   const { approvals, decide } = useApprovals({ enabled: canDecide });
@@ -118,7 +121,9 @@ function Bridge({ shell }: { shell: ShellInfo }) {
   }, [delivery.scope]);
   useEffect(() => {
     if (!canDecide) return;
-    const fresh = seenApprovals.current ? newApprovals(seenApprovals.current, approvals) : [];
+    const fresh = seenApprovals.current
+      ? newApprovals(seenApprovals.current, approvals, userId)
+      : [];
     seenApprovals.current = new Set(approvals.map((approval) => approval.id));
     for (const approval of fresh) {
       const title = t("approvalTitle", {
@@ -144,7 +149,7 @@ function Bridge({ shell }: { shell: ShellInfo }) {
         approval.run_id,
       ).catch((error: unknown) => reportShellFailure("could not notify an approval", error));
     }
-  }, [approvals, canDecide, t, sendNotice]);
+  }, [approvals, canDecide, userId, t, sendNotice]);
 
   useEffect(() => {
     if (!inbox) return;

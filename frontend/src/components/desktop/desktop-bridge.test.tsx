@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { desktopScope } from "@/stores/desktop-preferences-store";
 import type { Notification } from "@/lib/notifications-api";
 
+import { useAuthStore } from "@/stores";
 import { useComposerIntentStore } from "@/stores/composer-intent-store";
 
 import { DesktopBridge } from "./desktop-bridge";
@@ -211,6 +212,25 @@ describe("DesktopBridge", () => {
       body: "to: a@b.c",
       path: "/runs?tab=approvals",
     });
+  });
+
+  it("notifies only approvals on runs this person or nobody started", () => {
+    useAuthStore.setState({ user: { id: "me" } as never });
+    try {
+      env.approvals = [];
+      const view = mount();
+      env.approvals = [
+        approval("mine", { triggered_by_user_id: "me" }),
+        approval("theirs", { triggered_by_user_id: "someone-else" }),
+        approval("routine", { triggered_by_user_id: null }),
+      ];
+      view.again();
+      expect(
+        env.notify.mock.calls.map(([notice]) => (notice as { approval_id?: string }).approval_id),
+      ).toEqual(["mine", "routine"]);
+    } finally {
+      useAuthStore.setState({ user: null });
+    }
   });
 
   it("watches no queue for somebody who may not decide", () => {

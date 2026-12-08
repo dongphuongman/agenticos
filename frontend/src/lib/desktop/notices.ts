@@ -7,12 +7,23 @@ import type { Notification } from "@/lib/notifications-api";
 import { isConsolePath } from "@/lib/desktop/paths";
 import type { ToolApproval } from "@/types/runs";
 
-/** Approvals that are pending now and were not pending in the last look. */
+/**
+ * Approvals that are pending now and were not pending in the last look, on a
+ * run this person started or one no member started (a routine acting as its
+ * agent). An approver also sees everybody else's requests in the queue and the
+ * badge, but a notification for each one is noise.
+ */
 export function newApprovals(
   seen: ReadonlySet<string>,
   approvals: readonly ToolApproval[],
+  userId: string | null,
 ): ToolApproval[] {
-  return approvals.filter((approval) => approval.status === "pending" && !seen.has(approval.id));
+  return approvals.filter(
+    (approval) =>
+      approval.status === "pending" &&
+      !seen.has(approval.id) &&
+      (!approval.triggered_by_user_id || approval.triggered_by_user_id === userId),
+  );
 }
 
 /**

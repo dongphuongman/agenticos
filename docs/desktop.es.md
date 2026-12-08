@@ -1,5 +1,5 @@
 ---
-source_sha: "21cccb918213"
+source_sha: "c8e348092a95"
 ---
 
 # La app de escritorio { #the-desktop-app }
@@ -279,8 +279,15 @@ errores, aprobaciones, preguntas y otras novedades. Las vistas previas se oculta
 por defecto; una aprobación privada abre la solicitud en la aplicación en lugar de
 permitir aprobarla sin leerla. Los ajustes del chat permiten silenciar una conversación.
 La notificación se suprime mientras esa conversación tiene el foco en la consola
-o Quick Ask. Los permisos del sistema y el modo de concentración de macOS siguen
-controlando la entrega.
+o Quick Ask, o mientras la consola con el foco ya muestra la página a la que apunta,
+como la cola de aprobaciones. Una aprobación solo se notifica cuando pertenece a una
+ejecución que iniciaste tú, o que no inició ningún miembro, como una rutina que actúa
+como su agente; las solicitudes de otras personas siguen contando en la insignia y
+esperan en la cola.
+Las notificaciones solo llegan mientras la aplicación está abierta: con **Keep running
+when the window is closed** desactivado, cerrar la ventana cierra la aplicación
+y no se entrega nada hasta que vuelvas a abrirla.
+Los permisos del sistema y el modo de concentración de macOS siguen controlando la entrega.
 
 **Activity & Access** muestra el trabajo activo y las solicitudes pendientes.
 Abre una entrada para continuar en la consola; **Stop** está disponible cuando
