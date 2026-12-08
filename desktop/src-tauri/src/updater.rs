@@ -4,7 +4,8 @@ use tauri::AppHandle;
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 use tauri_plugin_updater::UpdaterExt;
 
-const WORKSPACE_UPDATE_HELP: &str = "Local workspaces update separately: choose Update local workspace… in the Nexa app menu (macOS) or the tray menu.";
+const WORKSPACE_UPDATE_HELP: &str =
+    "Local workspaces update separately: choose Update local workspace… in the Nexa app menu (macOS) or the tray menu.";
 
 pub fn configured() -> bool {
     option_env!("AGENTICOS_UPDATER_PUBLIC_KEY").is_some_and(|key| !key.trim().is_empty())

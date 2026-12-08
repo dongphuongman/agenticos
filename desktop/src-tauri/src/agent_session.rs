@@ -1240,84 +1240,81 @@ async fn open(app: &AppHandle, args: &Map<String, Value>, call_id: &str) -> Resu
                 Keys::default(),
                 platform_tools.then_some(runtime),
             )?
-        } else {
-            if let Some(selected) = pi_key {
-                let prepared = pi_keys::Prepared::new(app, Path::new(&external.program), key.as_ref(), selected)
-                    .await
-                    .map_err(|message| Refusal::new("denied", message))?;
-                let current = crate::settings::current(app);
-                if current.connection_revision != before.connection_revision
-                    || !current.external_agents.contains(external)
-                {
-                    let _ = tokio::fs::remove_dir_all(&prepared.agent_dir).await;
-                    return Err(Refusal::new(
-                        "denied",
-                        "The connection or Pi registration changed. Start again.",
-                    ));
-                }
-                if let Err(error) = authorized_root(app, args, &root.to_string_lossy()) {
-                    let _ = tokio::fs::remove_dir_all(&prepared.agent_dir).await;
-                    return Err(error);
-                }
-                let spawned = spawn_with_bridge(
-                    Path::new(&external.program),
-                    &external.args,
-                    &root,
-                    path_with(Path::new(&external.program)),
-                    external.provider,
-                    Keys {
-                        pi: Some(&prepared),
-                        gemini: None,
-                        model: None,
-                        grok_home: None,
-                    },
-                    runtime.as_ref().filter(|_| platform_tools),
-                );
-                if spawned.is_err() {
-                    let _ = tokio::fs::remove_dir_all(&prepared.agent_dir).await;
-                }
-                spawned?
-            } else if matches!(
-                external.provider,
-                crate::external_agents::Provider::Muse | crate::external_agents::Provider::MuseApiKey
-            ) {
-                if app.state::<accounts::AccountFlows>().is_busy() {
-                    return Err(Refusal::new(
-                        "denied",
-                        "Finish the Muse account operation before starting a task.",
-                    ));
-                }
-                let runtime = runtime
-                    .as_ref()
-                    .ok_or_else(|| Refusal::new("io", "Prepare the managed SDK runtime first."))?;
-                spawn_with_bridge(
-                    &runtime.node,
-                    &[
-                        runtime.muse_adapter().to_string_lossy().into_owned(),
-                        external.program.clone(),
-                    ],
-                    &root,
-                    path_with(&runtime.node),
-                    external.provider,
-                    Keys::default(),
-                    platform_tools.then_some(runtime),
-                )?
-            } else {
-                spawn_with_bridge(
-                    Path::new(&external.program),
-                    &external.args,
-                    &root,
-                    path_with(Path::new(&external.program)),
-                    external.provider,
-                    Keys {
-                        pi: None,
-                        gemini: gemini_key.as_ref(),
-                        model: runtime_model.as_deref(),
-                        grok_home: grok_home.as_deref(),
-                    },
-                    runtime.as_ref().filter(|_| platform_tools),
-                )?
+        } else if let Some(selected) = pi_key {
+            let prepared = pi_keys::Prepared::new(app, Path::new(&external.program), key.as_ref(), selected)
+                .await
+                .map_err(|message| Refusal::new("denied", message))?;
+            let current = crate::settings::current(app);
+            if current.connection_revision != before.connection_revision || !current.external_agents.contains(external)
+            {
+                let _ = tokio::fs::remove_dir_all(&prepared.agent_dir).await;
+                return Err(Refusal::new(
+                    "denied",
+                    "The connection or Pi registration changed. Start again.",
+                ));
             }
+            if let Err(error) = authorized_root(app, args, &root.to_string_lossy()) {
+                let _ = tokio::fs::remove_dir_all(&prepared.agent_dir).await;
+                return Err(error);
+            }
+            let spawned = spawn_with_bridge(
+                Path::new(&external.program),
+                &external.args,
+                &root,
+                path_with(Path::new(&external.program)),
+                external.provider,
+                Keys {
+                    pi: Some(&prepared),
+                    gemini: None,
+                    model: None,
+                    grok_home: None,
+                },
+                runtime.as_ref().filter(|_| platform_tools),
+            );
+            if spawned.is_err() {
+                let _ = tokio::fs::remove_dir_all(&prepared.agent_dir).await;
+            }
+            spawned?
+        } else if matches!(
+            external.provider,
+            crate::external_agents::Provider::Muse | crate::external_agents::Provider::MuseApiKey
+        ) {
+            if app.state::<accounts::AccountFlows>().is_busy() {
+                return Err(Refusal::new(
+                    "denied",
+                    "Finish the Muse account operation before starting a task.",
+                ));
+            }
+            let runtime = runtime
+                .as_ref()
+                .ok_or_else(|| Refusal::new("io", "Prepare the managed SDK runtime first."))?;
+            spawn_with_bridge(
+                &runtime.node,
+                &[
+                    runtime.muse_adapter().to_string_lossy().into_owned(),
+                    external.program.clone(),
+                ],
+                &root,
+                path_with(&runtime.node),
+                external.provider,
+                Keys::default(),
+                platform_tools.then_some(runtime),
+            )?
+        } else {
+            spawn_with_bridge(
+                Path::new(&external.program),
+                &external.args,
+                &root,
+                path_with(Path::new(&external.program)),
+                external.provider,
+                Keys {
+                    pi: None,
+                    gemini: gemini_key.as_ref(),
+                    model: runtime_model.as_deref(),
+                    grok_home: grok_home.as_deref(),
+                },
+                runtime.as_ref().filter(|_| platform_tools),
+            )?
         }
     } else if let (Some(runtime), Some(builtin)) = (&runtime, agent.builtin()) {
         spawn_with_bridge(
