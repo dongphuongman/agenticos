@@ -139,7 +139,7 @@ def _unsafe(name: str) -> bool:
 
 
 def unsafe_settings(names: Iterable[str]) -> list[str]:
-    """The repository settings, from `git config --local --name-only --list`, that refuse a call."""
+    """The repository's settings, from `git config --name-only --list`, that refuse a call."""
     return sorted({name for name in (line.strip() for line in names) if _unsafe(name)})
 
 
@@ -175,6 +175,37 @@ def basic_header(token: str) -> str:
     """The header value GitHub takes for a token over HTTPS."""
     pair = base64.b64encode(f"x-access-token:{token}".encode()).decode()
     return f"AUTHORIZATION: basic {pair}"
+
+
+def inspection_environment() -> dict[str, str]:
+    """The environment of the git calls that read what a repository configures.
+
+    The person's and the system's configuration are switched off, so the listing
+    holds only what the repository itself makes git read: `.git/config`, its
+    `config.worktree` and every file an `include` or `includeIf` pulls in. No
+    command-line configuration is set, because `git config --list` would list it
+    too. Programs come from :data:`SYSTEM_PATH` and git's helpers from
+    :data:`GIT_EXEC_PATH`, and `HOME` points nowhere.
+    """
+    return {
+        "PATH": SYSTEM_PATH,
+        "GIT_EXEC_PATH": GIT_EXEC_PATH,
+        "HOME": "/nonexistent",
+        "GIT_CONFIG_GLOBAL": "/dev/null",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_TERMINAL_PROMPT": "0",
+    }
+
+
+def alternates(count_objects: str) -> list[str]:
+    """The object stores, from `git count-objects -v`, a repository borrows from.
+
+    git runs in each of them while it negotiates a fetch or a push, reading
+    configuration nobody checked, so a repository that has any is refused.
+    """
+    prefix = "alternate:"
+    lines = count_objects.splitlines()
+    return [line.removeprefix(prefix).strip() for line in lines if line.startswith(prefix)]
 
 
 def git_environment(token: str) -> dict[str, str]:

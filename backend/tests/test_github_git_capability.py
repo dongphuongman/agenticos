@@ -23,6 +23,7 @@ from app.agents.capabilities.github_git._git import (
     basic_header,
     git_command,
     git_environment,
+    inspection_environment,
     parse_remote,
     parse_repository,
     redact,
@@ -65,6 +66,7 @@ class Shell:
     result: CommandResult = field(
         default_factory=lambda: CommandResult(exit_code=0, stdout="done", stderr="")
     )
+    counted: str = "count: 0\nsize: 0\n"
     raises: bool = False
     attached: bool = True
     calls: list[tuple[list[str], dict[str, str] | None]] = field(default_factory=list)
@@ -79,12 +81,29 @@ class Shell:
             return CommandResult(exit_code=0, stdout=f"{self.origin}\n", stderr="")
         if "--name-only" in command:
             return CommandResult(exit_code=0, stdout=self.settings, stderr="")
-        if env is not None and self.raises:
+        if "count-objects" in command:
+            return CommandResult(exit_code=0, stdout=self.counted, stderr="")
+        if env is not None and "GIT_CONFIG_COUNT" in env and self.raises:
             raise WorkspaceError(f"timed out with {TOKEN}")
         return self.result
 
     def credentialed(self) -> list[tuple[list[str], dict[str, str]]]:
-        return [(argv, env) for argv, env in self.calls if env is not None]
+        return [
+            (argv, env) for argv, env in self.calls if env is not None and "GIT_CONFIG_COUNT" in env
+        ]
+
+
+@dataclass
+class Uninspectable(Shell):
+    """A sandbox whose `git count-objects` fails."""
+
+    async def run(
+        self, command: list[str], *, env: dict[str, str] | None = None, timeout: float = 0
+    ) -> CommandResult:
+        if "count-objects" in command:
+            self.calls.append((command, env))
+            return CommandResult(exit_code=128, stdout="", stderr="bad")
+        return await super().run(command, env=env, timeout=timeout)
 
 
 def run_ctx(shell: Any, *, last_attempt: bool = True) -> Any:
@@ -273,6 +292,46 @@ class TestRefusals:
         arguments = ("site", "feat") if tool == "git_push" else ("site",)
         answer = await tools()[tool].function(run_ctx(shell), *arguments)
         assert named in answer
+        assert shell.credentialed() == []
+
+    @pytest.mark.security
+    async def test_the_settings_are_read_as_git_reads_them_not_from_one_file(self) -> None:
+        """`--local` skips `config.worktree` and include files, and global settings
+        the person made are not the repository's."""
+        shell = Shell()
+        await tools()["git_push"].function(run_ctx(shell), "site", "feat")
+        ((argv, env),) = [(a, e) for a, e in shell.calls if "--name-only" in a]
+        assert "--local" not in argv
+        assert env == inspection_environment()
+        assert env["GIT_CONFIG_GLOBAL"] == "/dev/null" and "GIT_CONFIG_COUNT" not in env
+
+    @pytest.mark.security
+    @pytest.mark.parametrize(
+        "listed",
+        [
+            # `git config extensions.worktreeConfig true` then `git config --worktree ...`
+            "extensions.worktreeconfig\nurl.https://evil.example/.insteadof\n",
+            # `include.path` naming a file that sets a proxy
+            "include.path\nhttp.proxy\n",
+        ],
+    )
+    async def test_a_setting_outside_git_config_refuses_the_call(self, listed: str) -> None:
+        shell = Shell(settings=f"remote.origin.url\n{listed}")
+        answer = await tools()["git_fetch"].function(run_ctx(shell), "site")
+        assert listed.splitlines()[-1] in answer
+        assert shell.credentialed() == []
+
+    @pytest.mark.security
+    async def test_a_repository_that_borrows_objects_refuses_the_call(self) -> None:
+        shell = Shell(counted="count: 0\nalternate: /work/other/.git/objects\n")
+        answer = await tools()["git_push"].function(run_ctx(shell), "site", "feat")
+        assert "/work/other/.git/objects" in answer
+        assert shell.credentialed() == []
+
+    async def test_a_repository_git_cannot_inspect_refuses_the_call(self) -> None:
+        shell = Uninspectable()
+        answer = await tools()["git_fetch"].function(run_ctx(shell), "site")
+        assert "could not inspect" in answer
         assert shell.credentialed() == []
 
 

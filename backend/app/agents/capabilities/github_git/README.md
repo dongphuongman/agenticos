@@ -31,9 +31,14 @@ Revoking the connection stops both the GitHub tools and git.
   file, or in what the model reads; git's output has it removed.
 - The person's and the system's git configuration, hooks, credential helpers,
   `fsmonitor` and prompts are switched off for the call.
-- `git_fetch` and `git_push` refuse a repository whose `.git/config` sets
+- `git_fetch` and `git_push` refuse a repository whose git configuration sets
   `url.*`, `http.*`, `include*`, `credential.*`, `filter.*`, `protocol.*` or the
   `core` settings that run a program, and one whose `origin` is not github.com.
+  The check reads every setting git itself would read for the repository -
+  `.git/config`, `.git/config.worktree` and any file an `include` or `includeIf`
+  pulls in - with the person's and the system's configuration switched off. A
+  repository that borrows objects from another (`.git/objects/info/alternates`)
+  is refused too, because git would run in that one with the credential.
   They push and fetch to the GitHub URL explicitly, never to the remote's name.
   A remote whose name is anything but letters, digits, `.`, `_` and `-` refuses
   the call too: git reads `remote.<name>.*` for the URL a push or fetch names, so

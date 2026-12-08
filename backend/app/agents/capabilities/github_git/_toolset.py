@@ -9,8 +9,10 @@ from pydantic_ai.workspaces import CommandResult, WorkspaceError
 from app.agents.capabilities._failures import steer
 from app.agents.capabilities.github_git._credentials import GithubCredentials
 from app.agents.capabilities.github_git._git import (
+    alternates,
     git_command,
     git_environment,
+    inspection_environment,
     parse_remote,
     parse_repository,
     redact,
@@ -115,14 +117,28 @@ def build_toolset(
         refused = _refused_owner(origin[0])
         if refused is not None:
             return refused
-        listing = ["-C", path, "config", "--local", "--name-only", "--list"]
-        settings = await _run(ctx, listing)
+        # Everything git would read here, `config.worktree` and include files with
+        # it, and none of the person's or the system's: `--local` skips both.
+        listing = ["-C", path, "config", "--name-only", "--list"]
+        settings = await _run(ctx, listing, inspection_environment())
+        counted = await _run(ctx, ["-C", path, "count-objects", "-v"], inspection_environment())
+        if settings.exit_code != 0 or counted.exit_code != 0:
+            return f"git could not inspect `{path}`, so the credential is not used in it."
         unsafe = unsafe_settings(settings.stdout.splitlines())
         if unsafe:
             return (
-                f"`{path}/.git/config` sets {', '.join(unsafe)}, which could send the "
-                "credential somewhere other than GitHub. Remove them with "
-                "`git config --local --unset-all <name>` and call again."
+                f"`{path}` sets {', '.join(unsafe)} in its git configuration, which could "
+                "send the credential somewhere other than GitHub. Remove them from "
+                "`.git/config`, `.git/config.worktree` or the file an `include` names "
+                "(`git config --show-origin --list` shows where each is), and call again."
+            )
+        borrowed = alternates(counted.stdout)
+        if borrowed:
+            return (
+                f"`{path}` borrows objects from {', '.join(borrowed)}, "
+                "and git would run in that repository with the credential. Run "
+                "`git repack -a -d` and delete `.git/objects/info/alternates`, or clone "
+                "afresh with git_clone, then call again."
             )
         return origin
 
