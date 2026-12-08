@@ -1507,6 +1507,8 @@ class NotificationService:
         )
         if not recipients:
             return
+        # `agenticos` addresses the starter whatever its handle, which follows the
+        # deployment's name: the chat's agent picker resolves it to the starter.
         path = self._link("/chat?agent=agenticos", organization_id)
         await self._center.write(
             recipients=list(recipients),

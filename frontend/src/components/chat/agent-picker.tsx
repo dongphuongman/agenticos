@@ -114,15 +114,17 @@ export function AgentPicker() {
     if (fallback) selectAgent(fallback.id);
   }, [isLoading, isFetching, selected, selectedAgentId, runnable, defaultAgentId, selectAgent]);
 
-  // The history filter uses "agent". Older Inbox notifications use the
-  // starter's slug in that parameter, so keep those links working.
+  // The history filter uses "agent". Inbox notifications address the starter as
+  // `agent=agenticos`, whatever its handle: it follows the deployment's name.
   const params = useSearchParams();
   const wanted =
     params.get("answerer") ?? (params.get("agent") === "agenticos" ? "agenticos" : null);
   const handedOver = useRef<string | null>(null);
   useEffect(() => {
     if (!wanted || handedOver.current === wanted) return;
-    const named = runnable.find((agent) => agent.id === wanted || agent.slug === wanted);
+    const named =
+      (wanted === "agenticos" ? runnable.find((agent) => agent.is_starter) : undefined) ??
+      runnable.find((agent) => agent.id === wanted || agent.slug === wanted);
     if (!named) return;
     handedOver.current = wanted;
     selectAgent(named.id);

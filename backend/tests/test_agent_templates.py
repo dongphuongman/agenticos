@@ -766,15 +766,18 @@ def test_the_shipped_agents_do_not_answer_as_the_serving_tool():
         assert "This limits how you describe yourself, nothing else" in instructions
 
 
-def test_the_starters_fixed_handle_is_the_one_it_installs_under():
-    """Proactive work and the nightly sweep look the starter up by this handle.
+def test_the_starter_is_found_by_the_template_it_installs_from():
+    """Proactive work, the nightly sweep and bootstrap find the starter by its template.
 
-    The starter is installed under the deployment's own name but keeps the
-    template's slug, so the constants they hold must stay that slug.
+    Its handle follows the deployment's name, so the key they match on must be the
+    one the starter is installed from and records in `shipped_template`.
     """
-    from app.services.agent_registry import slugify
-    from app.services.proactive import _thinker, facade
+    from app.repositories import agent as agent_repo
+    from app.services import agent_defaults
 
-    starter = agent_templates.get(agent_templates.STARTER_TEMPLATE)
-    assert starter is not None
-    assert slugify(starter.name) == _thinker.STARTER_SLUG == facade._STARTER_SLUG
+    assert agent_templates.get(agent_templates.STARTER_TEMPLATE) is not None
+    assert (
+        agent_repo.STARTER_TEMPLATE_KEY
+        == agent_templates.STARTER_TEMPLATE
+        == agent_defaults.STARTER
+    )

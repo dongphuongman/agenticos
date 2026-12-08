@@ -329,12 +329,14 @@ async def _resolve_starter_agents(db, ctx: AuthContext, profile_id: uuid.UUID | 
             f"Template {agent_templates.STARTER_TEMPLATE} is missing; no starter agent installed"
         )
         return
-    slug = slugify(template.name)
-    # Provenance first: a starter installed under another handle is still the starter,
-    # and installing a second one beside it is what this check exists to prevent.
+    # By the template it was installed from: its handle follows the deployment's name.
+    # The template's own handle is the fallback for a starter installed before
+    # agents recorded their template, as `ShippedAgentService.starter` does.
     existing = await agent_repo.get_shipped_starter(
         db, organization_id=ctx.organization_id
-    ) or await agent_repo.get_by_slug(db, slug, organization_id=ctx.organization_id)
+    ) or await agent_repo.get_by_slug(
+        db, slugify(template.name), organization_id=ctx.organization_id
+    )
     if existing is not None:
         info(f"Agent @{existing.slug} already exists")
         return
@@ -342,6 +344,7 @@ async def _resolve_starter_agents(db, ctx: AuthContext, profile_id: uuid.UUID | 
     installed = await registry.install_template(
         ctx, agent_templates.STARTER_TEMPLATE, visibility=Visibility.ORG
     )
+    slug = installed.slug
     if profile_id is None:
         info(f"Agent @{slug} saved as a draft - add a model, then publish it")
         return

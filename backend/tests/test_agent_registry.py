@@ -1593,7 +1593,7 @@ class TestCreate:
 
     @pytest.mark.anyio
     async def test_a_handle_given_by_the_caller_is_kept_whatever_the_name(self):
-        """A starter installed under a deployment's own name keeps the handle it ships with."""
+        """A template install picks the handle itself, as `_installed_slug` decides it."""
         ctx = _ctx()
 
         with (
@@ -5665,10 +5665,11 @@ class TestAgentTemplates:
         template.mcp, template.attach, template.budget_usd = (), (), None
         template.starters, template.avatar = (), None
         created = MagicMock(draft_spec=_spec().model_dump(mode="json"))
-        created.id, created.slug, created.name = uuid4(), "agenticos", "Nexa"
+        created.id, created.slug, created.name = uuid4(), "nexa", "Nexa"
 
         with (
             patch(f"{REGISTRY_PATH}.agent_templates.get", return_value=template),
+            patch(f"{REGISTRY_PATH}.agent_repo.get_by_slug", new=AsyncMock(return_value=None)),
             patch.object(
                 AgentRegistryService, "create", new=AsyncMock(return_value=created)
             ) as create,
@@ -5676,8 +5677,34 @@ class TestAgentTemplates:
             await AgentRegistryService(_db()).install_template(_ctx(), "general/agenticos")
 
         assert create.await_args.args[1].name == "Nexa"
-        # The handle stays the template's own: proactive work, the nightly sweep and
-        # bootstrap find the starter by `@agenticos`, whatever the deployment is called.
+        # People call it by the deployment's name; it is found by its template.
+        assert create.await_args.kwargs["slug"] == "nexa"
+
+    @pytest.mark.anyio
+    async def test_the_starter_takes_the_templates_handle_when_the_names_is_taken(self, branding):
+        """Somebody's own `@nexa` does not stop the starter installing."""
+        branding.return_value = MagicMock(app_name="Nexa")
+        template = MagicMock()
+        template.key, template.name = "general/agenticos", "AgenticOS"
+        template.description, template.instructions = "d", "You work..."
+        template.capabilities, template.skills = (), ()
+        template.mcp, template.attach, template.budget_usd = (), (), None
+        template.starters, template.avatar = (), None
+        created = MagicMock(draft_spec=_spec().model_dump(mode="json"))
+        created.id, created.slug, created.name = uuid4(), "agenticos", "Nexa"
+
+        with (
+            patch(f"{REGISTRY_PATH}.agent_templates.get", return_value=template),
+            patch(
+                f"{REGISTRY_PATH}.agent_repo.get_by_slug", new=AsyncMock(return_value=MagicMock())
+            ) as get_by_slug,
+            patch.object(
+                AgentRegistryService, "create", new=AsyncMock(return_value=created)
+            ) as create,
+        ):
+            await AgentRegistryService(_db()).install_template(_ctx(), "general/agenticos")
+
+        assert get_by_slug.await_args.args[1] == "nexa"
         assert create.await_args.kwargs["slug"] == "agenticos"
 
     @pytest.mark.anyio
@@ -5707,7 +5734,7 @@ class TestAgentTemplates:
     async def test_the_catalog_lists_the_starter_as_installed_under_the_deployments_name(
         self, branding
     ):
-        """Listed under the deployment's name, with the template's own slug it installs under."""
+        """Recognised by its template, under the handle it has."""
         branding.return_value = MagicMock(app_name="Nexa")
         industry = MagicMock()
         industry.id = "general"
@@ -5718,15 +5745,41 @@ class TestAgentTemplates:
         industry.templates = [starter]
 
         with (
+            patch(f"{REGISTRY_PATH}.agent_repo.list_slugs", new=AsyncMock(return_value={"nexa"})),
             patch(
-                f"{REGISTRY_PATH}.agent_repo.list_slugs", new=AsyncMock(return_value={"agenticos"})
+                f"{REGISTRY_PATH}.agent_repo.get_shipped_starter",
+                new=AsyncMock(return_value=MagicMock(slug="nexa")),
             ),
             patch(f"{REGISTRY_PATH}.agent_templates.catalog", return_value=[industry]),
         ):
             catalog = await AgentRegistryService(_db()).templates(_ctx())
 
         listed = catalog.industries[0].templates[0]
-        assert (listed.name, listed.slug, listed.installed) == ("Nexa", "agenticos", True)
+        assert (listed.name, listed.slug, listed.installed) == ("Nexa", "nexa", True)
+
+    @pytest.mark.anyio
+    async def test_the_catalog_offers_the_templates_handle_when_the_names_is_taken(self, branding):
+        """Somebody's own `@nexa` is not the starter, so the starter is not installed."""
+        branding.return_value = MagicMock(app_name="Nexa")
+        industry = MagicMock()
+        industry.id = "general"
+        starter = MagicMock()
+        starter.key, starter.name, starter.description = "general/agenticos", "AgenticOS", "d"
+        starter.capabilities, starter.skills, starter.mcp, starter.attach = (), (), (), ()
+        starter.budget_usd, starter.avatar = None, None
+        industry.templates = [starter]
+
+        with (
+            patch(f"{REGISTRY_PATH}.agent_repo.list_slugs", new=AsyncMock(return_value={"nexa"})),
+            patch(
+                f"{REGISTRY_PATH}.agent_repo.get_shipped_starter", new=AsyncMock(return_value=None)
+            ),
+            patch(f"{REGISTRY_PATH}.agent_templates.catalog", return_value=[industry]),
+        ):
+            catalog = await AgentRegistryService(_db()).templates(_ctx())
+
+        listed = catalog.industries[0].templates[0]
+        assert (listed.name, listed.slug, listed.installed) == ("Nexa", "agenticos", False)
 
     @pytest.mark.anyio
     async def test_a_template_with_no_skills_installs_nothing(self):

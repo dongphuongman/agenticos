@@ -399,6 +399,15 @@ describe("a link asking for one agent", () => {
     expect(select).not.toHaveBeenCalled();
   });
 
+  it("opens the starter from an Inbox link, whatever its handle", async () => {
+    search = "agent=agenticos";
+    listed.mockReturnValue([...PUBLISHED, { ...agent("a3", "Nexa"), is_starter: true }]);
+    selectedId.mockReturnValue("a1");
+    render(<AgentPicker />);
+
+    await waitFor(() => expect(select).toHaveBeenLastCalledWith("a3"));
+  });
+
   it("leaves the answering agent alone when history is filtered by another agent", () => {
     search = "agent=a1";
     listed.mockReturnValue(PUBLISHED);

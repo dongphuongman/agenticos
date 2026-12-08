@@ -75,11 +75,6 @@ from app.services.spend import (
 
 logger = logging.getLogger(__name__)
 
-STARTER_SLUG = "agenticos"
-"""The starter agent used to attribute background runs, never to select their model.
-
-`facade._STARTER_SLUG` repeats it; `test_proactive` holds the two equal."""
-
 # One request, and a second for the structured output's retry: there are no tools.
 _LIMITS = UsageLimits(request_limit=2)
 # A watch reads through a connection's tools first: a few lookups, then the answer.
@@ -101,8 +96,12 @@ class ProactiveThinker:
         self.db = db
 
     async def starter_agent(self, organization_id: UUID) -> AgentRow | None:
-        """The organization's starter agent, published - or `None`, and then no background work."""
-        agent = await agent_repo.get_by_slug(self.db, STARTER_SLUG, organization_id=organization_id)
+        """The organization's starter agent, published - or `None`, and then no background work.
+
+        Background runs are attributed to it, never run on its model. Found by the
+        template it was installed from: its handle follows the deployment's name.
+        """
+        agent = await agent_repo.get_shipped_starter(self.db, organization_id=organization_id)
         return agent if agent is not None and agent.current_version_id is not None else None
 
     async def allowance(

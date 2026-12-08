@@ -226,14 +226,37 @@ async def get_served_over_a2a(db: AsyncSession, agent_id: UUID) -> Agent | None:
     return result.scalar_one_or_none()
 
 
+STARTER_TEMPLATE_KEY = "general/agenticos"
+"""The template the starter is installed from, which is how it is found.
+
+Not its handle: that follows the deployment's name, and its owner can rename it.
+`agent_templates.STARTER_TEMPLATE` and `agent_defaults.STARTER` name the same key;
+`test_agent_templates` holds the three equal."""
+
+
+def starter_of_organization(
+    organization_id: UUID | InstrumentedAttribute[UUID],
+) -> ColumnElement[bool]:
+    """The rows installed from the starter template in one organization.
+
+    Takes a value or a correlated column, so the nightly sweep can ask the same
+    question of every organization in one query.
+    """
+    return and_(
+        Agent.organization_id == organization_id,
+        Agent.shipped_template["key"].astext == STARTER_TEMPLATE_KEY,
+    )
+
+
 async def get_shipped_starter(db: AsyncSession, *, organization_id: UUID) -> Agent | None:
-    """Keep finding the installed starter after its owner renames it."""
+    """The organization's starter, found by the template it was installed from.
+
+    The first one installed, where a second was installed beside it. Its handle is
+    no guide: it follows the deployment's name, and its owner can rename it.
+    """
     result = await db.execute(
         select(Agent)
-        .where(
-            Agent.organization_id == organization_id,
-            Agent.shipped_template["key"].astext == "general/agenticos",
-        )
+        .where(starter_of_organization(organization_id))
         .order_by(Agent.created_at, Agent.id)
         .limit(1)
     )

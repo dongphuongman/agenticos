@@ -108,9 +108,18 @@ async def _agent(
     slug: str = "agenticos",
     published: bool = True,
     spec: dict[str, object] | None = None,
+    starter: bool | None = None,
 ) -> Agent:
+    """An agent, installed from the starter template unless `starter` or a slug says otherwise."""
+    if starter is None:
+        starter = slug == "agenticos"
     agent = Agent(
-        id=uuid.uuid4(), organization_id=org.id, slug=slug, name="AgenticOS", draft_spec={}
+        id=uuid.uuid4(),
+        organization_id=org.id,
+        slug=slug,
+        name="AgenticOS",
+        draft_spec={},
+        shipped_template={"key": agent_repo.STARTER_TEMPLATE_KEY} if starter else None,
     )
     db.add(agent)
     await db.flush()
@@ -998,7 +1007,7 @@ class TestOnlyWhatPassedTheInputEdgeIsRead:
 
 
 async def _starter(db, org: Organization) -> Agent:
-    found = await agent_repo.get_by_slug(db, "agenticos", organization_id=org.id)
+    found = await agent_repo.get_shipped_starter(db, organization_id=org.id)
     return found if found is not None else await _agent(db, org)
 
 
@@ -1028,7 +1037,7 @@ class TestWhoTheNightlySweepReaches:
         await _agent(db, off)
         await db.flush()
 
-        candidates = await member_repo.sweep_candidates(db, agent_slug="agenticos")
+        candidates = await member_repo.sweep_candidates(db)
 
         (reached,) = [candidate for candidate in candidates if candidate.user_id == owner.id]
         assert reached.organization_id == org.id
@@ -1039,6 +1048,43 @@ class TestWhoTheNightlySweepReaches:
             not in {suspended.id, declined.id, unpublished_owner.id, other_owner.id, off_owner.id}
             for candidate in candidates
         )
+
+    async def test_the_starter_is_found_by_its_template_not_its_handle(self, db) -> None:
+        """On a renamed deployment the starter is `@nexa`; an agent merely called
+        `@agenticos` is not the starter."""
+        renamed_owner = await _person(db)
+        renamed = await _organization(db, renamed_owner)
+        starter = await _agent(db, renamed, slug="nexa", starter=True)
+        await _turned_on(db, renamed)
+        lookalike_owner = await _person(db)
+        lookalike = await _organization(db, lookalike_owner)
+        await _agent(db, lookalike, starter=False)
+        await _turned_on(db, lookalike)
+        await db.flush()
+
+        reached = {candidate.user_id for candidate in await member_repo.sweep_candidates(db)}
+
+        assert renamed_owner.id in reached
+        assert lookalike_owner.id not in reached
+        from app.services.proactive._thinker import ProactiveThinker
+
+        thinker = ProactiveThinker(db)
+        assert await thinker.starter_agent(renamed.id) == starter
+        assert await thinker.starter_agent(lookalike.id) is None
+
+    async def test_a_second_starter_does_not_reach_anybody_twice(self, db) -> None:
+        owner = await _person(db)
+        org = await _organization(db, owner)
+        await _agent(db, org, slug="nexa", starter=True)
+        await _agent(db, org, starter=True)
+        await _turned_on(db, org)
+        await db.flush()
+
+        reached = [
+            c.user_id for c in await member_repo.sweep_candidates(db) if c.user_id == owner.id
+        ]
+
+        assert reached == [owner.id]
 
 
 class TestTheirRoutines:

@@ -1449,6 +1449,22 @@ def _platform_tool_approval_problems(ref: PlatformMcpServerRef) -> list[str]:
     return problems
 
 
+def _installed_slug(key: str, name: str, taken: set[str]) -> str:
+    """The handle a template installs under: the one its installed name derives.
+
+    That is the template's own for every template but the starter, which takes
+    the deployment's name and so its handle (`@nexa`). When an agent already holds
+    that handle, the starter falls back to the template's own (`@agenticos`)
+    rather than being refused; nothing looks the starter up by either, since it
+    is identified by `shipped_template`.
+    """
+    slug = slugify(name)
+    template = agent_templates.get(key)
+    if slug in taken and template is not None:
+        return slugify(template.name)
+    return slug
+
+
 class AgentRegistryService:
     """Manage an organization's agents."""
 
@@ -2011,13 +2027,23 @@ class AgentRegistryService:
         `installed` is a slug match, because the slug is what an install would
         collide on - two agents cannot share one, since a slug is how an agent is
         mentioned in a channel. The starter is listed under the name it installs
-        with, and keeps the template's own slug whatever that name is.
+        with and the handle that name derives (`_installed_slug`); once installed
+        it is recognised by the template it came from, whatever its handle.
         """
         taken = await agent_repo.list_slugs(self.db, organization_id=ctx.organization_id)
+        starter = await agent_repo.get_shipped_starter(self.db, organization_id=ctx.organization_id)
         names = {
             template.key: await self._installed_name(template)
             for industry in agent_templates.catalog()
             for template in industry.templates
+        }
+        slugs = {
+            key: (
+                starter.slug
+                if key == agent_templates.STARTER_TEMPLATE and starter is not None
+                else _installed_slug(key, name, taken)
+            )
+            for key, name in names.items()
         }
         return AgentTemplateCatalog(
             industries=[
@@ -2027,7 +2053,7 @@ class AgentRegistryService:
                         AgentTemplateRead(
                             key=template.key,
                             name=names[template.key],
-                            slug=slugify(template.name),
+                            slug=slugs[template.key],
                             avatar_url=(
                                 "data:image/png;base64,"
                                 + b64encode(template.avatar.read_bytes()).decode("ascii")
@@ -2040,7 +2066,7 @@ class AgentRegistryService:
                             mcp=list(template.mcp),
                             attach=list(template.attach),
                             budget_usd=template.budget_usd,
-                            installed=slugify(template.name) in taken,
+                            installed=slugs[template.key] in taken,
                         )
                         for template in industry.templates
                     ],
@@ -2201,7 +2227,18 @@ class AgentRegistryService:
             ),
             starters=list(template.starters),
         )
-        agent = await self.create(ctx, spec, visibility=visibility, slug=slugify(template.name))
+        # Only a name other than the template's can derive a different handle; that
+        # one is looked up, so every other install reads nothing more.
+        named = slugify(spec.name)
+        taken = (
+            {named}
+            if named != slugify(template.name)
+            and await agent_repo.get_by_slug(self.db, named, organization_id=ctx.organization_id)
+            else set()
+        )
+        agent = await self.create(
+            ctx, spec, visibility=visibility, slug=_installed_slug(key, spec.name, taken)
+        )
         if key in ("general/agenticos", "general/platform-assistant"):
             from app.services.agent_defaults import baseline
 
@@ -2265,9 +2302,9 @@ class AgentRegistryService:
         itself: the organization assistant, which reads a model in its draft as
         one somebody chose for it.
 
-        `slug` is the handle when it should not follow the name: a template
-        installed under the deployment's own name keeps the handle it ships
-        with, which is what fixed lookups of the starter find it by.
+        `slug` is the handle when the caller has already chosen it: a template
+        install passes the one `_installed_slug` picks, which is the template's
+        own when the name's handle is taken.
 
         Raises:
             AlreadyExistsError: If the derived slug is taken. Slugs are how agents are

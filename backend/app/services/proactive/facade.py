@@ -27,10 +27,6 @@ from app.worker.jobs import (
     WelcomeMember,
 )
 
-# The starter agent's handle - `_thinker.STARTER_SLUG`, repeated here so queueing
-# stays light (below).
-_STARTER_SLUG = "agenticos"
-
 # From the hour the organization chose, three hours wide: the sweep is hourly,
 # and one that misses a tick still lands. `NightlyLook.due` keeps it to once.
 _WINDOW_HOURS = 3
@@ -90,7 +86,7 @@ class ProactiveService:
 
         nightly = NightlyLook(self.db)
         queued = 0
-        for candidate in await member_repo.sweep_candidates(self.db, agent_slug=_STARTER_SLUG):
+        for candidate in await member_repo.sweep_candidates(self.db):
             if not _its_time(candidate, now):
                 continue
             if not await nightly.due(candidate.organization_id, candidate.user_id, now=now):

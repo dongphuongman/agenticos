@@ -125,6 +125,22 @@ describe("useDetailTargets", () => {
     expect(result.current[KB_DETAIL]?.href).toBe("/rag/kb-default");
   });
 
+  it("finds the starter by its template, under the deployment's handle", () => {
+    const wrapper = wrapperWith((client) => {
+      client.setQueryData(qk.agents.list(false), {
+        items: [
+          { id: "agent-other", slug: "agenticos", can_view_configuration: true },
+          { id: "agent-nexa", slug: "nexa", is_starter: true, can_view_configuration: true },
+        ],
+        total: 2,
+      });
+    });
+
+    const { result } = renderHook(() => useDetailTargets(true), { wrapper });
+
+    expect(result.current[AGENT_BUILDER]?.href).toBe("/agents/agent-nexa");
+  });
+
   it("does not launch a builder walkthrough for a chat-only agent", () => {
     const wrapper = wrapperWith((client) => {
       client.setQueryData(qk.agents.list(false), {

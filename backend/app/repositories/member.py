@@ -5,7 +5,7 @@ from typing import Any, Literal, NamedTuple
 from uuid import UUID
 
 from pydantic import JsonValue
-from sqlalchemy import and_, cast, func, null, or_, select, update
+from sqlalchemy import cast, func, null, or_, select, update
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -19,6 +19,7 @@ from app.db.models.organization import (
 )
 from app.db.models.suggestion import Suggestion, SuggestionKind, SuggestionStatus
 from app.db.models.user import User
+from app.repositories.agent import starter_of_organization
 
 
 async def get(
@@ -105,9 +106,23 @@ class SweepCandidate(NamedTuple):
     timing: ProactiveTiming
 
 
-async def sweep_candidates(db: AsyncSession, *, agent_slug: str) -> list[SweepCandidate]:
+async def sweep_candidates(db: AsyncSession) -> list[SweepCandidate]:
     """Every active member of an organization that turned proactivity on, with a model
-    to run it on and a published starter agent, who has not opted out (#2301)."""
+    to run it on and a published starter agent, who has not opted out (#2301).
+
+    The starter is the one `agent_repo.get_shipped_starter` finds - by its template,
+    the first installed - so the sweep queues work only where
+    `ProactiveThinker.starter_agent` will find an agent to run it as. Its handle
+    follows the deployment's name and is no guide.
+    """
+    starter_published = (
+        select(Agent.current_version_id)
+        .where(starter_of_organization(OrganizationMember.organization_id))
+        .order_by(Agent.created_at, Agent.id)
+        .limit(1)
+        .correlate(OrganizationMember)
+        .scalar_subquery()
+    )
     result = await db.execute(
         select(
             OrganizationMember.organization_id,
@@ -120,15 +135,8 @@ async def sweep_candidates(db: AsyncSession, *, agent_slug: str) -> list[SweepCa
         )
         .join(User, User.id == OrganizationMember.user_id)
         .join(Organization, Organization.id == OrganizationMember.organization_id)
-        .join(
-            Agent,
-            and_(
-                Agent.organization_id == OrganizationMember.organization_id,
-                Agent.slug == agent_slug,
-                Agent.current_version_id.is_not(None),
-            ),
-        )
         .where(
+            starter_published.is_not(None),
             User.is_active.is_(True),
             User.proactive_opt_out.is_(False),
             Organization.proactive_enabled.is_(True),

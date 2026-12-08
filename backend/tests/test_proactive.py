@@ -47,7 +47,7 @@ from app.services.proactive._nightly import (
     select_repeats,
 )
 from app.services.proactive._thinker import ProactiveThinker
-from app.services.proactive.facade import _STARTER_SLUG, ProactiveService, _its_time
+from app.services.proactive.facade import ProactiveService, _its_time
 from app.services.role_packs import PACKS, pack, routines_of
 from app.worker.jobs import BRIEF_PERSON, INSTALL_ROLE_PACK, THINK_FOR_PERSON, WELCOME_MEMBER
 
@@ -104,17 +104,13 @@ def _no_limits_midway(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(ProactiveThinker, "_limits", AsyncMock(return_value=[]))
 
 
-def test_the_facade_and_the_thinker_name_the_same_starter_agent():
-    assert _STARTER_SLUG == _thinker.STARTER_SLUG
-
-
 class TestTheLimits:
     async def test_an_organization_without_a_published_starter_agent_gets_nothing(self):
         thinker = ProactiveThinker(MagicMock())
-        with patch(f"{THINKER}.agent_repo.get_by_slug", new=AsyncMock(return_value=None)):
+        with patch(f"{THINKER}.agent_repo.get_shipped_starter", new=AsyncMock(return_value=None)):
             assert await thinker.starter_agent(ORG) is None
         with patch(
-            f"{THINKER}.agent_repo.get_by_slug",
+            f"{THINKER}.agent_repo.get_shipped_starter",
             new=AsyncMock(return_value=_agent(published=False)),
         ):
             assert await thinker.starter_agent(ORG) is None
@@ -528,7 +524,9 @@ class TestThinking:
         stored = MagicMock(id=uuid.uuid4())
         stored.spec = {"name": "AgenticOS"}
         return (
-            patch(f"{THINKER}.agent_repo.get_by_slug", new=AsyncMock(return_value=_agent())),
+            patch(
+                f"{THINKER}.agent_repo.get_shipped_starter", new=AsyncMock(return_value=_agent())
+            ),
             patch.object(ProactiveThinker, "allowance", new=AsyncMock(return_value=MODEL)),
             patch(
                 f"{THINKER}.agent_repo.get_version",
@@ -797,7 +795,7 @@ class TestThinking:
             )
         create_run.assert_not_awaited()
 
-        with patch(f"{THINKER}.agent_repo.get_by_slug", new=AsyncMock(return_value=None)):
+        with patch(f"{THINKER}.agent_repo.get_shipped_starter", new=AsyncMock(return_value=None)):
             assert (
                 await ProactiveThinker(_session()).think(
                     _ctx(),
@@ -810,7 +808,9 @@ class TestThinking:
             )
 
         with (
-            patch(f"{THINKER}.agent_repo.get_by_slug", new=AsyncMock(return_value=_agent())),
+            patch(
+                f"{THINKER}.agent_repo.get_shipped_starter", new=AsyncMock(return_value=_agent())
+            ),
             patch.object(ProactiveThinker, "allowance", new=AsyncMock(return_value=None)),
         ):
             assert (

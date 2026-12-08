@@ -105,6 +105,8 @@ export function useDetailTargets(enabled: boolean): Record<string, ResolvedDetai
   const configurableAgents =
     agents.data?.items.filter((agent) => agent.can_view_configuration === true) ?? [];
   const agentId =
+    configurableAgents.find((agent) => agent.is_starter)?.id ??
+    // A starter installed before agents recorded their template keeps this handle.
     configurableAgents.find((agent) => agent.slug === "agenticos")?.id ??
     configurableAgents[0]?.id ??
     null;
