@@ -1,5 +1,5 @@
 ---
-source_sha: "48bae2a1468e"
+source_sha: "e4a6194face1"
 ---
 
 Selektor modeli utrzymuje nagłówek, karty dostawcy i wyszukiwarkę na miejscu, a listy modeli i dostawców przewijają się niezależnie. Zmiana karty dashboardu zachowuje krótkie przejście; wejście na dashboard ani przywrócenie historii przeglądarki nie animuje całego panelu. Karuzela avatarów pozostaje dostępna także obok wgranego zdjęcia, z wyjaśnieniem, że wybór koloru dotyczy avatara pokazywanego, gdy zdjęcie jest niedostępne.
@@ -1177,6 +1177,8 @@ Rozmowę jednego runu otworzysz bezpośrednio przez `/standup?run=<id>`. Karta
 pulpitu **Stan runów** liczy runy w toku, czekające, te, które utknęły, i
 nieudane dziś oraz wymienia trzy runy, które najpierw kogoś potrzebują; jej
 **Zobacz wszystkie** otwiera Standup.
+W aplikacji desktopowej tablica otwiera się też we własnym pływającym oknie
+([Standup](desktop.md#quick-ask-and-voice)).
 
 Strona to Nexa Standup, kopia interfejsu open source
 [Agent Standup](https://github.com/Atoll92/agent-standup) (MIT), którą konsola

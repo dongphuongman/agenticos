@@ -175,7 +175,7 @@
   --window-drag-height: 1.75rem;
 }
 
-/* --- Blobby and quick ask: pages that are a window's whole content -------- */
+/* --- Blobby, quick ask and standup: pages that are a window's whole content */
 :root[data-shell-window="blobby"],
 :root[data-shell-window="blobby"] body {
   background: transparent;
@@ -185,6 +185,12 @@
 :root[data-shell-window="quick-ask"],
 :root[data-shell-window="quick-ask"] body {
   background: transparent;
+  overflow: hidden;
+}
+
+/* The standup window is the board's frame and nothing else; the frame scrolls. */
+:root[data-shell-window="standup"],
+:root[data-shell-window="standup"] body {
   overflow: hidden;
 }
 

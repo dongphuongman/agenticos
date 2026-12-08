@@ -14,7 +14,7 @@
 export type ShellPlatform = "macos" | "windows" | "linux" | "ios" | "android";
 
 /** Which of the shell's windows this page is drawn in. */
-export type ShellWindow = "main" | "blobby" | "quick-ask";
+export type ShellWindow = "main" | "blobby" | "quick-ask" | "standup";
 
 export interface ShellInfo {
   platform: ShellPlatform;
@@ -40,7 +40,7 @@ export function isDesktopShell(info: ShellInfo | null): info is ShellInfo {
 export function isMobileShell(info: ShellInfo | null): info is ShellInfo {
   return info !== null && !DESKTOPS.includes(info.platform);
 }
-const WINDOWS: readonly ShellWindow[] = ["main", "blobby", "quick-ask"];
+const WINDOWS: readonly ShellWindow[] = ["main", "blobby", "quick-ask", "standup"];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);

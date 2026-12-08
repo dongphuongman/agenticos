@@ -11946,6 +11946,10 @@
         "voice_call": {
           "label": "Cuộc gọi thoại",
           "hint": "Gọi agent mà cuộc trò chuyện đã chọn. Tắt cho đến khi bạn chọn một tổ hợp: cuộc gọi bắt đầu nói ngay."
+        },
+        "standup": {
+          "label": "Standup",
+          "hint": "Bảng standup trong một cửa sổ nhỏ, nổi trên mọi thứ bạn đang làm."
         }
       },
       "pinned": {
@@ -12153,7 +12157,8 @@
         "off": "Tắt",
         "change": "Đổi chúng trong Cài đặt, Phím tắt.",
         "dictate": "Giữ để đọc một câu hỏi",
-        "voice_call": "Gọi agent của bạn"
+        "voice_call": "Gọi agent của bạn",
+        "standup": "Mở bảng standup"
       },
       "loop": {
         "title": "Luôn nắm bắt thông tin",

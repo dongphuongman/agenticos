@@ -1,5 +1,5 @@
 ---
-source_sha: "c8e348092a95"
+source_sha: "b5ab06e34047"
 ---
 
 # Aplikacja desktopowa { #the-desktop-app }
@@ -360,6 +360,13 @@ wyłącza skrót od razu.
 **Zrzut ekranu do nowego czatu** (`⌘⇧A`) pokazuje systemowy celownik; wybrany
 obszar trafia do nowego czatu, już w załączniku. Pierwsze naciśnięcie prosi macOS
 o Nagrywanie ekranu, które działa po restarcie.
+
+**Standup** (`⌃⌥S` na macOS, `Alt+Shift+S` gdzie indziej, można zmienić; także w
+zasobniku i menu File) otwiera [tablicę standupu](console.md#standup) w małym oknie
+nad innymi aplikacjami, dla członka, który może przeglądać runy. Okno
+pamięta swoje miejsce i rozmiar. Ten sam skrót wysuwa je na wierzch albo zamyka,
+gdy już jest na wierzchu. Zamknięte niczego nie pobiera z serwera: tablica odpytuje
+serwer tylko przy otwartym oknie, a zmiana serwera je zamyka.
 
 Quick Ask zachowuje pełny zapis rozmowy: twoje pytania, wcześniejsze odpowiedzi,
 aktywność narzędzi i wyniki korzystają z widoku wiadomości konsoli. W panelu można

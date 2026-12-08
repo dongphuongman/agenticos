@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import BlobbyPage from "./blobby/page";
 import QuickAskPage from "./quick-ask/page";
+import StandupWindowPage from "./standup/page";
 
 const env = vi.hoisted(() => ({ shell: null as unknown }));
 vi.mock("@/hooks/use-shell", () => ({ useShell: () => env.shell }));
@@ -11,6 +12,7 @@ vi.mock("@/components/desktop/blobby-window", () => ({ BlobbyWindow: () => <p>bl
 vi.mock("@/components/desktop/quick-ask-workspace", () => ({
   QuickAskWorkspace: () => <p>quick ask</p>,
 }));
+vi.mock("@/components/desktop/standup-window", () => ({ StandupWindow: () => <p>standup</p> }));
 
 const MAC = { platform: "macos", window: "main", version: "test", vibrancy: true };
 
@@ -21,6 +23,7 @@ beforeEach(() => {
 describe.each([
   ["/desktop/blobby", BlobbyPage, "blobby"],
   ["/desktop/quick-ask", QuickAskPage, "quick ask"],
+  ["/desktop/standup", StandupWindowPage, "standup"],
 ] as [string, () => ReactElement, string][])("%s", (_path, Page, content) => {
   it("is one screen saying it opens in the desktop app, in a browser", () => {
     render(<Page />);

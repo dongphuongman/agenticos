@@ -11869,6 +11869,10 @@
         "voice_call": {
           "label": "Spraakgesprek",
           "hint": "Belt de agent die in de chat is gekozen. Uit tot je een combinatie kiest: een gesprek start meteen."
+        },
+        "standup": {
+          "label": "Standup",
+          "hint": "Het standupbord in een klein venster boven waar je mee bezig bent."
         }
       },
       "pinned": {
@@ -12076,7 +12080,8 @@
         "off": "Uit",
         "change": "Wijzig ze onder Instellingen, Sneltoetsen.",
         "dictate": "Ingedrukt houden om een vraag in te spreken",
-        "voice_call": "Je agent bellen"
+        "voice_call": "Je agent bellen",
+        "standup": "Het standupbord openen"
       },
       "loop": {
         "title": "Blijf op de hoogte",

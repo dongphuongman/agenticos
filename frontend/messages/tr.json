@@ -13838,6 +13838,10 @@
         "voice_call": {
           "label": "Voice call",
           "hint": "Chat'te seçili Agent'ı arar. Bir kombinasyon seçene kadar kapalıdır; çağrı başlar başlamaz konuşma başlar."
+        },
+        "standup": {
+          "label": "Standup",
+          "hint": "Standup panosu, ne yapıyorsanız onun üzerinde küçük bir pencerede."
         }
       },
       "pinned": {
@@ -14045,7 +14049,8 @@
         "off": "Kapalı",
         "change": "Ayarlar, Kısayollar bölümünden değiştirin.",
         "dictate": "Soru dikte etmek için basılı tutun",
-        "voice_call": "Agent'ınızı arayın"
+        "voice_call": "Agent'ınızı arayın",
+        "standup": "Standup panosunu aç"
       },
       "loop": {
         "title": "Gelişmelerden haberdar olun",

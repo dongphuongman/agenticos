@@ -11869,6 +11869,10 @@
         "voice_call": {
           "label": "Chamada de voz",
           "hint": "Chama o agente selecionado no chat. Desativada até você escolher uma combinação: a chamada começa a falar imediatamente."
+        },
+        "standup": {
+          "label": "Standup",
+          "hint": "O quadro do standup numa pequena janela sobre o que estiver a fazer."
         }
       },
       "pinned": {
@@ -12076,7 +12080,8 @@
         "off": "Desligado",
         "change": "Altere-os em Configurações, Atalhos.",
         "dictate": "Mantenha pressionado para ditar uma pergunta",
-        "voice_call": "Ligue para o seu agente"
+        "voice_call": "Ligue para o seu agente",
+        "standup": "Abrir o quadro do standup"
       },
       "loop": {
         "title": "Fique por dentro",

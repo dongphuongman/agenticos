@@ -26,7 +26,7 @@ use crate::notify::{self, Notice};
 use crate::pinned::{self, PinnedAgent};
 use crate::settings::{self, WindowPreferences};
 use crate::shortcuts::{self, Binding};
-use crate::{quick_ask, WINDOW};
+use crate::{quick_ask, standup, WINDOW};
 
 /// The commands and core permissions a window's page is granted, per window.
 ///
@@ -134,6 +134,15 @@ pub const GRANTS: &[(&str, &[&str])] = &[
             "core:window:allow-start-dragging",
         ],
     ),
+    (
+        standup::WINDOW,
+        &[
+            "allow-open-in-console",
+            "allow-page-error",
+            "core:event:allow-listen",
+            "core:event:allow-unlisten",
+        ],
+    ),
 ];
 
 /// Origins already granted. A capability cannot be taken back at runtime, so a
@@ -226,6 +235,11 @@ pub fn set_appearance(app: AppHandle, appearance: Appearance) -> Result<(), Stri
                 appearance::apply(&window, surface, appearance).map_err(|e| e.to_string())?;
             }
         }
+    }
+    if let Some(window) = app.get_webview_window(standup::WINDOW) {
+        window
+            .set_theme(appearance::theme(appearance.mode))
+            .map_err(|e| e.to_string())?;
     }
     for (label, panel) in app.webview_windows() {
         if label != quick_ask::WINDOW && quick_ask::is_panel(&label) {

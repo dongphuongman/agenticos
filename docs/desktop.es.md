@@ -1,5 +1,5 @@
 ---
-source_sha: "c8e348092a95"
+source_sha: "b5ab06e34047"
 ---
 
 # La app de escritorio { #the-desktop-app }
@@ -375,6 +375,13 @@ guardado hasta que la guardas; **Borrar** desactiva un atajo al instante.
 **Captura a un chat nuevo** (`⌘⇧A`) muestra la mira del sistema; la zona que
 eliges llega a un chat nuevo, ya adjunta. La primera pulsación pide a macOS
 Grabación de pantalla, que funciona tras reiniciar.
+
+**Standup** (`⌃⌥S` en macOS, `Alt+Shift+S` en los demás, se puede cambiar; también
+en la bandeja y en el menú File) abre el [tablero del standup](console.md#standup)
+en una ventana pequeña sobre las demás aplicaciones, para un miembro que puede ver
+runs. Recuerda dónde la dejaste y su tamaño. El mismo atajo la trae al frente,
+o la cierra si ya está delante. Cerrada no pide nada al servidor: el tablero solo
+consulta mientras su ventana está abierta, y cambiar de servidor la cierra.
 
 Quick Ask conserva toda la conversación: tus preguntas, respuestas anteriores y
 actividad y resultados de herramientas usan la vista de mensajes de la consola.

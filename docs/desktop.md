@@ -353,6 +353,13 @@ the old binding kept. A recorded combination waits in the save bar until you sav
 pick lands in a fresh chat, already attached. The first press asks macOS for
 Screen Recording, which takes effect after a restart.
 
+**Standup** (`⌃⌥S` on macOS, `Alt+Shift+S` elsewhere, rebindable; also in the
+tray and the File menu) opens the [standup board](console.md#standup) in a small
+window that floats over other apps, for a member who may view runs. It remembers
+where you left it and how big. The same shortcut brings it forward, or closes it
+when it is already in front. Closed, it asks the server for nothing: the board
+polls only while its window is open, and changing server closes it.
+
 Quick Ask keeps the full transcript: your questions, earlier answers, streamed tool
 activity and results use the console’s message renderer. Approval requests, follow-up
 questions and connection requests can be handled in the panel. Queued offline text

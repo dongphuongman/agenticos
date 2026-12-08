@@ -48,6 +48,7 @@ export const SHORTCUT_ACTIONS = [
   "screenshot_chat",
   "dictate",
   "voice_call",
+  "standup",
 ] as const;
 export type ShortcutAction = (typeof SHORTCUT_ACTIONS)[number];
 

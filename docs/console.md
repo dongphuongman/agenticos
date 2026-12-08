@@ -1154,6 +1154,8 @@ lead's call while the delegating run is still running.
 Open one run's call directly with `/standup?run=<id>`. The **Run status**
 dashboard card counts the runs working, waiting, stuck and failed today and
 lists the three runs that need somebody first; its **See all** opens Standup.
+In the desktop app the board also opens in a floating window of its own
+([Standup](desktop.md#quick-ask-and-voice)).
 
 The page is Nexa Standup, a copy of the open-source
 [Agent Standup](https://github.com/Atoll92/agent-standup) interface (MIT) that

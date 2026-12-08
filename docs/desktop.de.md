@@ -1,5 +1,5 @@
 ---
-source_sha: "c8e348092a95"
+source_sha: "b5ab06e34047"
 ---
 
 # Die Desktop-App { #the-desktop-app }
@@ -377,6 +377,13 @@ aufgenommene Kombination wartet in der Speicherleiste, bis Sie sie speichern;
 **Screenshot in einen neuen Chat** (`⌘⇧A`) zeigt das Fadenkreuz des Systems; der
 gewählte Bereich landet in einem neuen Chat, schon angehängt. Der erste Druck
 fragt macOS nach Bildschirmaufnahme, die nach einem Neustart greift.
+
+**Standup** (`⌃⌥S` unter macOS, sonst `Alt+Shift+S`, änderbar; auch im Tray und
+im Menü File) öffnet das [Standup-Board](console.md#standup) in einem kleinen
+Fenster über anderen Apps, für ein Mitglied, das Runs sehen darf. Es merkt sich
+Position und Größe. Derselbe Kurzbefehl holt es nach vorn oder schließt es, wenn
+es schon vorn ist. Geschlossen fragt es den Server nichts: Das Board fragt nur bei
+offenem Fenster ab, und ein Serverwechsel schließt es.
 
 Quick Ask behält das vollständige Gespräch: Ihre Fragen, frühere Antworten sowie
 Werkzeugaktivitäten und Ergebnisse nutzen die Nachrichtenansicht der Konsole.

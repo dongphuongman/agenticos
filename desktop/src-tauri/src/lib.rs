@@ -55,6 +55,7 @@ mod runtime_installer;
 mod screen;
 mod settings;
 mod shortcuts;
+mod standup;
 mod tls;
 mod updater;
 mod webview_profile;
@@ -95,6 +96,7 @@ const RELOAD: &str = "reload";
 const SETTINGS: &str = "settings";
 const SCREENSHOT_CHAT: &str = "screenshot-chat";
 const QUICK_ASK: &str = "quick-ask";
+const STANDUP: &str = "standup";
 const NEW_CHAT: &str = "new-chat";
 const OPEN_CONSOLE: &str = "open-console";
 const BACK: &str = "back";
@@ -1204,6 +1206,7 @@ fn retarget_companions<R: tauri::Runtime>(app: &AppHandle<R>, server: &Url) -> R
             window.navigate(page).map_err(|e| e.to_string())?;
         }
     }
+    standup::close(app)?;
     // Extra panels belong to the old server and must not retain its documents.
     for (label, window) in app.webview_windows() {
         if label != quick_ask::WINDOW && quick_ask::is_panel(&label) {
@@ -1239,6 +1242,7 @@ pub struct ShellMenu {
     open_console: MenuItem<Wry>,
     new_chat: MenuItem<Wry>,
     quick_ask: MenuItem<Wry>,
+    standup: MenuItem<Wry>,
     screenshot: MenuItem<Wry>,
     settings: MenuItem<Wry>,
     change_server: MenuItem<Wry>,
@@ -1254,6 +1258,7 @@ impl ShellMenu {
             open_console: MenuItem::with_id(app, OPEN_CONSOLE, "Open Nexa", true, None::<&str>)?,
             new_chat: MenuItem::with_id(app, NEW_CHAT, "New Chat", true, Some("CmdOrCtrl+N"))?,
             quick_ask: MenuItem::with_id(app, QUICK_ASK, "Quick Ask", true, None::<&str>)?,
+            standup: MenuItem::with_id(app, STANDUP, "Standup", true, None::<&str>)?,
             screenshot: MenuItem::with_id(app, SCREENSHOT_CHAT, "Screenshot to New Chat", true, None::<&str>)?,
             settings: MenuItem::with_id(app, SETTINGS, "Settings…", true, Some("CmdOrCtrl+,"))?,
             // Off where the organization manages the server.
@@ -1279,6 +1284,7 @@ impl ShellMenu {
             let item = match binding.action {
                 settings::Action::OpenConsole => &self.open_console,
                 settings::Action::QuickAsk => &self.quick_ask,
+                settings::Action::Standup => &self.standup,
                 settings::Action::ScreenshotChat => &self.screenshot,
                 _ => continue,
             };
@@ -1321,6 +1327,7 @@ impl ShellMenu {
         }
         items.extend([
             &self.quick_ask as &dyn IsMenuItem<Wry>,
+            &self.standup,
             &self.screenshot,
             &first,
             &blobby,
@@ -1369,6 +1376,7 @@ impl ShellMenu {
             &[
                 &self.new_chat,
                 &self.quick_ask,
+                &self.standup,
                 &self.screenshot,
                 &separator()?,
                 &PredefinedMenuItem::close_window(app, None)?,
@@ -1594,6 +1602,10 @@ fn install_menu(app: &AppHandle, settings: &Settings) -> tauri::Result<TrayIcon>
             QUICK_ASK => {
                 let settings = settings::current(app);
                 quick_ask::toggle(app, settings.server_url.as_ref(), settings.appearance)
+            }
+            STANDUP => {
+                let settings = settings::current(app);
+                standup::toggle(app, settings.server_url.as_ref(), settings.appearance)
             }
             SCREENSHOT_CHAT => {
                 screenshot_to_chat(app);

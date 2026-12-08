@@ -1,5 +1,5 @@
 ---
-source_sha: "48bae2a1468e"
+source_sha: "e4a6194face1"
 ---
 
 **Refresh models** im Anbieterkatalog lädt die Liste erneut und behält Suche und Auswahl bei. Bei gespeicherten Organisationsmodellen werden stattdessen die gespeicherten Profile neu geladen. Aktualisieren speichert kein Modell und startet keinen Agenten. Endpoint, Vault-Schlüssel, API-Typ und Region erscheinen entsprechend den Fähigkeiten des Anbieters; persönliche Abonnements verwenden die Einstellungen ihres verbundenen Kontos.
@@ -1256,6 +1256,8 @@ Den Call eines einzelnen Runs öffnest du direkt mit `/standup?run=<id>`. Die
 Dashboard-Karte **Run-Status** zählt die Runs, die heute arbeiten, warten,
 hängen oder fehlgeschlagen sind, und listet die drei Runs, die zuerst jemanden
 brauchen; ihr **Alle anzeigen** öffnet Standup.
+In der Desktop-App öffnet sich das Board auch in einem eigenen schwebenden Fenster
+([Standup](desktop.md#quick-ask-and-voice)).
 
 Die Seite ist Nexa Standup, eine Kopie der Open-Source-Oberfläche
 [Agent Standup](https://github.com/Atoll92/agent-standup) (MIT), die die Konsole

@@ -16625,6 +16625,10 @@
         "voice_call": {
           "label": "Rozmowa głosowa",
           "hint": "Dzwoni do agenta wybranego w czacie. Wyłączony, dopóki nie wybierzesz kombinacji: rozmowa od razu zaczyna mówić."
+        },
+        "standup": {
+          "label": "Standup",
+          "hint": "Tablica standupu w małym oknie nad tym, czym się właśnie zajmujesz."
         }
       },
       "pinned": {
@@ -16832,7 +16836,8 @@
         "off": "Wyłączony",
         "change": "Zmienisz je w Ustawieniach, w zakładce Skróty.",
         "dictate": "Przytrzymaj, żeby podyktować pytanie",
-        "voice_call": "Zadzwoń do agenta"
+        "voice_call": "Zadzwoń do agenta",
+        "standup": "Otwórz tablicę standupu"
       },
       "loop": {
         "title": "Bądź na bieżąco",

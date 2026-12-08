@@ -1,5 +1,5 @@
 //! Global shortcuts: opening the console, the screenshot to a new chat, quick ask, push-to-talk
-//! dictation into it, and a voice call.
+//! dictation into it, a voice call, and the standup board.
 
 use std::collections::HashMap;
 use std::str::FromStr;
@@ -43,6 +43,10 @@ fn perform(app: &AppHandle, action: Action, state: ShortcutState) {
             crate::quick_ask::toggle(app, settings.server_url.as_ref(), settings.appearance)
         }
         Action::VoiceCall => crate::start_in_chat(app, "call"),
+        Action::Standup => {
+            let settings = settings::current(app);
+            crate::standup::toggle(app, settings.server_url.as_ref(), settings.appearance)
+        }
     };
     if let Err(e) = result {
         eprintln!("{action:?}: {e}");
@@ -183,6 +187,7 @@ mod tests {
     #[test]
     fn an_action_is_spelled_the_way_the_console_sends_it() {
         assert_eq!(serde_json::to_string(&Action::QuickAsk).unwrap(), r#""quick_ask""#);
+        assert_eq!(serde_json::to_string(&Action::Standup).unwrap(), r#""standup""#);
         assert_eq!(
             serde_json::from_str::<Action>(r#""screenshot_chat""#).unwrap(),
             Action::ScreenshotChat

@@ -11985,6 +11985,10 @@
         "voice_call": {
           "label": "Voice call",
           "hint": "Calls the agent the chat has selected. Off until you pick a combination: a call starts talking at once."
+        },
+        "standup": {
+          "label": "Standup",
+          "hint": "The standup board in a small window over whatever you are doing."
         }
       },
       "pinned": {
@@ -12192,7 +12196,8 @@
         "off": "Off",
         "change": "Change them under Settings, Shortcuts.",
         "dictate": "Hold to dictate a question",
-        "voice_call": "Call your agent"
+        "voice_call": "Call your agent",
+        "standup": "Open the standup board"
       },
       "loop": {
         "title": "Stay in the loop",

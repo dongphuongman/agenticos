@@ -11352,6 +11352,10 @@
         "voice_call": {
           "label": "Appel vocal",
           "hint": "Appelle l’agent sélectionné dans le chat. Désactivé tant que vous ne choisissez pas de combinaison : un appel se met à parler aussitôt."
+        },
+        "standup": {
+          "label": "Standup",
+          "hint": "Le tableau du standup dans une petite fenêtre, par-dessus ce que vous faites."
         }
       },
       "pinned": {
@@ -11491,7 +11495,8 @@
         "off": "Désactivé",
         "change": "Modifiez-les dans Paramètres, Raccourcis.",
         "dictate": "Maintenir pour dicter une question",
-        "voice_call": "Appeler votre agent"
+        "voice_call": "Appeler votre agent",
+        "standup": "Ouvrir le tableau du standup"
       },
       "loop": {
         "title": "Restez informé",

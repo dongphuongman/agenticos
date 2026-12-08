@@ -82,15 +82,18 @@ pub enum Action {
     Dictate,
     /// A voice call with the agent the chat has selected.
     VoiceCall,
+    /// The standup board, in a window of its own (`standup.rs`).
+    Standup,
 }
 
 impl Action {
-    pub const ALL: [Action; 5] = [
+    pub const ALL: [Action; 6] = [
         Action::OpenConsole,
         Action::ScreenshotChat,
         Action::QuickAsk,
         Action::Dictate,
         Action::VoiceCall,
+        Action::Standup,
     ];
 
     /// What a fresh install binds. A call costs minutes and starts talking at
@@ -102,6 +105,10 @@ impl Action {
             Action::QuickAsk => Some("Alt+Space"),
             Action::Dictate => Some("Alt+Shift+Space"),
             Action::VoiceCall => None,
+            // Control+Option on macOS. Elsewhere Ctrl+Alt is AltGr, and a global
+            // AltGr+S would swallow a letter (Polish ś) in every application.
+            Action::Standup if cfg!(target_os = "macos") => Some("Ctrl+Alt+S"),
+            Action::Standup => Some("Alt+Shift+S"),
         }
     }
 }
@@ -120,6 +127,8 @@ pub struct Shortcuts {
     pub dictate: Option<String>,
     #[serde(default)]
     pub voice_call: Option<String>,
+    #[serde(default = "default_standup")]
+    pub standup: Option<String>,
 }
 
 fn default_for(action: Action) -> Option<String> {
@@ -142,6 +151,10 @@ fn default_dictate() -> Option<String> {
     default_for(Action::Dictate)
 }
 
+fn default_standup() -> Option<String> {
+    default_for(Action::Standup)
+}
+
 impl Default for Shortcuts {
     fn default() -> Self {
         Self {
@@ -150,6 +163,7 @@ impl Default for Shortcuts {
             quick_ask: default_quick_ask(),
             dictate: default_dictate(),
             voice_call: None,
+            standup: default_standup(),
         }
     }
 }
@@ -162,6 +176,7 @@ impl Shortcuts {
             Action::QuickAsk => self.quick_ask.as_ref(),
             Action::Dictate => self.dictate.as_ref(),
             Action::VoiceCall => self.voice_call.as_ref(),
+            Action::Standup => self.standup.as_ref(),
         }
     }
 
@@ -172,6 +187,7 @@ impl Shortcuts {
             Action::QuickAsk => self.quick_ask = accelerator,
             Action::Dictate => self.dictate = accelerator,
             Action::VoiceCall => self.voice_call = accelerator,
+            Action::Standup => self.standup = accelerator,
         }
     }
 }

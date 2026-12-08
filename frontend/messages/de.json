@@ -11775,6 +11775,10 @@
         "open_console": {
           "label": "AgenticOS öffnen",
           "hint": "Das Hauptfenster von AgenticOS in den Vordergrund bringen."
+        },
+        "standup": {
+          "label": "Standup",
+          "hint": "Das Standup-Board in einem kleinen Fenster über allem, woran du gerade arbeitest."
         }
       },
       "agents": {
@@ -11866,7 +11870,8 @@
     },
     "welcome": {
       "shortcuts": {
-        "open_console": "AgenticOS öffnen"
+        "open_console": "AgenticOS öffnen",
+        "standup": "Standup-Board öffnen"
       },
       "loop": {
         "title": "Auf dem Laufenden bleiben",
