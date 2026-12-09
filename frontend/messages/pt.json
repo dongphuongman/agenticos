@@ -5322,6 +5322,7 @@
     "primary": "Principal",
     "profile": "Perfil",
     "profileAndSettings": "Perfil e configurações",
+    "userGuide": "Guia do usuário",
     "quickActions": "Ações rápidas",
     "rag": "RAG",
     "register": "Cadastrar-se",
@@ -30452,5 +30453,10 @@
     "reviewSources": "Revise as fontes desta rotina antes que ela possa rodar novamente. <link>Abrir a rotina</link>",
     "resumed": "Reativado",
     "deleted": "Excluído"
+  },
+  "help": {
+    "title": "Guia do usuário",
+    "description": "Como usar o console, seção por seção, com capturas de tela.",
+    "contents": "Sumário"
   }
 }

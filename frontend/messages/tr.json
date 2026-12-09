@@ -330,6 +330,7 @@
     "primary": "Ana",
     "profile": "Profil",
     "profileAndSettings": "Profil ve ayarlar",
+    "userGuide": "Kullanım kılavuzu",
     "quickActions": "Hızlı işlemler",
     "rag": "RAG",
     "register": "Kaydol",
@@ -27373,5 +27374,10 @@
   },
   "workspaceHome": {
     "backgroundEmpty": "Bir agent’tan arka planda çalışmasını isteyin ve buradan izleyin."
+  },
+  "help": {
+    "title": "Kullanım kılavuzu",
+    "description": "Konsolun bölüm bölüm, ekran görüntüleriyle kullanımı.",
+    "contents": "İçindekiler"
   }
 }

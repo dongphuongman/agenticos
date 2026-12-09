@@ -75,6 +75,8 @@ const nextConfig: NextConfig = {
   // which nothing imports - so the standalone build would leave it behind.
   outputFileTracingIncludes: {
     "/api/public/face": ["./node_modules/blobatar/dist/motion.css"],
+    // The user guide page reads its markdown from disk at request time.
+    "/[locale]/help": ["./src/content/help/*.md"],
   },
 
   async redirects() {

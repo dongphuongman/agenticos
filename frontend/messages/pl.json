@@ -114,6 +114,7 @@
     "primary": "Główna",
     "profile": "Profil",
     "profileAndSettings": "Profil i ustawienia",
+    "userGuide": "Przewodnik użytkownika",
     "quickActions": "Szybkie akcje",
     "rag": "RAG",
     "register": "Zarejestruj",
@@ -30335,5 +30336,10 @@
     "reviewSources": "Przejrzyj źródła tej rutyny, zanim będzie mogła znów działać. <link>Otwórz rutynę</link>",
     "resumed": "Włączono ponownie",
     "deleted": "Usunięto"
+  },
+  "help": {
+    "title": "Przewodnik użytkownika",
+    "description": "Jak korzystać z konsoli, sekcja po sekcji, ze zrzutami ekranu.",
+    "contents": "Spis treści"
   }
 }

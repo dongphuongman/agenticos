@@ -5114,6 +5114,7 @@
     "primary": "Principal",
     "profile": "Profil",
     "profileAndSettings": "Profil et paramètres",
+    "userGuide": "Guide d'utilisation",
     "quickActions": "Actions rapides",
     "rag": "RAG",
     "register": "S’inscrire",
@@ -28638,5 +28639,10 @@
     "reviewSources": "Examinez les sources de cette routine avant qu’elle puisse s’exécuter de nouveau. <link>Ouvrir la routine</link>",
     "resumed": "Réactivé",
     "deleted": "Supprimé"
+  },
+  "help": {
+    "title": "Guide d'utilisation",
+    "description": "Comment utiliser la console, section par section, avec des captures d'écran.",
+    "contents": "Sommaire"
   }
 }

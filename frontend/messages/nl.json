@@ -5322,6 +5322,7 @@
     "primary": "Primair",
     "profile": "Profiel",
     "profileAndSettings": "Profiel en instellingen",
+    "userGuide": "Gebruikershandleiding",
     "quickActions": "Snelle acties",
     "rag": "RAG",
     "register": "Registreren",
@@ -30452,5 +30453,10 @@
     "reviewSources": "Kijk de bronnen van deze routine na voordat ze weer kan draaien. <link>Routine openen</link>",
     "resumed": "Weer aangezet",
     "deleted": "Verwijderd"
+  },
+  "help": {
+    "title": "Gebruikershandleiding",
+    "description": "Hoe u de console gebruikt, per onderdeel, met schermafbeeldingen.",
+    "contents": "Inhoud"
   }
 }

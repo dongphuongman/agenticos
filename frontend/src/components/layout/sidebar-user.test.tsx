@@ -105,6 +105,18 @@ describe("SidebarUser", () => {
       screen.queryByRole("menuitem", { name: "organization selection" }),
     ).not.toBeInTheDocument();
   });
+
+  it("links every member to the user guide", async () => {
+    currentUser.mockReturnValue(OWNER);
+    render(<SidebarUser />);
+
+    await userEvent.click(screen.getByRole("button"));
+
+    expect(await screen.findByRole("menuitem", { name: "userGuide" })).toHaveAttribute(
+      "href",
+      "/help",
+    );
+  });
 });
 
 it.each([false, true])(

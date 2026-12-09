@@ -5438,6 +5438,7 @@
     "primary": "Primary",
     "profile": "Profile",
     "profileAndSettings": "Profile & settings",
+    "userGuide": "User guide",
     "quickActions": "Quick actions",
     "rag": "RAG",
     "register": "Register",
@@ -30568,5 +30569,10 @@
     "reviewSources": "Review this routine's sources before it can run again. <link>Open the routine</link>",
     "resumed": "Turned back on",
     "deleted": "Deleted"
+  },
+  "help": {
+    "title": "User guide",
+    "description": "How to use the console, section by section, with screenshots.",
+    "contents": "Contents"
   }
 }

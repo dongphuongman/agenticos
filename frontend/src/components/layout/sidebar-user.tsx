@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ChevronsUpDown, LogOut, ShieldCheck, UserCircle } from "lucide-react";
+import { BookOpen, ChevronsUpDown, LogOut, ShieldCheck, UserCircle } from "lucide-react";
 
 import {
   DropdownMenu,
@@ -127,6 +127,12 @@ export function SidebarUser({ compact = false }: { compact?: boolean }) {
           <Link href={ROUTES.SETTINGS_PROFILE}>
             <UserCircle className="h-4 w-4" />
             {t("profileAndSettings")}
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href={ROUTES.HELP}>
+            <BookOpen className="h-4 w-4" aria-hidden />
+            {t("userGuide")}
           </Link>
         </DropdownMenuItem>
         {isAppAdmin(user) && (

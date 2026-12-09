@@ -5399,6 +5399,7 @@
     "primary": "Chính",
     "profile": "Hồ sơ",
     "profileAndSettings": "Hồ sơ & cài đặt",
+    "userGuide": "Hướng dẫn sử dụng",
     "quickActions": "Thao tác nhanh",
     "rag": "RAG",
     "register": "Đăng ký",
@@ -30568,5 +30569,10 @@
     "reviewSources": "Hãy xem lại nguồn của tác vụ định kỳ này trước khi nó có thể chạy lại. <link>Mở tác vụ định kỳ</link>",
     "resumed": "Đã bật lại",
     "deleted": "Đã xoá"
+  },
+  "help": {
+    "title": "Hướng dẫn sử dụng",
+    "description": "Cách dùng bảng điều khiển theo từng phần, kèm ảnh chụp màn hình.",
+    "contents": "Mục lục"
   }
 }

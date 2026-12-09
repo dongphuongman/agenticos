@@ -5255,6 +5255,7 @@
     "primary": "Primär",
     "profile": "Profil",
     "profileAndSettings": "Profil & Einstellungen",
+    "userGuide": "Benutzerhandbuch",
     "quickActions": "Schnellaktionen",
     "rag": "RAG",
     "register": "Registrieren",
@@ -29954,5 +29955,10 @@
     "reviewSources": "Prüfen Sie die Quellen dieser Routine, bevor sie wieder laufen kann. <link>Routine öffnen</link>",
     "resumed": "Wieder eingeschaltet",
     "deleted": "Gelöscht"
+  },
+  "help": {
+    "title": "Benutzerhandbuch",
+    "description": "So nutzen Sie die Konsole, Abschnitt für Abschnitt, mit Screenshots.",
+    "contents": "Inhalt"
   }
 }
