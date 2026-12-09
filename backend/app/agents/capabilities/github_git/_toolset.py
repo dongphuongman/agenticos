@@ -1,10 +1,11 @@
 """Clone, fetch and push GitHub repositories with git, in the run's own sandbox."""
 
 from typing import Any
+from urllib.parse import quote
 
 from pydantic_ai.tools import RunContext
 from pydantic_ai.toolsets import FunctionToolset
-from pydantic_ai.workspaces import CommandResult, WorkspaceError
+from pydantic_ai.workspaces import CommandResult, SupportsCommands, WorkspaceError
 
 from app.agents.capabilities._failures import steer
 from app.agents.capabilities.github_git._credentials import GithubCredentials
@@ -12,7 +13,8 @@ from app.agents.capabilities.github_git._git import (
     alternates,
     git_command,
     git_environment,
-    inspection_environment,
+    hardened_environment,
+    listing_environment,
     parse_remote,
     parse_repository,
     redact,
@@ -67,7 +69,7 @@ def build_toolset(
 
     async def _ready(ctx: RunContext[Any]) -> str | None:
         """Why no git call can run here, or None when one can."""
-        if not ctx.workspace.attached:
+        if not ctx.workspace.attached or not isinstance(ctx.workspace.backend, SupportsCommands):
             return NEEDS_SHELL
         if shared:
             return SHARED
@@ -102,7 +104,9 @@ def build_toolset(
 
     async def _origin(ctx: RunContext[Any], path: str) -> tuple[str, str] | str:
         """The repository's GitHub origin, or the reason it cannot be used."""
-        remote = await _run(ctx, ["-C", path, "remote", "get-url", "origin"])
+        remote = await _run(
+            ctx, ["-C", path, "remote", "get-url", "origin"], hardened_environment()
+        )
         if remote.exit_code != 0:
             return (
                 f"`{path}` is not a git repository with an `origin` remote. Clone it with "
@@ -117,20 +121,20 @@ def build_toolset(
         refused = _refused_owner(origin[0])
         if refused is not None:
             return refused
-        # Everything git would read here, `config.worktree` and include files with
-        # it, and none of the person's or the system's: `--local` skips both.
-        listing = ["-C", path, "config", "--name-only", "--list"]
-        settings = await _run(ctx, listing, inspection_environment())
-        counted = await _run(ctx, ["-C", path, "count-objects", "-v"], inspection_environment())
+        # Everything git would read here, include files and `config.worktree`
+        # with it, and none of the person's or the system's.
+        listing = ["-C", path, "config", "--list", "--name-only"]
+        settings = await _run(ctx, listing, listing_environment())
+        counted = await _run(ctx, ["-C", path, "count-objects", "-v"], hardened_environment())
         if settings.exit_code != 0 or counted.exit_code != 0:
             return f"git could not inspect `{path}`, so the credential is not used in it."
         unsafe = unsafe_settings(settings.stdout.splitlines())
         if unsafe:
             return (
-                f"`{path}` sets {', '.join(unsafe)} in its git configuration, which could "
-                "send the credential somewhere other than GitHub. Remove them from "
-                "`.git/config`, `.git/config.worktree` or the file an `include` names "
-                "(`git config --show-origin --list` shows where each is), and call again."
+                f"`{path}` sets {', '.join(unsafe)} in its git configuration. Only the "
+                "settings git and ordinary work write are allowed while the credential "
+                "is in use, because others can run a program or send it somewhere other "
+                "than GitHub. Remove them with `git config --unset-all <name>` and call again."
             )
         borrowed = alternates(counted.stdout)
         if borrowed:
@@ -279,9 +283,11 @@ def build_toolset(
         tracking = f"refs/remotes/origin/{branch}"
         await _run(ctx, ["-C", path, "update-ref", tracking, f"refs/heads/{branch}"])
         owner, name = origin
+        # `#` and `%` are legal in a branch name; GitHub's compare route takes `/` as is.
+        compared = quote(branch, safe="/")
         return (
             f"Pushed `{branch}` to {owner}/{name}.\n{report}\n"
-            f"Open a pull request: https://github.com/{owner}/{name}/compare/{branch}?expand=1"
+            f"Open a pull request: https://github.com/{owner}/{name}/compare/{compared}?expand=1"
         )
 
     return toolset
