@@ -1,4 +1,4 @@
-<!-- source_sha: 89f91d189610 -->
+<!-- source_sha: e29d1bcf462f -->
 
 # Nexa
 
@@ -52,7 +52,7 @@ Die [AgenticOS-Dokumentation](https://vstorm-co.github.io/agenticos/de/) beschre
 
 ## Benutzerhandbuch
 
-Öffnen Sie `/help` in der Konsole. Das Handbuch ist auf Englisch und Vietnamesisch und folgt der Sprache der Konsole.
+Wählen Sie **User guide** im Kontomenü unten in der Seitenleiste, oder öffnen Sie `/help` in der Konsole. Das Handbuch ist auf Englisch und Vietnamesisch und folgt der Sprache der Konsole.
 
 ## Lokale Entwicklung
 

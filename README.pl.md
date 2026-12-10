@@ -1,4 +1,4 @@
-<!-- source_sha: 89f91d189610 -->
+<!-- source_sha: e29d1bcf462f -->
 
 # Nexa
 
@@ -52,7 +52,7 @@ Wszystko to opisuje [dokumentacja AgenticOS](https://vstorm-co.github.io/agentic
 
 ## Przewodnik użytkownika
 
-Przejdź do `/help` w konsoli. Przewodnik jest po angielsku i wietnamsku i podąża za językiem konsoli.
+Wybierz **User guide** w menu konta na dole paska bocznego albo przejdź do `/help` w konsoli. Przewodnik jest po angielsku i wietnamsku i podąża za językiem konsoli.
 
 ## Rozwój lokalny
 

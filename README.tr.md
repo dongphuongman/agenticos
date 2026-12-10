@@ -1,4 +1,4 @@
-<!-- source_sha: 89f91d189610 -->
+<!-- source_sha: e29d1bcf462f -->
 
 # Nexa
 
@@ -52,7 +52,7 @@ Bunların tamamını [AgenticOS belgeleri](https://vstorm-co.github.io/agenticos
 
 ## Kullanıcı kılavuzu
 
-Konsolda `/help` adresine gidin. Kılavuz İngilizce ve Vietnamca'dır ve konsolun dilini izler.
+Kenar çubuğunun altındaki hesap menüsünden **User guide** öğesini seçin ya da konsolda `/help` adresine gidin. Kılavuz İngilizce ve Vietnamca'dır ve konsolun dilini izler.
 
 ## Yerel geliştirme
 

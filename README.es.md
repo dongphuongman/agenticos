@@ -1,4 +1,4 @@
-<!-- source_sha: 89f91d189610 -->
+<!-- source_sha: e29d1bcf462f -->
 
 # Nexa
 
@@ -52,7 +52,7 @@ La [documentación de AgenticOS](https://vstorm-co.github.io/agenticos/es/) lo d
 
 ## Guía de usuario
 
-Abre `/help` en la consola. La guía está en inglés y vietnamita y sigue el idioma de la consola.
+Elige **User guide** en el menú de la cuenta, al pie de la barra lateral, o abre `/help` en la consola. La guía está en inglés y vietnamita y sigue el idioma de la consola.
 
 ## Desarrollo local
 

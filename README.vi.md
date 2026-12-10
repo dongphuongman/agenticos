@@ -1,4 +1,4 @@
-<!-- source_sha: 89f91d189610 -->
+<!-- source_sha: e29d1bcf462f -->
 
 # Nexa
 
@@ -52,7 +52,7 @@ Tên và logo AgenticOS thuộc về chủ sở hữu của chúng và không n�
 
 ## Hướng dẫn sử dụng
 
-Mở `/help` trong console. Hướng dẫn có bằng tiếng Anh và tiếng Việt, theo ngôn ngữ của console.
+Chọn **Hướng dẫn sử dụng** trong menu tài khoản ở cuối thanh bên, hoặc mở `/help` trong console. Hướng dẫn có bằng tiếng Anh và tiếng Việt, theo ngôn ngữ của console.
 
 ## Phát triển cục bộ
 

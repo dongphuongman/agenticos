@@ -50,7 +50,7 @@ The [AgenticOS documentation](https://vstorm-co.github.io/agenticos/) describes 
 
 ## User guide
 
-Go to `/help` in the console. The guide is in English and Vietnamese and follows the console's language.
+Choose **User guide** in the account menu at the foot of the sidebar, or go to `/help` in the console. The guide is in English and Vietnamese and follows the console's language.
 
 ## Local development
 
