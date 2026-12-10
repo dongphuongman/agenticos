@@ -45,9 +45,10 @@ UNPUBLISHED = frozenset({"ROADMAP.md", "about/design.md", "assets/screens/README
 # its English anchor and every in-page link has to be rewritten per language.
 # `CHANGELOG.md` is not here on purpose - it is the commit history, and
 # `docs/howto/translate.md` already says those entries stay English.
-ROOT_PAGES = ("README.md", "CONTRIBUTING.md", "SECURITY.md", "CODE_OF_CONDUCT.md")
+# Nexa keeps its README in Vietnamese only, so it is not a source page here.
+ROOT_PAGES = ("CONTRIBUTING.md", "SECURITY.md", "CODE_OF_CONDUCT.md")
 # Community README translations need not introduce an entire documentation locale.
-ROOT_EXTRA_LOCALES: dict[str, tuple[str, ...]] = {"README.md": ("tr", "vi")}
+ROOT_EXTRA_LOCALES: dict[str, tuple[str, ...]] = {}
 
 _SUFFIX = re.compile(r"\.(?P<locale>[a-z]{2})\.md$")
 _FRONT_MATTER = re.compile(r"\A---\n(?P<body>.*?)\n---\n", re.DOTALL)
