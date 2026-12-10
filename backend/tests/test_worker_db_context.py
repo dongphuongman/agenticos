@@ -4,7 +4,7 @@ A new engine runs its dialect's first-connect queries again, and a workflow step
 opens several sessions, so building one per session paid that on every one.
 """
 
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from sqlalchemy.pool import NullPool
@@ -25,6 +25,21 @@ async def test_worker_sessions_share_the_process_engine_and_build_none() -> None
     make_engine.assert_not_called()
     for session in (first, second, third):
         assert session.bind is db_session.worker_engine
+
+
+async def test_worker_connections_come_from_the_process_engine() -> None:
+    connection = AsyncMock()
+    worker_engine = MagicMock()
+    worker_engine.connect.return_value.__aenter__.return_value = connection
+    with (
+        patch.object(db_session, "create_async_engine") as make_engine,
+        patch.object(db_session, "worker_engine", worker_engine),
+    ):
+        async with db_session.get_worker_connection() as held:
+            assert held is connection
+    make_engine.assert_not_called()
+    worker_engine.connect.return_value.__aexit__.assert_awaited_once()
+    worker_engine.dispose.assert_not_called()
 
 
 def test_the_background_engine_holds_no_connection_between_sessions() -> None:

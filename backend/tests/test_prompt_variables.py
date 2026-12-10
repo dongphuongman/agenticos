@@ -173,6 +173,15 @@ class TestPublishing:
 
         assert fields == ["variables.0.name", "variables.2.name", "time_zone"]
 
+    def test_a_stored_platform_name_of_its_own_still_publishes(self) -> None:
+        """`platform_name` arrived after agents could define it; their specs stay valid."""
+        spec = _spec(
+            "Compare {{platform_name}} prices",
+            variables=[PromptVariableSpec(name="platform_name", value="Salesforce")],
+        )
+
+        assert _variable_problems(spec).messages == []
+
     def test_a_clean_spec_has_no_problems(self) -> None:
         spec = _spec("{{current_date}} {{policy}}", variables=[PromptVariableSpec(name="policy")])
 
@@ -203,7 +212,7 @@ class TestTheRunnersFacts:
         from app.services import agent_runner
 
         async def renamed(_db: object) -> str:
-            return "Nexa"
+            return "Acme AI"
 
         monkeypatch.setattr(agent_runner, "platform_name", renamed)
 
@@ -243,7 +252,7 @@ class TestTheRunnersFacts:
 
         template = _spec("{{user_name}} {{user_email}} {{channel}} {{groups}}", time_zone="user")
         assert rendering.for_the_run(template).instructions == (
-            "ada@example.com ada@example.com the Nexa console Finance, Sales\n\n"
+            "ada@example.com ada@example.com the Acme AI console Finance, Sales\n\n"
             "# The person you are talking to\n\n"
             "- Their account language is English, a fallback for an ambiguous message with no "
             "established conversation language.\n"
@@ -256,7 +265,7 @@ class TestTheRunnersFacts:
         )
         # A delegate reads the same variables and is not told it talks to the person.
         assert rendering.variables(template).instructions == (
-            "ada@example.com ada@example.com the Nexa console Finance, Sales"
+            "ada@example.com ada@example.com the Acme AI console Finance, Sales"
         )
 
     async def test_a_person_is_described_from_their_account(self) -> None:
@@ -498,12 +507,12 @@ def test_the_platform_is_named_as_the_deployment_names_itself():
         user_email=None,
         organization_name=None,
         surface="web",
-        platform_name="Nexa",
+        platform_name="Acme AI",
     )
 
     rendered = render(_spec("{{platform_name}}|{{channel}}"), facts)
 
-    assert rendered.instructions == "Nexa|the Nexa console"
+    assert rendered.instructions == "Acme AI|the Acme AI console"
 
 
 def test_the_platform_name_defaults_to_the_products():
@@ -511,7 +520,9 @@ def test_the_platform_name_defaults_to_the_products():
         now=FACTS.now, user_name=None, user_email=None, organization_name=None, surface="web"
     )
 
-    assert render(_spec("{{platform_name}}"), facts).instructions == "AgenticOS"
+    assert render(_spec("{{platform_name}}|{{channel}}"), facts).instructions == (
+        "AgenticOS|the AgenticOS console"
+    )
 
 
 async def test_the_platform_name_is_the_one_the_operator_gave():
@@ -520,7 +531,35 @@ async def test_the_platform_name_is_the_one_the_operator_gave():
 
     with patch(
         "app.services.deployment_settings.deployment_settings_repo.get",
-        new=AsyncMock(side_effect=[MagicMock(app_name="Nexa"), None]),
+        new=AsyncMock(side_effect=[MagicMock(app_name="Acme AI"), None]),
     ):
-        assert await _real_platform_name(MagicMock()) == "Nexa"
+        assert await _real_platform_name(MagicMock()) == "Acme AI"
         assert await _real_platform_name(MagicMock()) == "AgenticOS"
+
+
+def test_an_agents_own_platform_name_keeps_its_value():
+    """A published spec that defined `platform_name` renders as it did before it was a system one."""
+    facts = RunFacts(
+        now=FACTS.now,
+        user_name=None,
+        user_email=None,
+        organization_name=None,
+        surface="web",
+        platform_name="Acme AI",
+    )
+    spec = _spec(
+        "Compare {{platform_name}} prices in {{channel}}",
+        variables=[PromptVariableSpec(name="platform_name", value="Salesforce")],
+    )
+
+    assert render(spec, facts).instructions == "Compare Salesforce prices in the Acme AI console"
+
+
+def test_an_agents_own_variable_cannot_replace_a_reserved_system_one():
+    """Only a yielding name gives way: `user_name` is the platform's however it is stored."""
+    facts = RunFacts(
+        now=FACTS.now, user_name="Ada", user_email=None, organization_name=None, surface="web"
+    )
+    spec = _spec("{{user_name}}", variables=[PromptVariableSpec(name="user_name", value="x")])
+
+    assert render(spec, facts).instructions == "Ada"

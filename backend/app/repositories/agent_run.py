@@ -841,8 +841,8 @@ async def list_runs(
     run still going as the cheapest and lightest in the organization.
     """
     # A parked run's `paused_state` is its whole message history, up to megabytes,
-    # and `test_spec` a full spec; no listing shows either, and the Office and the
-    # runs page poll this every few seconds.
+    # and `test_spec` a full spec. No listing shows either, and the desktop and
+    # phone apps poll this for the reader's running runs.
     query = (
         select(AgentRun)
         .where(AgentRun.organization_id == organization_id)
@@ -2915,6 +2915,7 @@ class ApprovalFilters:
             still on: the call decides those, and the console may not.
         answerable_by: Only the platform's own calls that always ask, on runs acting
             for this person.
+        run_ids: Only the calls these runs parked on - a workflow run's agent steps.
     """
 
     statuses: Sequence[str] | None = None
@@ -2923,6 +2924,7 @@ class ApprovalFilters:
     created_to: datetime | None = None
     outside_live_calls: bool = False
     answerable_by: UUID | None = None
+    run_ids: Sequence[UUID] | None = None
 
 
 async def list_approvals(
@@ -2978,6 +2980,8 @@ async def list_approvals(
     if narrowing.triggered_by_user_id is not None:
         clauses.append(requester_id == narrowing.triggered_by_user_id)
         clauses.append(~asked_by_stranger)
+    if narrowing.run_ids is not None:
+        clauses.append(ToolApproval.run_id.in_(list(narrowing.run_ids)))
     if narrowing.created_from is not None:
         clauses.append(ToolApproval.created_at >= narrowing.created_from)
     if narrowing.created_to is not None:
@@ -3236,19 +3240,24 @@ async def beat_run(
     *,
     run_id: UUID,
     at: datetime,
-    delegating: list[dict[str, str | None]],
+    delegating: list[dict[str, str | None]] | None = None,
     activity: Mapping[str, Any] | None = None,
+    step: str | None = None,
+    step_at: datetime | None = None,
 ) -> None:
-    """Say a run is still being executed, while it is `running`, and who it waits on.
+    """Say a run is still being executed, while it is `running`: who it waits on and which tool it is in.
 
     `updated_at` is set to itself so the column's `onupdate` does not fire: it
     is the run's last *transition*, which a sign of life is not. `delegating`
     is stored as null rather than an empty list when nothing is open.
-    `activity`, when given, replaces the run's recorded steps.
+    `activity`, when given, replaces the run's recorded steps. `step` is `None`
+    while the model itself is working.
     """
     values: dict[str, Any] = {
         "heartbeat_at": at,
         "delegating": delegating or None,
+        "current_step": step,
+        "current_step_at": step_at,
         "updated_at": AgentRun.updated_at,
     }
     if activity is not None:

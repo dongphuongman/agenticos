@@ -821,7 +821,7 @@ async def test_runtime_choices_and_short_text_are_recorded_as_answered(
     assert stored is not None and [entry.asked_by for entry in stored[-2:]] == ["Muse", "Muse"]
 
 
-@pytest.mark.parametrize(("app_name", "shown_as"), [(None, "AgenticOS"), ("Nexa", "Nexa")])
+@pytest.mark.parametrize(("app_name", "shown_as"), [(None, "AgenticOS"), ("Acme AI", "Acme AI")])
 async def test_the_platform_asks_under_the_deployments_own_name(
     app_name: str | None, shown_as: str
 ) -> None:

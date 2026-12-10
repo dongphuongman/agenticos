@@ -79,7 +79,6 @@ async_session_maker = async_sessionmaker(
 # dialect's first-connect queries, and a workflow step opens several sessions.
 worker_engine = create_async_engine(
     settings.DATABASE_URL,
-    echo=False,
     poolclass=NullPool,
     hide_parameters=True,
 )
@@ -264,7 +263,7 @@ async def get_worker_connection() -> AsyncGenerator[AsyncConnection]:
 
 
 async def close_db() -> None:
-    """Close database connections - both process pools and the agents' engine."""
+    """Close database connections - both process pools and the pool-less engines."""
     await engine.dispose()
     await vector_engine.dispose()
     await agent_vector_engine.dispose()

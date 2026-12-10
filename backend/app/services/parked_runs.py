@@ -4,14 +4,14 @@ A run asked in a chat is the chat's. When a person settles its last pending call
 somewhere else, this service queues the continuation for after the decision
 commits, as them, and the answer is posted to the chat. A run asked in the web
 chat is continued by a queued job (`app.services.web_chat_continuation`), so the
-browser never waits inside one request for the rest of a run. HTTP resume and answer
-requests run inline and post to the chat once they commit. The socket uses the
+browser never waits inside one request for the rest of a run. HTTP resume and
+answer requests run inline and post to the chat once they commit. The socket uses the
 same result builder while retaining its live question channels.
 Workflow answers are saved before their owning dispatcher continues the agent,
 so resuming through this surface cannot bypass workflow budgets or cancellation.
 
-Lock order, on every decision for a channel-surface run (a key's included): the
-run row, then the approval row. The chat's press takes them in that order too.
+Lock order, on every decision for a channel-surface or web chat run (a key's
+included): the run row, then the approval row. The chat's press takes them in that order too.
 Settling the chat's buttons comes before `ApprovalService.decide`, which audits,
 because the audit lock is the last one a transaction takes.
 """

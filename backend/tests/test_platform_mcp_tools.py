@@ -2634,10 +2634,12 @@ class TestTheServerIsNamedForTheDeployment:
         from app.services.platform_mcp import build_platform_mcp
 
         assert build_platform_mcp(MagicMock())[0].name == "AgenticOS"
-        assert build_platform_mcp(MagicMock(), name="Nexa")[0].name == "Nexa"
+        assert build_platform_mcp(MagicMock(), name="Acme AI")[0].name == "Acme AI"
 
     @pytest.mark.anyio
-    @pytest.mark.parametrize(("app_name", "served_as"), [(None, "AgenticOS"), ("Nexa", "Nexa")])
+    @pytest.mark.parametrize(
+        ("app_name", "served_as"), [(None, "AgenticOS"), ("Acme AI", "Acme AI")]
+    )
     async def test_serving_reads_the_name_the_deployment_was_given(
         self, app_name: str | None, served_as: str
     ) -> None:

@@ -1,5 +1,5 @@
 ---
-source_sha: "71f43df7e834"
+source_sha: "059122c3dc56"
 ---
 
 # Governance { #governance }
@@ -351,11 +351,13 @@ Eine Historie von 500.000 Token ist die Hälfte eines Modells mit 1M Context und
 Provider rundheraus ablehnt. Ein mit dem Messwert eingefrorener Anteil würde
 weiterhin „50 %" lesen.
 
-Also wird der Nenner dort aufgelöst, wo die Auswahl bekannt ist, aus dem eigenen
-erfassten Window des Modellprofils und der Preis-Registry dahinter. Wo keines von
-beiden etwas sagen kann, wird **überhaupt kein Anteil gezeichnet** — ein
-Prozentwert gegen ein angenommenes Window ist eine Schätzung, die als Messung
-auftritt.
+Die Konsole berechnet den Anteil anhand des Kontextfensters des aktiven
+Modells. Ein ausdrücklich gesetztes `context_window` unter **Lange
+Unterhaltungen** bestimmt das Fenster für die Kompaktierung des Agenten.
+Wird ein anderes Profil gewählt, verwendet die Konsole den kleineren Wert
+aus dieser Einstellung und dem im Profil hinterlegten Fenster. Fehlt im
+gewählten Profil ein Fenster, entfällt die Prozentanzeige. Beim veröffentlichten
+Modell kann die Preis-Registry den fehlenden Profilwert ergänzen.
 
 Dieser Wechsel ist auch das, wofür die Kompaktierung da ist. Ihr Auslöser ist ein
 **pro Anfrage aufgelöster Bruchteil** gegen das Modell, an das die Anfrage geht,
@@ -1878,7 +1880,8 @@ Fünf Eigenschaften, die man kennen sollte:
   mit einem zweiten Versuch für einen Worker, der unter dem ersten anhält, etwa bei
   einem Deployment. Der zweite Versuch läuft nur, wenn der Run noch auf diese
   Entscheidung wartet. Ein Web-Chat-Run, der `STRANDED_WEB_AFTER` (15 Minuten) nach
-  seiner letzten Entscheidung noch wartet, wird beendet, und die Unterhaltung erhält
+  seiner letzten Entscheidung noch wartet, nachdem dieser Job beendet ist und ihn
+  geparkt gelassen hat, wird beendet, und die Unterhaltung erhält
   "A decision was recorded, but the run could not continue." als Antwort des Runs.
   Endet ein fortgesetzter Run, erfährt es die Person, die gefragt hat, in ihrem
   Posteingang und auf den Kanälen, die sie für abgeschlossene und fehlgeschlagene
@@ -2231,6 +2234,19 @@ die Anfrage. Bei einem unbeaufsichtigten Run erhält sie der aktive
 Workflow-Eigentümer. Ist niemand von beiden verfügbar, geht sie an Mitglieder
 mit `approvals:decide`. Wer entscheiden darf, sieht die Benachrichtigung und
 die Anfrage im Inbox.
+
+In den Benachrichtigungseinstellungen jeder Person heißen diese Benachrichtigungen
+**Freigaben und Fragen in Workflows** (Workflow approvals and questions), getrennt
+von **Workflow notifications**. Man kann sie per E-Mail, Push oder in einem
+verknüpften Chat erhalten und Nachrichten aus Schritten in der Konsole lassen. Eine
+Freigabe in einem Run, der über einen öffentlichen Link gestartet wurde, wird nur
+in der Konsole gemeldet, damit der Link den Freigebenden keine E-Mails oder
+Chat-Nachrichten schicken kann.
+
+Ein Tool-Aufruf, bei dem der Agent eines Agentenschritts anhält, wird wie jede
+Agent-Freigabe gemeldet, an die Freigabe-Empfänger des Agents, und die
+Benachrichtigung nennt den Workflow, der darauf wartet. Eine Frage aus einem
+Agentenschritt geht an die Person, für die der Run handelt.
 
 Ein Schritt mit `editable` zeigt der freigebenden Person auch einen Vorschlag,
 etwa eine vorbereitete Antwort, den sie vor der Freigabe ändern darf. Der
@@ -2598,6 +2614,38 @@ Berechtigung; jede dieser Änderungen, und eine strengere Schwelle, wird als
 eines Datasets wird als `dataset.scoring_changed` verzeichnet, mit den Namen
 der geänderten Teile statt ihrem Inhalt, das Anlegen seines Judges als
 `dataset.judge_created`.
+
+## Gemeldete Nachrichten { #reported-messages }
+
+Wer einen Chat lesen kann, kann darin eine Nachricht melden: die Antwort eines
+Agents oder eine Nachricht, die ein Teammitglied geschrieben hat. Die Flagge unter
+der Nachricht öffnet ein kurzes Formular mit einem Grund (beleidigend,
+Belästigung, schädlich oder gefährlich, Spam, etwas anderes) und einer optionalen
+Notiz. Die Nachricht eines Teammitglieds lässt sich mit angehaktem **Blockieren**
+melden. Eigene Nachrichten und Systemnachrichten lassen sich nicht melden.
+
+- **Wer entscheidet.** Alle, deren Rolle `members:manage` enthält, erhalten eine
+  Benachrichtigung `content_reported`. Sie nennt die meldende Person, den Grund
+  und ob der Verfasser blockiert wurde. Sie zitiert die Nachricht nie, und das
+  gemeldete Mitglied erfährt nichts davon. Meldungen stehen unter
+  **Mitglieder → Meldungen**, nach Status gefiltert.
+- **Abweisen oder entfernen.** **Abweisen** lässt die Nachricht stehen und
+  schließt die Meldung. **Nachricht entfernen** löscht sie für alle aus dem Chat
+  und schließt jede offene Meldung dazu. Eine Nachricht, deren Run noch läuft,
+  lässt sich erst entfernen, wenn der Run beendet ist. Die Meldung behält die
+  ersten 500 Zeichen der Nachricht, damit die Entscheidung auch nach dem
+  Entfernen nachvollziehbar bleibt.
+- **Blockieren.** Eine Blockierung gehört einer Person in einer Organisation.
+  Die Nachrichten des blockierten Mitglieds werden für die blockierende Person auf
+  eine Zeile eingeklappt. Sie kann jede davon weiterhin öffnen, und das blockierte
+  Mitglied erfährt nichts davon. Blockierungen stehen unter **Einstellungen →
+  Konto & Sicherheit → Blockierte Mitglieder**, jeweils mit **Blockierung
+  aufheben**.
+- **Audit.** `content.reported`, `content.report_dismissed` und `content.removed`
+  werden im Audit-Log festgehalten. Jede Meldung unterbricht die Moderation,
+  daher kann eine Person standardmäßig 10 pro Stunde einreichen. Das Limit ist
+  `RATE_LIMIT_ARTIFACT_SHARE_REQUESTS_PER_HOUR`, dasselbe wie für Anfragen, eine
+  Seite zu teilen.
 
 ## Audit { #audit }
 
