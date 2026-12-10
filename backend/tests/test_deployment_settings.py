@@ -694,9 +694,11 @@ class TestTheNameTheBackendUsesItself:
         )
 
     async def test_a_place_with_its_own_built_in_takes_the_set_name(self, mock_db_session, repo):
-        repo.get.return_value = a_row(app_name="Nexa")
+        repo.get.return_value = a_row(app_name="Acme AI")
 
-        assert await DeploymentSettingsService(mock_db_session).app_name_or("AgenticOS") == "Nexa"
+        assert (
+            await DeploymentSettingsService(mock_db_session).app_name_or("AgenticOS") == "Acme AI"
+        )
 
 
 class TestTheTwoBuiltInsAgree:

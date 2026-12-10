@@ -15,6 +15,7 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 
 from app.agents import live_delegations
+from app.core import run_progress
 from app.repositories import agent_run_repo
 from app.services import run_heartbeat as heartbeat_module
 from app.services.run_heartbeat import run_heartbeat
@@ -136,3 +137,37 @@ async def test_a_failed_activity_read_or_write_never_fails_the_run(
 
     assert "run_activity_read_failed" in caplog.text
     assert "run_activity_write_failed" in caplog.text
+
+
+async def test_each_stamp_carries_the_running_tool(beats: AsyncMock) -> None:
+    """A watcher elsewhere reads the step off the row the beat writes."""
+    observed = observe_beats(beats, 1)
+    async with run_heartbeat(RUN):
+        progress = run_progress.progress_of(RUN)
+        assert progress is not None
+        with progress.running("search_knowledge"):
+            await asyncio.wait_for(observed.wait(), timeout=2)
+
+    stamped = beats.await_args_list[0].kwargs
+    assert stamped["step"] == "search_knowledge"
+    assert stamped["step_at"] is not None
+
+
+async def test_a_change_of_tool_is_written_before_the_next_beat(
+    beats: AsyncMock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(heartbeat_module.settings, "RUN_HEARTBEAT_SECONDS", 60.0)
+    observed = observe_beats(beats, 1)
+    async with run_heartbeat(RUN):
+        progress = run_progress.progress_of(RUN)
+        assert progress is not None
+        with progress.running("web_fetch"):
+            await asyncio.wait_for(observed.wait(), timeout=2)
+
+    assert beats.await_args_list[0].kwargs["step"] == "web_fetch"
+
+
+async def test_the_run_is_forgotten_when_the_beat_ends(beats: AsyncMock) -> None:
+    async with run_heartbeat(RUN):
+        assert run_progress.progress_of(RUN) is not None
+    assert run_progress.progress_of(RUN) is None

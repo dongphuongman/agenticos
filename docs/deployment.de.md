@@ -1,5 +1,5 @@
 ---
-source_sha: "b9e63c068863"
+source_sha: "a02aa47dffbc"
 ---
 
 # Das Deployment selbst { #the-deployment-itself }
@@ -60,6 +60,7 @@ Stellen behält den Produktnamen `AgenticOS`, bis einer gesetzt ist:
 | Die Freigabeanfrage eines Kanals für ein Plattform-Tool („create routine in …“) | Die nächste Anfrage |
 | Eine Frage, die die eigenen Tools der Plattform über eine Coding-Laufzeit stellen | Die nächste Frage |
 | Der MCP-Server der Plattform, wie Claude oder Cursor ihn auflistet | Der nächste Neustart von API und Worker |
+| `{{platform_name}}` in den Anweisungen eines Agents und die Web-Konsole, wie `{{channel}}` sie nennt | Der nächste Run |
 
 Zwei Konstanten für einen Produktnamen können auseinanderlaufen, deshalb hält
 `backend/tests/test_deployment_settings.py` sie gleich. Der Test liest die

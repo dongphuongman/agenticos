@@ -80,21 +80,36 @@ def _lz4_available() -> bool:
     )
 
 
+def _budget_index_covers() -> bool:
+    """Whether `ix_agent_runs_org_started` already carries included columns."""
+    definition = (
+        op.get_bind()
+        .execute(sa.text("SELECT pg_get_indexdef(CAST('ix_agent_runs_org_started' AS regclass))"))
+        .scalar()
+    )
+    return " INCLUDE (" in str(definition)
+
+
 def upgrade() -> None:
+    # Upstream's `0418_retention_fk_indexes` builds the same indexes under the same
+    # names on a branch that can run first on a fresh database, so every step here
+    # leaves what that one built in place.
     for table, column in _FOREIGN_KEYS:
         op.create_index(
             f"ix_{table}_{column}",
             table,
             [column],
             postgresql_where=sa.text(f"{column} IS NOT NULL"),
+            if_not_exists=True,
         )
-    op.drop_index("ix_agent_runs_org_started", table_name="agent_runs")
-    op.create_index(
-        "ix_agent_runs_org_started",
-        "agent_runs",
-        ["organization_id", "started_at"],
-        postgresql_include=["cost_usd", "agent_id", "parent_run_id"],
-    )
+    if not _budget_index_covers():
+        op.drop_index("ix_agent_runs_org_started", table_name="agent_runs")
+        op.create_index(
+            "ix_agent_runs_org_started",
+            "agent_runs",
+            ["organization_id", "started_at"],
+            postgresql_include=["cost_usd", "agent_id", "parent_run_id"],
+        )
     if _lz4_available():
         for table, column in _COMPRESSED:
             op.execute(f"ALTER TABLE {table} ALTER COLUMN {column} SET COMPRESSION lz4")
@@ -106,4 +121,4 @@ def downgrade() -> None:
     op.drop_index("ix_agent_runs_org_started", table_name="agent_runs")
     op.create_index("ix_agent_runs_org_started", "agent_runs", ["organization_id", "started_at"])
     for table, column in reversed(_FOREIGN_KEYS):
-        op.drop_index(f"ix_{table}_{column}", table_name=table)
+        op.drop_index(f"ix_{table}_{column}", table_name=table, if_exists=True)

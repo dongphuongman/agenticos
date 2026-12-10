@@ -58,6 +58,13 @@ class SystemVariable:
     description: str
     """What it becomes, in the words the Builder shows beside it."""
     example: str
+    yields: bool = False
+    """Whether an agent's own variable of this name wins over it.
+
+    For a name added after agents could define their own: a published spec that
+    already defined one renders its own value as it did, and may be republished
+    unchanged. A spec without one gets the system value.
+    """
 
 
 SYSTEM_VARIABLES: tuple[SystemVariable, ...] = (
@@ -70,7 +77,7 @@ SYSTEM_VARIABLES: tuple[SystemVariable, ...] = (
     SystemVariable("user_email", "The signed-in person's email, or empty", "ada@example.com"),
     SystemVariable("language", "The person's account language, or English when unknown", "Polish"),
     SystemVariable("organization_name", "The organization the agent runs in", "Acme"),
-    SystemVariable("platform_name", "The name this deployment goes by", PRODUCT_NAME),
+    SystemVariable("platform_name", "The name this deployment goes by", PRODUCT_NAME, yields=True),
     SystemVariable(
         "groups", "The groups - departments - the signed-in person is in, or empty", "Finance"
     ),
@@ -80,6 +87,9 @@ SYSTEM_VARIABLES: tuple[SystemVariable, ...] = (
 """Every system variable, in the order the Builder lists them."""
 
 SYSTEM_NAMES = frozenset(variable.name for variable in SYSTEM_VARIABLES)
+
+RESERVED_NAMES = frozenset(variable.name for variable in SYSTEM_VARIABLES if not variable.yields)
+"""The system variables an agent's own variable may not redefine."""
 
 _CHANNELS = {
     "embed": "a chat widget on a website",
@@ -98,8 +108,14 @@ _CHANNELS = {
 }
 
 
-def channel_name(surface: str) -> str:
-    """What a run's surface is called to a person: "Slack", "WhatsApp", "the API"."""
+def channel_name(surface: str, *, platform_name: str = PRODUCT_NAME) -> str:
+    """What a run's surface is called to a person: "Slack", "WhatsApp", "the API".
+
+    The web console carries the deployment's own name, `platform_name`, since an
+    operator may have renamed it from the product's.
+    """
+    if surface == "web":
+        return f"the {platform_name} console"
     return _CHANNELS.get(surface, surface)
 
 
@@ -173,11 +189,7 @@ def _system_values(facts: RunFacts, zone: ZoneInfo, agent_name: str) -> dict[str
         "groups": ", ".join(flattened(name) for name in facts.groups),
         "agent_name": flattened(agent_name),
         "platform_name": flattened(facts.platform_name),
-        "channel": (
-            f"the {flattened(facts.platform_name)} console"
-            if facts.surface == "web"
-            else channel_name(facts.surface)
-        ),
+        "channel": channel_name(facts.surface, platform_name=flattened(facts.platform_name)),
     }
 
 
@@ -191,7 +203,14 @@ def render(spec: AgentSpec, facts: RunFacts, *, person_zone: str | None = None) 
     if not VARIABLE.search(spec.instructions):
         return spec
     values = {variable.name: variable.value for variable in spec.variables}
-    values.update(_system_values(facts, time_zone(spec.time_zone, person_zone), spec.name))
+    system = _system_values(facts, time_zone(spec.time_zone, person_zone), spec.name)
+    values.update(
+        {
+            name: value
+            for name, value in system.items()
+            if name in RESERVED_NAMES or name not in values
+        }
+    )
 
     def fill(match: re.Match[str]) -> str:
         return values.get(match.group(1), match.group(0))

@@ -1,5 +1,5 @@
 ---
-source_sha: "b9e63c068863"
+source_sha: "a02aa47dffbc"
 ---
 
 # Samo wdrożenie { #the-deployment-itself }
@@ -56,6 +56,7 @@ zachowuje własną nazwę produktu, `AgenticOS`, dopóki nie ustawi się innej:
 | Prośba o zatwierdzenie narzędzia platformy w kanale („create routine in …”) | Następna prośba |
 | Pytanie, które własne narzędzia platformy zadają przez środowisko kodowania | Następne pytanie |
 | Serwer MCP platformy, tak jak wyświetla go Claude albo Cursor | Następny restart API i workera |
+| `{{platform_name}}` w instrukcjach agenta oraz konsola webowa, tak jak nazywa ją `{{channel}}` | Następne uruchomienie |
 
 Dwie stałe na jedną nazwę produktu mogą się rozjechać, więc
 `backend/tests/test_deployment_settings.py` przypina je do siebie. Czyta

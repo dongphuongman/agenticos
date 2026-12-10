@@ -2484,6 +2484,13 @@ def _bind_mcp_provenance(
     )
 
 
+@dataclass
+class _NewRunRow:
+    """The row `_assemble` created for a new run, so a failure after it can end it."""
+
+    row: AgentRun | None = None
+
+
 def _history_provenance(
     agent_id: UUID, spec: AgentSpec, model: ModelRequestSpec, user_id: UUID | None
 ) -> HistoryProvenance:
@@ -3662,7 +3669,7 @@ def _catalog_delegate_access(ctx: AuthContext, agent_id: UUID) -> Callable[[], A
     async def check() -> None:
         from app.services.access import member_context
 
-        if ctx.user_id is None or ctx.subject_is_publisher_fallback:
+        if ctx.user_id is None or not ctx.runs_for_member:
             raise AuthorizationError(message="Discovered delegates need an identified member")
         async with get_db_context() as db:
             current = await member_context(
@@ -4572,52 +4579,60 @@ class AgentRunnerService:
             and not ctx.has(Perm.CONNECTIONS_MANAGE)
         ):
             model_profile_id = None
-        prepared = await self._assemble(
-            ctx,
-            agent=agent,
-            spec=spec,
-            existing_run=None,
-            surface=surface,
-            said=said,
-            conversation_id=conversation_id,
-            channel_key=channel_key,
-            memory_room_key=memory_room_key,
-            channel_directory=channel_directory,
-            model_profile_id=model_profile_id,
-            user_name=user_name,
-            acts_for_sender=acts_for_sender,
-            extra_toolsets=extra_toolsets,
-            exposure=exposure,
-            decided={},
-            resuming={},
-            already_spent={},
-            already_started={},
-            already_continuing={},
-            version_id=version_id,
-            environment_id=effective_environment_id,
-            approval_mode=await self._allowed_approval_mode(ctx, approval_mode, surface=surface),
-            local=local,
-            project_execution_target=project_execution_target,
-            answer_only=aside,
-            organization_mcp_only=organization_mcp_only,
-            decision_model=decision_model,
-            # Passed in rather than set on the built deps like `on_compaction`:
-            # whether a gap is briefed or offered as a tool decides what is built.
-            request_connection=request_connection,
-            isolation=isolation,
-            request_computer_access=request_computer_access,
-            run_limit_usd=run_limit_usd,
-            public_origin=public_origin,
-            voice=voice,
-            # And this one because preparing already opens the sandbox session.
-            on_sandbox_wait=on_sandbox_wait,
-            person_time_zone=person_time_zone,
-            is_test=test or draft,
-            test_spec=test_spec,
-            skill_bodies=skill_bodies,
-            context_bodies=context_bodies,
-            watch_receipt=watch_receipt,
-        )
+        new_run = _NewRunRow()
+        try:
+            prepared = await self._assemble(
+                ctx,
+                agent=agent,
+                spec=spec,
+                existing_run=None,
+                new_run=new_run,
+                surface=surface,
+                said=said,
+                conversation_id=conversation_id,
+                channel_key=channel_key,
+                memory_room_key=memory_room_key,
+                channel_directory=channel_directory,
+                model_profile_id=model_profile_id,
+                user_name=user_name,
+                acts_for_sender=acts_for_sender,
+                extra_toolsets=extra_toolsets,
+                exposure=exposure,
+                decided={},
+                resuming={},
+                already_spent={},
+                already_started={},
+                already_continuing={},
+                version_id=version_id,
+                environment_id=effective_environment_id,
+                approval_mode=await self._allowed_approval_mode(
+                    ctx, approval_mode, surface=surface
+                ),
+                local=local,
+                project_execution_target=project_execution_target,
+                answer_only=aside,
+                organization_mcp_only=organization_mcp_only,
+                decision_model=decision_model,
+                # Passed in rather than set on the built deps like `on_compaction`:
+                # whether a gap is briefed or offered as a tool decides what is built.
+                request_connection=request_connection,
+                isolation=isolation,
+                request_computer_access=request_computer_access,
+                run_limit_usd=run_limit_usd,
+                public_origin=public_origin,
+                voice=voice,
+                # And this one because preparing already opens the sandbox session.
+                on_sandbox_wait=on_sandbox_wait,
+                person_time_zone=person_time_zone,
+                is_test=test or draft,
+                test_spec=test_spec,
+                skill_bodies=skill_bodies,
+                context_bodies=context_bodies,
+                watch_receipt=watch_receipt,
+            )
+        except Exception as exc:
+            await self._end_unstarted_run(new_run.row, exc)
+            raise
         prepared.output_schema = output_schema
         prepared.run_limit_usd = run_limit_usd
         if on_compaction is not None:
@@ -4626,6 +4641,32 @@ class AgentRunnerService:
             # takes fourteen arguments about the run.
             prepared.built.deps.on_compaction = on_compaction
         return prepared
+
+    async def _end_unstarted_run(self, run: AgentRun | None, exc: Exception) -> None:
+        """End, as failed, a new run whose preparation refused after creating its row.
+
+        Opening the workspace, admitting a routine's activation and reaching a
+        local service all come after the row exists. A caller that commits its
+        own work past the refusal - a channel turn posting it to the chat - would
+        otherwise commit the row as `running`, and the conversation's workspace
+        guard then refused every later turn until the stale-run sweep (#3934). A
+        transaction the failure itself broke is rolled back with the row in it.
+        """
+        if run is None or run.status != RunStatus.RUNNING.value or not self.db.is_active:
+            return
+        await agent_run_repo.finish_run(
+            self.db,
+            run=run,
+            status=RunStatus.FAILED.value,
+            input_tokens=0,
+            output_tokens=0,
+            cost_usd=Decimal(0),
+            cost_is_partial=False,
+            ended_at=datetime.now(UTC),
+            error=exc.message[:1000]
+            if isinstance(exc, AppException)
+            else "The run could not be prepared.",
+        )
 
     async def _completion_judge(
         self, ctx: AuthContext, spec: AgentSpec, *, surface: RunSurface
@@ -4751,6 +4792,7 @@ class AgentRunnerService:
         agent: Agent,
         spec: AgentSpec,
         existing_run: AgentRun | None,
+        new_run: _NewRunRow | None = None,
         expected_history_provenance: HistoryProvenance | None = None,
         surface: RunSurface,
         said: str | None = None,
@@ -5572,6 +5614,8 @@ class AgentRunnerService:
                 if speech_defaults is not None
                 else None,
             )
+            if new_run is not None:
+                new_run.row = run
         elif run.skill_uses_recorded:
             # Recorded up to the park; this segment's uses are unknown until its own
             # finish writes them. A segment already lost stays lost.
@@ -6911,11 +6955,12 @@ class AgentRunnerService:
                     ancestors=ancestors,
                 )
             )
+        # Catalog discovery is interactive. Routines may delegate only within
+        # their reviewed snapshot, which covers explicit and inline delegates.
         if (
             config.allow_any_agent
+            and delegation.ctx.runs_for_member
             and delegation.routine_check is None
-            and delegation.ctx.user_id is not None
-            and not delegation.ctx.subject_is_publisher_fallback
         ):
             catalog_key = "/".join(str(identifier) for identifier in sorted(ancestors))
             if catalog_key not in delegation.stash.discovered:
@@ -9042,7 +9087,16 @@ class AgentRunnerService:
             yield None
             return
         conversation_id = str(run.conversation_id)
-        turn = await live_turn.begin(conversation_id)
+        # HTTP continuations have no socket sink, but still belong to the run's starter.
+        owner = (
+            live_turn.TurnOwner(run.organization_id, run.user_id)
+            if run.user_id is not None
+            else None
+        )
+        if owner is not None:
+            turn = await live_turn.begin(conversation_id, owner=owner)
+        else:
+            turn = await live_turn.begin(conversation_id)
         if turn is None and live_surface is None:
             yield None
             return
@@ -9061,6 +9115,7 @@ class AgentRunnerService:
 
         prepared.built.deps.subagent_events = narrate
 
+        interrupted = False
         try:
             await emit(
                 "background_task_turn",
@@ -9076,9 +9131,39 @@ class AgentRunnerService:
             # now so their results do not disappear before `model_request_start`.
             await emit("model_request_start", {})
             yield RunFrames(emit=emit)
+        except asyncio.CancelledError:
+            interrupted = True
+            raise
         finally:
             if turn is not None:
-                await live_turn.end(turn)
+                status = None if interrupted else run.status
+                if interrupted and owner is not None:
+                    try:
+                        async with get_db_context() as db:
+                            saved = await agent_run_repo.get_run(
+                                db, run.id, organization_id=run.organization_id
+                            )
+                            if saved is not None:
+                                status = saved.status
+                    except Exception:
+                        logger.exception("Could not confirm cancellation of chat run %s", run.id)
+                if status == RunStatus.CANCELLED.value:
+                    await live_turn.end(turn, run_id=str(run.id), stopped=True)
+                elif status in (
+                    RunStatus.COMPLETED.value,
+                    RunStatus.FAILED.value,
+                    RunStatus.BUDGET_EXCEEDED.value,
+                    RunStatus.GUARDRAIL_BLOCKED.value,
+                    RunStatus.LOOP_STOPPED.value,
+                ):
+                    await live_turn.end(turn, run_id=str(run.id))
+                elif not interrupted and status in (
+                    RunStatus.AWAITING_ANSWER.value,
+                    RunStatus.AWAITING_APPROVAL.value,
+                ):
+                    await live_turn.end(turn, parked=True)
+                else:
+                    await live_turn.end(turn)
 
     async def resume(
         self,

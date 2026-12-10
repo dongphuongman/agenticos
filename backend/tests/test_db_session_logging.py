@@ -172,7 +172,7 @@ _ENGINE_FACTORIES = {
     "engine_from_config",
     "async_engine_from_config",
 }
-# Four in app/db/session.py (the worker engine is shared), one each in the ingestion and teardown tasks, and
+# Four in app/db/session.py, one each in the ingestion and teardown tasks, and
 # the migration environment. A new engine changes this number on purpose.
 _ENGINE_SITES = 7
 

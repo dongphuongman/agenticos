@@ -530,6 +530,14 @@ class AgentRun(Base, TimestampMixin):
     # by the heartbeat while the run works and once more when its model work ends,
     # and kept: a delegate's steps are recorded nowhere else. Nexa Standup reads it.
     activity: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True, deferred=True)
+    # The tool the run is executing right now, and since when, written by the
+    # same beat as `heartbeat_at` (`app.core.run_progress`). Null while the
+    # model itself is working; meaningless once the run leaves `running`, which
+    # is the only status the beat writes in. A view for whoever is watching the
+    # agent from elsewhere, never a record: the transcript is that.
+    current_step: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    current_step_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
     # Why a run's answer has not reached its chat, when the platform refused it
     # for a reason the run page can explain (WhatsApp's 24-hour window:
     # `window_no_template`, `window_template_failed`). Set only while nothing of
@@ -565,12 +573,13 @@ class AgentRun(Base, TimestampMixin):
         # Monthly spend, per organization. Read before *every* model request to
         # check the budget, so it is the most frequently served query here. The
         # included columns are what the budget sums and filters on, so the check
-        # reads the index alone instead of fetching every run of the month.
+        # reads the index alone instead of fetching every run of the month. `id`
+        # is among them because the guard leaves the asking run out by it.
         Index(
             "ix_agent_runs_org_started",
             "organization_id",
             "started_at",
-            postgresql_include=["cost_usd", "agent_id", "parent_run_id"],
+            postgresql_include=["cost_usd", "agent_id", "parent_run_id", "id"],
         ),
         Index(
             "ix_agent_runs_routine_activation",
