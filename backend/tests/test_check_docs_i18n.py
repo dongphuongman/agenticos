@@ -372,17 +372,20 @@ def test_a_root_translation_of_a_deleted_file_is_orphaned(repository: Path) -> N
     assert guard.orphaned() == ["GONE.pl.md"]
 
 
-def test_the_github_slug_answers_the_fragments_the_readme_links_to() -> None:
-    """GitHub's rule, checked against the fragments `README.md` links to.
+def test_the_github_slug_answers_the_fragments_the_readme_links_to(tmp_path: Path) -> None:
+    """GitHub's rule, checked against the fragments a README links to.
 
     The one that matters is `#-quick-start`: its heading opens on an emoji, and
     the space the emoji leaves behind becomes a leading hyphen. Derive the anchor
     the way the site does and you get `quick-start`, which is a link to nowhere.
     """
-    readme = REPO_ROOT / "README.md"
-    available = set(docs_i18n.github_anchors(readme))
-    assert "-quick-start" in available
-    assert set(docs_i18n.own_fragments(readme)) <= available
+    sample = tmp_path / "README.md"
+    sample.write_text(
+        "# Project\n\n[Start](#-quick-start)\n\n## 🚀 Quick start\n\nText.\n", encoding="utf-8"
+    )
+    assert docs_i18n.github_anchors(sample).count("-quick-start") == 1
+    for readme in (sample, REPO_ROOT / "README.md"):
+        assert set(docs_i18n.own_fragments(readme)) <= set(docs_i18n.github_anchors(readme))
 
 
 def test_the_slug_derivation_matches_the_renderer() -> None:
