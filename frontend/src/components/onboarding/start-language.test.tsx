@@ -11,7 +11,7 @@ vi.mock("@/hooks/use-choose-locale", () => ({ useChooseLocale: () => choose }));
 it("uses the shared flag menu and persists the chosen account language", async () => {
   render(<StartLanguage />);
   await userEvent.click(screen.getByRole("button", { name: "Language" }));
-  expect(screen.getByText("🇵🇱")).toBeInTheDocument();
-  await userEvent.click(screen.getByRole("menuitem", { name: /Polski/ }));
-  expect(choose).toHaveBeenCalledWith("pl");
+  expect(screen.getByText("🇻🇳")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("menuitem", { name: /Tiếng Việt/ }));
+  expect(choose).toHaveBeenCalledWith("vi");
 });
