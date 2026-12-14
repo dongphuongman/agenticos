@@ -1087,6 +1087,58 @@ class TestOrganizationService:
         assert write.await_args.kwargs["limit_usd"] == limit
 
     @pytest.mark.anyio
+    async def test_changing_the_cap_is_audited_with_the_old_and_the_new_limit(
+        self, service, mock_db
+    ):
+        """A spending ceiling is a governance decision; who moved it, and from what, is kept."""
+        org = _org_row(name="Acme")
+        requester = uuid.uuid4()
+
+        async def set_cap(
+            _db: object, row: Organization, *, limit_usd: Decimal | None
+        ) -> Organization:
+            row.monthly_budget_usd = limit_usd
+            return row
+
+        with (
+            patch.object(
+                service, "get_for_user", new=AsyncMock(return_value=(org, MagicMock(role="owner")))
+            ),
+            patch("app.services.organization.organization_repo.set_monthly_budget", new=set_cap),
+            patch("app.services.organization.set_monetary_terms", new=AsyncMock()),
+            patch("app.services.organization.MonetaryService") as monetary,
+            patch("app.services.organization.organization_repo.update", new=AsyncMock()),
+            patch("app.services.organization.record_audit", new=AsyncMock()) as audit,
+        ):
+            monetary.return_value.terms = AsyncMock(return_value={})
+            await service.update(
+                org.id,
+                OrganizationUpdate(monthly_budget_usd=Decimal("500")),
+                requester_id=requester,
+            )
+            audit.assert_awaited_once()
+            assert audit.await_args.kwargs["action"] == "organization.budget_changed"
+            assert audit.await_args.kwargs["details"] == {"from": None, "to": "500"}
+            assert audit.await_args.kwargs["actor_user_id"] == requester
+
+            # Naming the limit it already has changes, and records, nothing.
+            await service.update(
+                org.id,
+                OrganizationUpdate(monthly_budget_usd=Decimal("500")),
+                requester_id=requester,
+            )
+            assert audit.await_count == 1
+
+            # Lifting the ceiling is recorded too.
+            await service.update(
+                org.id,
+                OrganizationUpdate.model_validate({"monthly_budget_usd": None}),
+                requester_id=requester,
+            )
+            assert audit.await_count == 2
+            assert audit.await_args.kwargs["details"] == {"from": "500", "to": None}
+
+    @pytest.mark.anyio
     @pytest.mark.parametrize("slot", [5, None])
     async def test_naming_the_colour_writes_exactly_what_was_named(self, service, mock_db, slot):
         """Including an explicit `null`, which is how the colour resets to auto."""

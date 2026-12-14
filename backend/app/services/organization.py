@@ -757,9 +757,26 @@ class OrganizationService:
             # Keyed on the field being named, not on its value: an explicit
             # `null` lifts the ceiling, and every other PATCH must leave it
             # exactly where it was.
+            before_budget = org.monthly_budget_usd
             org = await organization_repo.set_monthly_budget(
                 self.db, org, limit_usd=data.monthly_budget_usd
             )
+            if before_budget != org.monthly_budget_usd:
+                # Money is stringified: a Decimal would reach the JSONB column as a float.
+                await record_audit(
+                    self.db,
+                    actor_user_id=requester_id,
+                    organization_id=org.id,
+                    action="organization.budget_changed",
+                    target_type="organization",
+                    target_id=str(org.id),
+                    details={
+                        "from": None if before_budget is None else str(before_budget),
+                        "to": None
+                        if org.monthly_budget_usd is None
+                        else str(org.monthly_budget_usd),
+                    },
+                )
 
         if data.proactive_limit_usd is not None:
             org = await organization_repo.set_proactive_limit(

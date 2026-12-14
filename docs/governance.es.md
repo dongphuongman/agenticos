@@ -1,5 +1,5 @@
 ---
-source_sha: "059122c3dc56"
+source_sha: "fb029fc67742"
 ---
 
 # Governance { #governance }
@@ -142,7 +142,9 @@ $100 de serie) —, así que un tenant recién creado no está a un agent desboc
 una factura sorpresa. A partir de ahí es un tope corriente: editable en la fila de
 la organización, y aplicado exactamente igual que uno puesto a mano. Un deployment
 que prefiera arrancar sin tope deja ese ajuste vacío; en cualquier caso, el tope de
-una organización existente nunca se cambia por ello.
+una organización existente nunca se cambia por ello. Cada cambio del tope de la
+organización, incluido quitarlo, queda auditado como
+`organization.budget_changed` con el límite anterior y el nuevo.
 
 ### Por qué no se pueden fundir { #why-they-cannot-be-collapsed }
 

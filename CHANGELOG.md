@@ -59,6 +59,7 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Fixed
 
+- Record a change to an organization's monthly budget in the audit trail, as `organization.budget_changed` with the old and the new limit. Raising, lowering or lifting the cap used to leave no audit entry.
 - Accept the legacy time zone names a browser can still report, such as `Asia/Saigon` and `Asia/Calcutta`. The container image's system time zone data no longer includes these aliases, so saving one in onboarding or the profile was refused with "Not an IANA time zone". The backend now ships the full IANA database as a fallback.
 - macOS notifications from the desktop app were all refused by macOS, because the app mixed the modern and legacy notification APIs: it asked for permission through UserNotifications and delivered through the legacy `NSUserNotificationCenter`. They now go through the modern one, with the same click, Approve and Reject behaviour.
 - The desktop app notifies a new approval and a new inbox item while its window is closed to the tray. The hidden console stopped checking the approval queue and the unread count until the window was shown again, so nothing was notified until the person had already opened the app.

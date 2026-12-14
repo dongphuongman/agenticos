@@ -1,5 +1,5 @@
 ---
-source_sha: "059122c3dc56"
+source_sha: "fb029fc67742"
 ---
 
 # Governance { #governance }
@@ -146,7 +146,9 @@ nicht nur einen entlaufenen Agent von einer überraschenden Rechnung entfernt is
 Ab diesem Punkt ist es ein gewöhnliches Cap: auf der Zeile der Organisation
 bearbeitbar und genau wie ein von Hand gesetztes durchgesetzt. Ein Deployment,
 das lieber ohne Cap startet, lässt diese Einstellung leer; so oder so wird das
-Cap einer bestehenden Organisation dafür nie geändert.
+Cap einer bestehenden Organisation dafür nie geändert. Jede Änderung am Cap der
+Organisation, auch seine Aufhebung, wird als `organization.budget_changed` mit
+dem alten und dem neuen Limit auditiert.
 
 ### Warum sie sich nicht zusammenlegen lassen { #why-they-cannot-be-collapsed }
 

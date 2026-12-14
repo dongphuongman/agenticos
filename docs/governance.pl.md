@@ -1,5 +1,5 @@
 ---
-source_sha: "059122c3dc56"
+source_sha: "fb029fc67742"
 ---
 
 # Governance { #governance }
@@ -141,7 +141,8 @@ rachunku jeden rozbiegany agent. Od tego momentu jest to zwykły limit:
 edytowalny w wierszu organizacji i egzekwowany dokładnie tak samo jak ustawiony
 ręcznie. Wdrożenie, które woli startować bez limitu, zostawia to ustawienie
 puste; tak czy inaczej limit istniejącej organizacji nigdy nie jest z tego
-powodu zmieniany.
+powodu zmieniany. Każda zmiana limitu organizacji, łącznie z jego zniesieniem,
+trafia do audytu jako `organization.budget_changed` ze starym i nowym limitem.
 
 ### Dlaczego nie da się ich zwinąć w jedno { #why-they-cannot-be-collapsed }
 

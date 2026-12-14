@@ -131,7 +131,9 @@ $100 out of the box) — so a fresh tenant is not one runaway agent away from a
 surprise bill. It is an ordinary cap from that point on: editable on the org's
 row, and enforced exactly like a hand-set one. A deployment that would rather
 start uncapped leaves that setting empty; either way an existing organization's
-cap is never changed for it.
+cap is never changed for it. Each change to the organization's cap, lifting it
+included, is audited as `organization.budget_changed` with the old and the new
+limit.
 
 ### Why they cannot be collapsed
 
